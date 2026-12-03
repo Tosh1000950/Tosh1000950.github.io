@@ -996,6 +996,40 @@ button, input, select {
   gap: 8px;
   flex-shrink: 0;
 }
+.result-footer.skip-footer {
+  padding: 8px 14px calc(12px + var(--safe-bottom));
+  gap: 6px;
+}
+.result-choice-btn {
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 4px;
+  row-gap: 1px;
+  text-align: center;
+}
+.result-choice-btn.compact {
+  min-height: 42px;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.result-choice-btn .rcb-part {
+  display: inline-block;
+}
+.btn-secondary.emerald-outline {
+  border-color: rgba(16, 185, 129, 0.52);
+  background: rgba(16, 185, 129, 0.12);
+  color: #a7f3d0;
+}
+.btn-secondary.emerald-outline:active {
+  background: rgba(16, 185, 129, 0.22);
+}
 
 /* ============================================================================
  * REVIEW MODE STEP A (Static Input Check)
@@ -1148,7 +1182,7 @@ button, input, select {
 }
 
 /* ============================================================================
- * SECTION PICKER / MODAL SHEET
+ * SECTION PICKER / MODAL SHEET (Fix Round 4: Responsive Compact Card Grid)
  * ============================================================================ */
 .sheet-backdrop {
   position: fixed;
@@ -1165,10 +1199,11 @@ button, input, select {
 .sheet-panel {
   width: 100%;
   max-width: 480px;
-  max-height: 86dvh;
+  max-height: 92vh;
+  max-height: 92dvh;
   background: var(--bg-elev);
   border-top: 1px solid var(--border-strong);
-  border-radius: 22px 22px 0 0;
+  border-radius: 20px 20px 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1177,42 +1212,265 @@ button, input, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .sheet-body {
   overflow-y: auto;
-  padding: 12px 14px calc(18px + var(--safe-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sec-option {
-  background: var(--bg-card);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 11px 12px;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 136px;
+  flex: 1;
+  min-height: 0;
 }
-.sec-option.selected {
-  border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.1);
+
+.pack-skip-bar {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 10px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
-.sec-option-row {
+.pack-cleared-bar {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  color: #6ee7b7;
+  text-align: center;
+}
+
+.sec-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sec-group-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  padding: 0 2px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-sub);
+  letter-spacing: 0.02em;
 }
-.sec-option-actions {
+.sec-group-meta {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.sec-grid {
+  --sec-grid-cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--sec-grid-cols), minmax(0, 1fr));
+  gap: 5px;
+  contain: layout style;
+}
+@media (min-width: 350px) {
+  .sec-grid { --sec-grid-cols: 4; }
+}
+@media (min-width: 450px) {
+  .sec-grid { --sec-grid-cols: 5; }
+}
+
+.sec-grid-card {
+  min-width: 0;
+  min-height: 54px;
+  padding: 5px 5px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-align: left;
   display: flex;
-  gap: 7px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  cursor: pointer;
+  position: relative;
 }
+.sec-grid-card:active {
+  transform: scale(0.97);
+}
+.sec-grid-card.is-inprogress {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), rgba(26, 37, 64, 0.96));
+}
+.sec-grid-card.is-cleared {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.13), rgba(26, 37, 64, 0.96));
+}
+.sec-grid-card.selected {
+  border-color: var(--accent);
+}
+.sec-grid-card.focused {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(26, 37, 64, 0.98));
+}
+
+.sgc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-width: 0;
+}
+.sgc-num {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.sec-grid-card.selected .sgc-num {
+  background: var(--accent);
+  color: #031525;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.sgc-state {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 3.5px;
+  border-radius: 999px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: rgba(71, 85, 105, 0.55);
+  color: #cbd5e1;
+}
+.sgc-state.inprogress {
+  background: var(--amber-soft);
+  color: #fcd34d;
+}
+.sgc-state.cleared {
+  background: var(--emerald-soft);
+  color: #6ee7b7;
+}
+
+.sgc-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgc-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.sgc-prog {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sgc-bar {
+  flex: 1;
+  min-width: 12px;
+}
+.sgc-bar .tier-bar {
+  height: 4px;
+}
+
+.sheet-detail-dock {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-strong);
+  background: rgba(11, 17, 32, 0.96);
+  padding: 9px 12px calc(11px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sdd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sdd-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.sdd-state-pill.inprogress {
+  background: var(--amber-soft);
+  color: #fcd34d;
+}
+.sdd-state-pill.cleared {
+  background: var(--emerald-soft);
+  color: #6ee7b7;
+}
+.sdd-state-pill.unstarted {
+  background: rgba(71, 85, 105, 0.55);
+  color: #cbd5e1;
+}
+.sdd-active-pill {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde047;
+}
+.sdd-prog {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sdd-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+.sdd-desc {
+  font-size: 11px;
+  color: var(--text-sub);
+  line-height: 1.35;
+}
+.sdd-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 2px;
+}
+.sdd-action-btn {
+  min-height: 44px;
+  padding: 9px 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 .btn-xs {
   padding: 7px 10px;
   border-radius: 8px;
@@ -1789,12 +2047,28 @@ button, input, select {
     <!-- MODAL SHEET: LEVEL / SECTION PICKER & SKIP CHECK             -->
     <!-- ============================================================ -->
     <div id="sheet-sections" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="レベル・区間選択">
-      <div class="sheet-panel">
+      <div id="sheet-sections-panel" class="sheet-panel">
         <div class="sheet-header">
-          <strong style="font-size:15px;">レベル・区間選択 & スキップ判定</strong>
-          <button id="btn-close-sheet" class="icon-btn" type="button">閉じる</button>
+          <strong style="font-size:14px;">レベル・区間選択 & スキップ判定</strong>
+          <button id="btn-close-sheet" class="icon-btn" type="button" style="padding:5px 10px;">閉じる</button>
         </div>
         <div id="sheet-sections-body" class="sheet-body"></div>
+        <div id="sheet-detail-dock" class="sheet-detail-dock" aria-live="polite">
+          <div class="sdd-top">
+            <div class="sdd-badges">
+              <span id="sdd-level" class="section-pill">中学基礎</span>
+              <span id="sdd-state" class="section-pill sdd-state-pill unstarted">未着手</span>
+              <span id="sdd-active-badge" class="section-pill sdd-active-pill" style="display:none;">選択中</span>
+            </div>
+            <span id="sdd-prog" class="sdd-prog">0/35語</span>
+          </div>
+          <div id="sdd-title" class="sdd-title">中学基礎 1：基本の動詞</div>
+          <div id="sdd-desc" class="sdd-desc">日常で毎日使う基本的な動作・動詞（35語）</div>
+          <div class="sdd-actions">
+            <button id="sdd-btn-select" class="btn-xs accent sdd-action-btn" type="button" data-select-sec="sec_jh_1">この区間から始める</button>
+            <button id="sdd-btn-skip" class="btn-xs emerald sdd-action-btn" type="button" data-skip-sec="sec_jh_1">10問スキップ判定</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -3832,6 +4106,8 @@ class FallingWordsApp {
     this._sectionSheetBuilt = false;
     this._sectionCards = new Map();
     this._sectionJhBanner = null;
+    this._sectionFocusedId = null;
+    this._sectionMetaCache = new Map();
     this._activeViewId = 'view-home';
     this._lastFlushPromise = Promise.resolve();
   }
@@ -3945,7 +4221,16 @@ class FallingWordsApp {
 
       // Sheet
       sheetSections: byId('sheet-sections'),
-      sheetSectionsBody: byId('sheet-sections-body')
+      sheetSectionsPanel: byId('sheet-sections-panel'),
+      sheetSectionsBody: byId('sheet-sections-body'),
+      sddLevel: byId('sdd-level'),
+      sddState: byId('sdd-state'),
+      sddActiveBadge: byId('sdd-active-badge'),
+      sddProg: byId('sdd-prog'),
+      sddTitle: byId('sdd-title'),
+      sddDesc: byId('sdd-desc'),
+      sddBtnSelect: byId('sdd-btn-select'),
+      sddBtnSkip: byId('sdd-btn-skip')
     };
   }
 
@@ -4152,7 +4437,12 @@ class FallingWordsApp {
     this.dom.sheetSections.addEventListener('click', (e) => {
       if (e.target.id === 'sheet-sections') this.closeSectionSheet();
     });
-    this.dom.sheetSectionsBody.addEventListener('click', (e) => {
+    this.dom.sheetSectionsPanel.addEventListener('click', (e) => {
+      const focusCard = e.target.closest('[data-focus-sec]');
+      if (focusCard) {
+        this._focusSectionInSheet(focusCard.dataset.focusSec);
+        return;
+      }
       const selBtn = e.target.closest('[data-select-sec]');
       if (selBtn) {
         this.meta.active_section_id = selBtn.dataset.selectSec;
@@ -4546,38 +4836,64 @@ class FallingWordsApp {
     this._syncDurationSpeedUI();
   }
 
-  // ---------- SECTION PICKER & SKIP CHECK SHEET (Chunked first build, diff-updated on reopen) ----------
-  _createSectionCard(sec) {
-    const card = document.createElement('div');
-    card.className = 'sec-option';
+  // ---------- SECTION PICKER & SKIP CHECK SHEET (Fix Round 4: Compact Card Grid + Detail Dock) ----------
+  _sectionGridLabels(sec, packLocalIndex) {
+    const parts = (sec.short_title || sec.title).split(/\s+/);
+    const shortName = parts.length > 1 ? parts.slice(1).join(' ') : sec.short_title;
+    const prefix = sec.pack_id === 'jh_core' ? '中' : '上';
+    return { code: `${prefix}${packLocalIndex}`, shortName };
+  }
+
+  _computeSectionState(sec, skippedSet) {
+    const items = sec.lexeme_ids.map(id => this.catalog.vocabById.get(id));
+    const stats = this.computeTierStats(items);
+    const doneCount = stats.master + stats.retained;
+    const startedCount = doneCount + stats.learning;
+    const isSelected = sec.section_id === this.meta.active_section_id;
+    const isSkipped = skippedSet.has(sec.section_id);
+    const isCleared = isSkipped || (stats.total > 0 && doneCount >= Math.floor(stats.total * 0.85));
+    let stateKey = 'unstarted';
+    let stateLabel = '未着手';
+    if (isCleared) {
+      stateKey = 'cleared';
+      stateLabel = 'クリア';
+    } else if (startedCount > 0) {
+      stateKey = 'inprogress';
+      stateLabel = '学習中';
+    }
+    return { stats, doneCount, startedCount, isSelected, isSkipped, isCleared, stateKey, stateLabel };
+  }
+
+  _createSectionCard(sec, packLocalIndex) {
+    const { code, shortName } = this._sectionGridLabels(sec, packLocalIndex);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'sec-grid-card';
+    card.dataset.focusSec = sec.section_id;
+    card.setAttribute('aria-pressed', 'false');
+    card.setAttribute('aria-label', `${sec.title}（未着手 0/${sec.lexeme_ids.length}語）`);
     card.innerHTML = `
-      <div class="sec-option-row">
-        <div>
-          <span class="section-pill">${sec.level_label}</span>
-          <span class="section-pill" data-skipped-badge style="display:none;background:var(--emerald-soft);color:#6ee7b7;margin-left:4px;">クリア済</span>
-        </div>
-        <span data-count style="font-size:11px;color:var(--text-sub);font-weight:700;">0/${sec.lexeme_ids.length}語</span>
+      <div class="sgc-top">
+        <span class="sgc-num">${code}</span>
+        <span class="sgc-state" data-state-badge>未着手</span>
       </div>
-      <div style="font-size:14px;font-weight:800;">${sec.title}</div>
-      <div style="font-size:11px;color:var(--text-sub);">${sec.description}</div>
-      <div data-bar>
-        <div class="tier-bar" aria-label="習熟度バー">
-          <div class="tier-seg master" style="width:0%"></div>
-          <div class="tier-seg retained" style="width:0%"></div>
-          <div class="tier-seg learning" style="width:0%"></div>
+      <div class="sgc-name">${shortName}</div>
+      <div class="sgc-foot">
+        <span class="sgc-prog" data-count>0/${sec.lexeme_ids.length}</span>
+        <div class="sgc-bar" data-bar>
+          <div class="tier-bar" aria-hidden="true">
+            <div class="tier-seg master" style="width:0%"></div>
+            <div class="tier-seg retained" style="width:0%"></div>
+            <div class="tier-seg learning" style="width:0%"></div>
+          </div>
         </div>
-      </div>
-      <div class="sec-option-actions">
-        <button class="btn-xs accent" style="flex:1;" data-select-sec="${sec.section_id}">この区間から始める</button>
-        <button class="btn-xs" data-skip-sec="${sec.section_id}">10問スキップ判定</button>
       </div>
     `;
     const refs = {
       card,
-      skippedBadge: card.querySelector('[data-skipped-badge]'),
+      stateBadge: card.querySelector('[data-state-badge]'),
       countEl: card.querySelector('[data-count]'),
-      barWrap: card.querySelector('[data-bar]'),
-      selectBtn: card.querySelector('[data-select-sec]')
+      barWrap: card.querySelector('[data-bar]')
     };
     this._sectionCards.set(sec.section_id, refs);
     return refs;
@@ -4585,75 +4901,98 @@ class FallingWordsApp {
 
   _updateSingleSectionCard(sec, skippedSet) {
     const refs = this._sectionCards.get(sec.section_id);
-    if (!refs) return;
-    const items = sec.lexeme_ids.map(id => this.catalog.vocabById.get(id));
-    const stats = this.computeTierStats(items);
-    const isSelected = sec.section_id === this.meta.active_section_id;
-    const isSkipped = skippedSet.has(sec.section_id);
-    const doneCount = stats.master + stats.retained;
+    if (!refs) return null;
+    const info = this._computeSectionState(sec, skippedSet);
+    this._sectionMetaCache.set(sec.section_id, info);
 
-    refs.card.classList.toggle('selected', isSelected);
-    refs.skippedBadge.style.display = isSkipped ? '' : 'none';
-    refs.countEl.textContent = `${doneCount}/${stats.total}語`;
-    this._updateTierBarNode(refs.barWrap, stats);
-    refs.selectBtn.textContent = isSelected ? '✓ 選択中' : 'この区間から始める';
+    refs.card.classList.toggle('selected', info.isSelected);
+    refs.card.classList.toggle('is-cleared', info.stateKey === 'cleared');
+    refs.card.classList.toggle('is-inprogress', info.stateKey === 'inprogress');
+    refs.stateBadge.textContent = info.stateLabel;
+    refs.stateBadge.className = `sgc-state ${info.stateKey}`;
+    refs.countEl.textContent = `${info.doneCount}/${info.stats.total}`;
+    refs.card.setAttribute(
+      'aria-label',
+      `${sec.title}（${info.stateLabel}${info.isSelected ? '・選択中' : ''} ${info.doneCount}/${info.stats.total}語）`
+    );
+    this._updateTierBarNode(refs.barWrap, info.stats);
+    return info;
+  }
+
+  _focusSectionInSheet(sectionId) {
+    const sec = this.catalog.sectionMap.get(sectionId) || this.catalog.sections[0];
+    if (!sec) return;
+    if (this._sectionFocusedId && this._sectionCards.has(this._sectionFocusedId)) {
+      const prev = this._sectionCards.get(this._sectionFocusedId).card;
+      prev.classList.remove('focused');
+      prev.setAttribute('aria-pressed', 'false');
+    }
+    this._sectionFocusedId = sec.section_id;
+    const curRefs = this._sectionCards.get(sec.section_id);
+    if (curRefs) {
+      curRefs.card.classList.add('focused');
+      curRefs.card.setAttribute('aria-pressed', 'true');
+    }
+
+    const skippedSet = new Set(this.meta.skipped_sections || []);
+    const info = this._sectionMetaCache.get(sec.section_id) || this._computeSectionState(sec, skippedSet);
+    this.dom.sddLevel.textContent = sec.level_label;
+    this.dom.sddState.textContent = info.stateLabel;
+    this.dom.sddState.className = `section-pill sdd-state-pill ${info.stateKey}`;
+    this.dom.sddActiveBadge.style.display = info.isSelected ? '' : 'none';
+    this.dom.sddProg.textContent = `${info.doneCount}/${info.stats.total}語`;
+    this.dom.sddTitle.textContent = sec.title;
+    this.dom.sddDesc.textContent = sec.description;
+    this.dom.sddBtnSelect.dataset.selectSec = sec.section_id;
+    this.dom.sddBtnSelect.textContent = info.isSelected ? '✓ 選択中の区間（閉じる）' : 'この区間から始める';
+    this.dom.sddBtnSkip.dataset.skipSec = sec.section_id;
   }
 
   _buildSectionSheetOnce() {
     if (this._sectionSheetBuilt) return;
     this._sectionSheetBuilt = true;
     const body = this.dom.sheetSectionsBody;
-    const jhTotal = (this.catalog.byPack.get('jh_core') || []).length;
+    const jhItems = this.catalog.byPack.get('jh_core') || [];
+    const univItems = this.catalog.byPack.get('univ_eiken') || [];
+    const jhSecs = this.catalog.sections.filter(s => s.pack_id === 'jh_core');
+    const univSecs = this.catalog.sections.filter(s => s.pack_id === 'univ_eiken');
     const frag = document.createDocumentFragment();
 
-    const banner = document.createElement('div');
-    banner.className = 'card';
-    banner.style.cssText = 'background:rgba(56,189,248,0.08);border-color:rgba(56,189,248,0.3);';
-    banner.innerHTML = `
-      <div class="card-title" style="color:#7dd3fc;">⚡ 開始レベル選択 & スキップ一括クリア判定</div>
-      <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:9px;">
-        すでに余裕なレベルは、好きな区間から直接始めることも、<strong>10問の高速チェック（8問以上で合格）</strong>で一括クリア済みにすることもできます。
-      </div>
-      <button class="btn-xs emerald" style="width:100%;padding:10px;" data-skip-pack="jh_core">
-        中学基礎パック（全${jhTotal}語）を10問チェックでまとめてスキップ判定 →
+    const bannerWrap = document.createElement('div');
+    bannerWrap.innerHTML = `
+      <button class="btn-xs emerald pack-skip-bar" type="button" data-skip-pack="jh_core">
+        ⚡ 中学基礎（全${jhItems.length}語）を一括10問スキップ判定 →
       </button>
-      <div data-jh-cleared style="display:none;font-size:12px;color:#6ee7b7;font-weight:700;">✅ 中学基礎パックはほぼ習得済みです！</div>
+      <div data-jh-cleared class="pack-cleared-bar" style="display:none;">✅ 中学基礎パック（全${jhItems.length}語）はほぼ習得済みです！</div>
     `;
     this._sectionJhBanner = {
-      skipBtn: banner.querySelector('[data-skip-pack]'),
-      clearedMsg: banner.querySelector('[data-jh-cleared]')
+      skipBtn: bannerWrap.querySelector('[data-skip-pack]'),
+      clearedMsg: bannerWrap.querySelector('[data-jh-cleared]')
     };
-    frag.appendChild(banner);
+    frag.appendChild(bannerWrap);
 
-    // Render first 4 visible sections immediately, then chunk remaining sections across rAF frames
-    const sections = this.catalog.sections;
-    const INITIAL_BATCH = 4;
-    for (let i = 0; i < Math.min(INITIAL_BATCH, sections.length); i++) {
-      const refs = this._createSectionCard(sections[i]);
-      frag.appendChild(refs.card);
-    }
+    const buildGroup = (title, metaText, secs) => {
+      const group = document.createElement('div');
+      group.className = 'sec-group';
+      const head = document.createElement('div');
+      head.className = 'sec-group-head';
+      head.innerHTML = `<span>${title}</span><span class="sec-group-meta">${metaText}</span>`;
+      const grid = document.createElement('div');
+      grid.className = 'sec-grid';
+      secs.forEach((sec, idx) => {
+        const refs = this._createSectionCard(sec, idx + 1);
+        grid.appendChild(refs.card);
+      });
+      group.appendChild(head);
+      group.appendChild(grid);
+      return group;
+    };
+
+    frag.appendChild(buildGroup('中学基礎', `${jhSecs.length}区間・${jhItems.length}語`, jhSecs));
+    frag.appendChild(buildGroup('大学受験・英検準1級', `${univSecs.length}区間・${univItems.length}語`, univSecs));
 
     body.innerHTML = '';
     body.appendChild(frag);
-
-    if (sections.length > INITIAL_BATCH) {
-      let cursor = INITIAL_BATCH;
-      const CHUNK = 4;
-      const appendMore = () => {
-        const chunkFrag = document.createDocumentFragment();
-        const skippedSet = new Set(this.meta.skipped_sections || []);
-        const end = Math.min(sections.length, cursor + CHUNK);
-        for (let i = cursor; i < end; i++) {
-          const refs = this._createSectionCard(sections[i]);
-          this._updateSingleSectionCard(sections[i], skippedSet);
-          chunkFrag.appendChild(refs.card);
-        }
-        body.appendChild(chunkFrag);
-        cursor = end;
-        if (cursor < sections.length) requestAnimationFrame(appendMore);
-      };
-      requestAnimationFrame(() => requestAnimationFrame(appendMore));
-    }
   }
 
   openSectionSheet() {
@@ -4672,6 +5011,7 @@ class FallingWordsApp {
       this._updateSingleSectionCard(sec, skippedSet);
     }
 
+    this._focusSectionInSheet(this.meta.active_section_id);
     this.dom.sheetSections.classList.add('open');
   }
 
@@ -5697,6 +6037,9 @@ class FallingWordsApp {
 
     // Handle Skip Check bulk-clear outcome (Spec 1 #7)
     let skipOutcome = null;
+    const skipContext = (g.session_type === 'diagnostic')
+      ? { targetType: g.skipTargetType, targetId: g.skipTargetId, aborted: !completed }
+      : null;
     if (g.session_type === 'diagnostic' && completed) {
       const passed = g.correctCount >= 8;
       skipOutcome = { passed, correct: g.correctCount, total: g.fixedDeck.length, targetType: g.skipTargetType, targetId: g.skipTargetId };
@@ -5714,6 +6057,7 @@ class FallingWordsApp {
       missedRecords: g.missedRecords,
       completed,
       skipOutcome,
+      skipContext,
       reviewGraduated: g.session_type === 'review_step_b' && completed,
       weakCount: g.weakItems ? g.weakItems.length : 0
     };
@@ -5781,6 +6125,48 @@ class FallingWordsApp {
     }
   }
 
+  _resolveSkipPostTargets(targetType, targetId) {
+    const sections = this.catalog.sections;
+    const skippedSet = new Set(this.meta.skipped_sections || []);
+    if (targetType === 'pack') {
+      const packSecs = sections.filter(s => s.pack_id === targetId);
+      const packTotal = (this.catalog.byPack.get(targetId) || []).length;
+      const packTitle = packSecs[0] ? `${packSecs[0].pack_title}パック（全${packTotal}語）` : '対象パック';
+      const lastIdx = packSecs.length
+        ? Math.max(...packSecs.map(s => sections.findIndex(x => x.section_id === s.section_id)))
+        : -1;
+      const nextSec = (lastIdx >= 0 && lastIdx + 1 < sections.length) ? sections[lastIdx + 1] : null;
+      const firstUnfinishedPackSec = packSecs.find(s => !skippedSet.has(s.section_id)) || packSecs[0] || sections[0];
+      return {
+        targetType,
+        targetId,
+        checkedLabel: packTitle,
+        checkedSec: firstUnfinishedPackSec,
+        nextSec,
+        packTotal
+      };
+    }
+    const idx = sections.findIndex(s => s.section_id === targetId);
+    const checkedSec = (idx >= 0 ? sections[idx] : this.catalog.sectionMap.get(this.meta.active_section_id)) || sections[0];
+    const nextSec = (idx >= 0 && idx + 1 < sections.length) ? sections[idx + 1] : null;
+    return {
+      targetType,
+      targetId: checkedSec.section_id,
+      checkedLabel: checkedSec.title,
+      checkedSec,
+      nextSec,
+      packTotal: checkedSec.lexeme_ids.length
+    };
+  }
+
+  _startNormalInSection(sectionId) {
+    if (sectionId && this.catalog.sectionMap.has(sectionId)) {
+      this.meta.active_section_id = sectionId;
+      this._queueSaveMeta();
+    }
+    this.startNormalSession();
+  }
+
   // ============================================================================
   // POST-SESSION RESULT SCREEN (Chapter 2-4 Layer 1 Micro Review)
   // ============================================================================
@@ -5790,26 +6176,44 @@ class FallingWordsApp {
     const s = res.session;
     const body = document.getElementById('result-body');
     const footer = document.getElementById('result-footer');
+    const skipInfo = res.skipOutcome
+      ? this._resolveSkipPostTargets(res.skipOutcome.targetType, res.skipOutcome.targetId)
+      : (res.skipContext ? this._resolveSkipPostTargets(res.skipContext.targetType, res.skipContext.targetId) : null);
 
     let heroHTML = '';
-    if (res.skipOutcome) {
+    if (res.skipOutcome && skipInfo) {
       const sk = res.skipOutcome;
       if (sk.passed) {
-        const nextSec = this.catalog.sectionMap.get(this.meta.active_section_id);
-        heroHTML = `
-          <div class="welcome-card">
-            <div class="welcome-title">🚀 スキップ判定 合格！（${sk.correct} / ${sk.total}問）</div>
-            <div class="welcome-body">余裕のクリアです！対象区間をまとめて「習得済み」にしました。次は <strong>${nextSec ? nextSec.title : '上位セクション'}</strong> から気持ちよくスタートできます！</div>
-          </div>
-        `;
+        if (skipInfo.nextSec) {
+          heroHTML = `
+            <div class="welcome-card">
+              <div class="welcome-title">🚀 スキップ判定 合格！（${sk.correct} / ${sk.total}問）</div>
+              <div class="welcome-body">余裕のクリアです！<strong>${skipInfo.checkedLabel}</strong>をまとめて「習得済み」にしました。下のボタンから、次の <strong>${skipInfo.nextSec.title}</strong> を続けて10問スキップ判定するか、そのまま通常プレイで始められます。</div>
+            </div>
+          `;
+        } else {
+          heroHTML = `
+            <div class="welcome-card">
+              <div class="welcome-title">🚀 スキップ判定 合格！（${sk.correct} / ${sk.total}問）</div>
+              <div class="welcome-body">最終セクション <strong>${skipInfo.checkedLabel}</strong> までまとめて「習得済み」にしました！下のボタンから通常プレイや別のセクション選択へ進めます。</div>
+            </div>
+          `;
+        }
       } else {
         heroHTML = `
           <div class="card" style="border-color:rgba(245,158,11,0.4);">
             <div class="card-title" style="color:#fcd34d;">スキップ判定 結果（${sk.correct} / ${sk.total}問）</div>
-            <div style="font-size:13px;line-height:1.55;">合格ラインは8問以上です。少し忘れかけの語が見つかりました！この区間から回すとちょうど気持ちよく伸びますよ。</div>
+            <div style="font-size:13px;line-height:1.55;">合格ラインは8問以上です。少し忘れかけの語が見つかりました！<strong>${skipInfo.checkedSec.title}</strong> から通常プレイで回すか、スキップ判定を続けるか下のボタンから選べます。</div>
           </div>
         `;
       }
+    } else if (res.skipContext && res.skipContext.aborted && skipInfo) {
+      heroHTML = `
+        <div class="card" style="border-color:rgba(148,163,184,0.35);">
+          <div class="card-title" style="color:#cbd5e1;">スキップ判定を途中で終了しました</div>
+          <div style="font-size:13px;line-height:1.55;"><strong>${skipInfo.checkedLabel}</strong> のスキップ判定は未確定です。もう一度10問スキップ判定に挑戦するか、通常プレイを始めるか下から選べます。</div>
+        </div>
+      `;
     } else if (res.reviewGraduated) {
       heroHTML = `
         <div class="welcome-card">
@@ -5827,7 +6231,7 @@ class FallingWordsApp {
     }
 
     // Break Affirmation Banner (Spec 2-4: after ~3 min today or 3+ consecutive laps — never locks out!)
-    const showRest = (this.meta.study_ms_today >= 180000 || this.consecutiveLapsThisOpen >= 3) && !res.skipOutcome;
+    const showRest = (this.meta.study_ms_today >= 180000 || this.consecutiveLapsThisOpen >= 3) && !res.skipOutcome && !res.skipContext;
     const restHTML = showRest ? `
       <div class="rest-banner">
         <strong>☕ ひと休みおすすめタイム（本日 約${Math.max(1, Math.round(this.meta.study_ms_today / 60000))}分・${this.meta.laps_today}ラップ）</strong><br>
@@ -5907,8 +6311,120 @@ class FallingWordsApp {
       });
     });
 
-    // Clear Bottom 2-Button CTA Bar (Spec 2-4)
-    if (res.missedRecords.length > 0 && !res.skipOutcome) {
+    // Clear Bottom CTA Bar (Spec 2-4 + Fix Round 4 explicit post-skip-check choices)
+    const isSkipResult = Boolean((res.skipOutcome || res.skipContext) && skipInfo);
+    footer.classList.toggle('skip-footer', isSkipResult);
+
+    if (isSkipResult) {
+      const actions = [];
+      if (res.skipOutcome?.passed) {
+        if (skipInfo.nextSec) {
+          actions.push({
+            id: 'btn-result-skip-next',
+            cls: 'btn-primary emerald result-choice-btn',
+            html: `<span class="rcb-part">次のセクションを10問スキップ判定：</span><span class="rcb-part">${skipInfo.nextSec.title}</span>`,
+            onClick: () => this.startSkipCheck('section', skipInfo.nextSec.section_id)
+          });
+          actions.push({
+            id: 'btn-result-play-next',
+            cls: 'btn-primary result-choice-btn',
+            html: `<span class="rcb-part">${skipInfo.nextSec.title}</span><span class="rcb-part">を通常プレイ</span>`,
+            onClick: () => this._startNormalInSection(skipInfo.nextSec.section_id)
+          });
+        } else {
+          actions.push({
+            id: 'btn-result-play-next',
+            cls: 'btn-primary result-choice-btn',
+            html: `<span class="rcb-part">${skipInfo.checkedSec.title}</span><span class="rcb-part">を通常プレイ</span>`,
+            onClick: () => this._startNormalInSection(skipInfo.checkedSec.section_id)
+          });
+          actions.push({
+            id: 'btn-result-pick-section',
+            cls: 'btn-secondary result-choice-btn compact',
+            html: `<span class="rcb-part">別のセクションを選ぶ（レベル・区間選択を開く）</span>`,
+            onClick: () => {
+              this.renderHome();
+              this.showView('view-home');
+              this.openSectionSheet();
+            }
+          });
+        }
+      } else if (res.skipOutcome && !res.skipOutcome.passed) {
+        actions.push({
+          id: 'btn-result-play-current',
+          cls: 'btn-primary result-choice-btn',
+          html: `<span class="rcb-part">${skipInfo.checkedSec.title}</span><span class="rcb-part">を通常プレイ</span>`,
+          onClick: () => this._startNormalInSection(skipInfo.checkedSec.section_id)
+        });
+        if (skipInfo.targetType === 'pack') {
+          actions.push({
+            id: 'btn-result-skip-next',
+            cls: 'btn-secondary emerald-outline result-choice-btn',
+            html: `<span class="rcb-part">${skipInfo.checkedSec.title}</span><span class="rcb-part">を10問スキップ判定</span>`,
+            onClick: () => this.startSkipCheck('section', skipInfo.checkedSec.section_id)
+          });
+          actions.push({
+            id: 'btn-result-skip-retry',
+            cls: 'btn-secondary result-choice-btn compact',
+            html: `<span class="rcb-part">${skipInfo.checkedLabel}</span><span class="rcb-part">をもう1回10問スキップ判定</span>`,
+            onClick: () => this.startSkipCheck('pack', skipInfo.targetId)
+          });
+        } else {
+          actions.push({
+            id: 'btn-result-skip-retry',
+            cls: 'btn-secondary emerald-outline result-choice-btn compact',
+            html: `<span class="rcb-part">${skipInfo.checkedSec.title}</span><span class="rcb-part">をもう1回10問スキップ判定</span>`,
+            onClick: () => this.startSkipCheck('section', skipInfo.checkedSec.section_id)
+          });
+          if (skipInfo.nextSec) {
+            actions.push({
+              id: 'btn-result-skip-next',
+              cls: 'btn-secondary emerald-outline result-choice-btn compact',
+              html: `<span class="rcb-part">次のセクションを10問スキップ判定：</span><span class="rcb-part">${skipInfo.nextSec.title}</span>`,
+              onClick: () => this.startSkipCheck('section', skipInfo.nextSec.section_id)
+            });
+          }
+        }
+      } else {
+        // Aborted skip check (incomplete)
+        actions.push({
+          id: 'btn-result-skip-retry',
+          cls: 'btn-primary emerald result-choice-btn',
+          html: `<span class="rcb-part">${skipInfo.checkedLabel}</span><span class="rcb-part">をもう1回10問スキップ判定</span>`,
+          onClick: () => this.startSkipCheck(skipInfo.targetType, skipInfo.targetId)
+        });
+        actions.push({
+          id: 'btn-result-play-current',
+          cls: 'btn-primary result-choice-btn',
+          html: `<span class="rcb-part">${skipInfo.checkedSec.title}</span><span class="rcb-part">を通常プレイ</span>`,
+          onClick: () => this._startNormalInSection(skipInfo.checkedSec.section_id)
+        });
+        if (skipInfo.targetType === 'section' && skipInfo.nextSec) {
+          actions.push({
+            id: 'btn-result-skip-next',
+            cls: 'btn-secondary emerald-outline result-choice-btn compact',
+            html: `<span class="rcb-part">次のセクションを10問スキップ判定：</span><span class="rcb-part">${skipInfo.nextSec.title}</span>`,
+            onClick: () => this.startSkipCheck('section', skipInfo.nextSec.section_id)
+          });
+        }
+      }
+
+      actions.push({
+        id: 'btn-result-home',
+        cls: 'btn-secondary result-choice-btn compact',
+        html: `<span class="rcb-part">ホームへ戻る</span>`,
+        onClick: () => {
+          this.renderHome();
+          this.showView('view-home');
+        }
+      });
+
+      footer.innerHTML = actions.map(a => `<button class="${a.cls}" id="${a.id}" type="button">${a.html}</button>`).join('');
+      for (const a of actions) {
+        const el = document.getElementById(a.id);
+        if (el) el.addEventListener('click', a.onClick);
+      }
+    } else if (res.missedRecords.length > 0) {
       const missedItems = res.missedRecords.map(m => m.item);
       footer.innerHTML = `
         <button class="btn-primary rose" id="btn-result-revenge">ミスした${missedItems.length}語だけリベンジ（15秒）</button>
@@ -5918,7 +6434,7 @@ class FallingWordsApp {
       document.getElementById('btn-result-again').addEventListener('click', () => this.startNormalSession());
     } else {
       footer.innerHTML = `
-        <button class="btn-primary" id="btn-result-again">${res.skipOutcome?.passed ? '次のセクションをスタート' : 'もう1回プレイ'}</button>
+        <button class="btn-primary" id="btn-result-again">もう1回プレイ</button>
         <button class="btn-secondary" id="btn-result-home">ホームへ戻る</button>
       `;
       document.getElementById('btn-result-again').addEventListener('click', () => this.startNormalSession());
