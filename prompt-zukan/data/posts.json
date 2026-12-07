@@ -148,7 +148,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "構造の枠組みだけ借りて、被写体・色・雰囲気を差し替えると応用しやすい。"
+   "guidance": "構造の枠組みだけ借りて、被写体・色・雰囲気を差し替えると応用しやすい。",
+   "repostsAtCuration": 178
   },
   {
    "id": "SEED-002",
@@ -203,7 +204,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "写真の人物・背景を変えるだけで自分のフィギュア化が試せる。"
+   "guidance": "写真の人物・背景を変えるだけで自分のフィギュア化が試せる。",
+   "repostsAtCuration": 875
   },
   {
    "id": "SEED-003",
@@ -246,7 +248,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "記事のテーマや見出し語を差し替えると別ジャンルの誌面にも使える。"
+   "guidance": "記事のテーマや見出し語を差し替えると別ジャンルの誌面にも使える。",
+   "repostsAtCuration": 188
   },
   {
    "id": "SEED-004",
@@ -301,7 +304,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "人物と金句を差し替えると別テーマのカードが作れる。"
+   "guidance": "人物と金句を差し替えると別テーマのカードが作れる。",
+   "repostsAtCuration": 87
   },
   {
    "id": "SEED-005",
@@ -348,7 +352,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "商品名や仕様文を差し替えると別商品の紹介ページにも応用できる。"
+   "guidance": "商品名や仕様文を差し替えると別商品の紹介ページにも応用できる。",
+   "repostsAtCuration": 94
   },
   {
    "id": "SEED-006",
@@ -391,7 +396,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "テーマと項目を差し替えると別分野の解説カードが作れる。"
+   "guidance": "テーマと項目を差し替えると別分野の解説カードが作れる。",
+   "repostsAtCuration": 99
   },
   {
    "id": "SEED-007",
@@ -433,7 +439,8 @@
     "lastCheckedAt": "2026-11-27",
     "status": "unchecked",
     "removalRequested": false
-   }
+   },
+   "repostsAtCuration": 119
   },
   {
    "id": "SEED-008",
@@ -475,7 +482,8 @@
     "lastCheckedAt": "2026-11-27",
     "status": "unchecked",
     "removalRequested": false
-   }
+   },
+   "repostsAtCuration": 10
   },
   {
    "id": "SEED-009",
@@ -518,7 +526,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "座標と出来事を差し替えると別時代・別場所の場面が描ける。"
+   "guidance": "座標と出来事を差し替えると別時代・別場所の場面が描ける。",
+   "repostsAtCuration": 50
   },
   {
    "id": "SEED-010",
@@ -573,7 +582,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "発明品の名前と説明を差し替えると別発明の特許文書が作れる。"
+   "guidance": "発明品の名前と説明を差し替えると別発明の特許文書が作れる。",
+   "repostsAtCuration": 46
   },
   {
    "id": "SEED-011",
@@ -616,7 +626,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "人物と季節の要素を差し替えると別用途のグリッド写真が作れる。"
+   "guidance": "人物と季節の要素を差し替えると別用途のグリッド写真が作れる。",
+   "repostsAtCuration": 32
   },
   {
    "id": "SEED-012",
@@ -657,7 +668,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "対決する能力と舞台を差し替えると別作品風のバトルが作れる。"
+   "guidance": "対決する能力と舞台を差し替えると別作品風のバトルが作れる。",
+   "repostsAtCuration": 53
   },
   {
    "id": "SEED-013",
@@ -698,7 +710,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "料理と時間帯を差し替えると別の癒し系短片が作れる。"
+   "guidance": "料理と時間帯を差し替えると別の癒し系短片が作れる。",
+   "repostsAtCuration": 21
   },
   {
    "id": "SEED-015",
@@ -753,7 +766,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "変数の人物・表情・光を差し替えると別シーンのポートレートが作れる。"
+   "guidance": "変数の人物・表情・光を差し替えると別シーンのポートレートが作れる。",
+   "repostsAtCuration": 31
   },
   {
    "id": "SEED-016",
@@ -794,7 +808,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "商品とシーン数を差し替えると別商品の絵コンテが作れる。"
+   "guidance": "商品とシーン数を差し替えると別商品の絵コンテが作れる。",
+   "repostsAtCuration": 31
   },
   {
    "id": "SEED-017",
@@ -835,7 +850,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "楽曲の雰囲気と衣装を差し替えると別テイストのMV風映像が作れる。"
+   "guidance": "楽曲の雰囲気と衣装を差し替えると別テイストのMV風映像が作れる。",
+   "repostsAtCuration": 59
   },
   {
    "id": "SEED-018",
@@ -876,7 +892,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "舞台と登場人物を差し替えると別設定のコメディ映像が作れる。"
+   "guidance": "舞台と登場人物を差し替えると別設定のコメディ映像が作れる。",
+   "repostsAtCuration": 11
   },
   {
    "id": "SEED-019",
@@ -917,7 +934,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "舞台と生存者の設定を差し替えると別設定のサバイバル映像が作れる。"
+   "guidance": "舞台と生存者の設定を差し替えると別設定のサバイバル映像が作れる。",
+   "repostsAtCuration": 38
   },
   {
    "id": "SEED-020",
@@ -960,7 +978,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "季節と衣装を差し替えると別シーンのポートレートが作れる。"
+   "guidance": "季節と衣装を差し替えると別シーンのポートレートが作れる。",
+   "repostsAtCuration": 21
   },
   {
    "id": "SEED-021",
@@ -1001,7 +1020,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "舞台とカメラ指定を差し替えると別シーンの映像プロンプトが作れる。"
+   "guidance": "舞台とカメラ指定を差し替えると別シーンの映像プロンプトが作れる。",
+   "repostsAtCuration": 5
   },
   {
    "id": "SEED-022",
@@ -1044,7 +1064,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "参照画像とポーズを差し替えると別シーンの再生成が試せる。"
+   "guidance": "参照画像とポーズを差し替えると別シーンの再生成が試せる。",
+   "repostsAtCuration": 7
   },
   {
    "id": "SEED-023",
@@ -1091,7 +1112,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "参照画像とポーズを差し替えると別の場面が作れる。"
+   "guidance": "参照画像とポーズを差し替えると別の場面が作れる。",
+   "repostsAtCuration": 27
   },
   {
    "id": "SEED-024",
@@ -1138,7 +1160,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "写真と色調を差し替えると別テイストのポスターが作れる。"
+   "guidance": "写真と色調を差し替えると別テイストのポスターが作れる。",
+   "repostsAtCuration": 108
   },
   {
    "id": "SEED-025",
@@ -1179,7 +1202,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "家族構成と舞台を差し替えると別設定のコメディが作れる。"
+   "guidance": "家族構成と舞台を差し替えると別設定のコメディが作れる。",
+   "repostsAtCuration": 140
   },
   {
    "id": "SEED-026",
@@ -1220,7 +1244,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "舞台と逃走者を差し替えると別設定のチェイス映像が作れる。"
+   "guidance": "舞台と逃走者を差し替えると別設定のチェイス映像が作れる。",
+   "repostsAtCuration": 39
   },
   {
    "id": "SEED-027",
@@ -1275,7 +1300,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "参照画像とシーンを差し替えると別の実写風場面が作れる。"
+   "guidance": "参照画像とシーンを差し替えると別の実写風場面が作れる。",
+   "repostsAtCuration": 14
   },
   {
    "id": "SEED-028",
@@ -1316,7 +1342,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "物語と舞台を差し替えると別設定の短編が作れる。"
+   "guidance": "物語と舞台を差し替えると別設定の短編が作れる。",
+   "repostsAtCuration": 129
   },
   {
    "id": "SEED-029",
@@ -1357,7 +1384,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "舞台と能力を差し替えると別設定のバトル映像が作れる。"
+   "guidance": "舞台と能力を差し替えると別設定のバトル映像が作れる。",
+   "repostsAtCuration": 65
   },
   {
    "id": "SEED-031",
@@ -1400,7 +1428,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "色とモチーフを差し替えると別デザインの壁紙が作れる。"
+   "guidance": "色とモチーフを差し替えると別デザインの壁紙が作れる。",
+   "repostsAtCuration": 23
   },
   {
    "id": "SEED-032",
@@ -1456,7 +1485,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "参照画像を自分のキャラクターに差し替えるだけで、衣装資料づくりの叩き台になる。"
+   "guidance": "参照画像を自分のキャラクターに差し替えるだけで、衣装資料づくりの叩き台になる。",
+   "repostsAtCuration": 754
   },
   {
    "id": "SEED-033",
@@ -1512,7 +1542,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "元の絵の特徴を残す指定が含まれているので、手持ちのキャラクター絵でそのまま試しやすい。"
+   "guidance": "元の絵の特徴を残す指定が含まれているので、手持ちのキャラクター絵でそのまま試しやすい。",
+   "repostsAtCuration": 420
   },
   {
    "id": "SEED-034",
@@ -1556,7 +1587,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "被写体を別の食品や小物に差し替えても使える、広告写真風の汎用的な型。"
+   "guidance": "被写体を別の食品や小物に差し替えても使える、広告写真風の汎用的な型。",
+   "repostsAtCuration": 282
   },
   {
    "id": "SEED-035",
@@ -1604,7 +1636,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "質感のクローズアップは、化粧品や食材など被写体を変えて応用しやすい。"
+   "guidance": "質感のクローズアップは、化粧品や食材など被写体を変えて応用しやすい。",
+   "repostsAtCuration": 352
   },
   {
    "id": "SEED-036",
@@ -1645,7 +1678,8 @@
     "status": "unchecked",
     "removalRequested": false
    },
-   "guidance": "手持ちのラフな絵に短い一文で動きを付ける作例。動きの指示は短く具体的に書くのが要点。"
+   "guidance": "手持ちのラフな絵に短い一文で動きを付ける作例。動きの指示は短く具体的に書くのが要点。",
+   "repostsAtCuration": 573
   },
   {
    "author": {
@@ -1706,7 +1740,8 @@
    "title": "幾何学モジュールで組み立てる「モジュールトーテム」キャラクター",
    "videoThumbnail": null,
    "weeklyIssue": "2026-W49",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 504
   },
   {
    "author": {
@@ -1748,7 +1783,8 @@
     "url": "https://pbs.twimg.com/amplify_video_thumb/2123017919546429440/img/IO9Nc8923ZbmL-p5.jpg"
    },
    "weeklyIssue": "2026-W47",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 188
   },
   {
    "author": {
@@ -1790,7 +1826,8 @@
     "url": "https://pbs.twimg.com/amplify_video_thumb/2129175234259681280/img/gLMYDyQtOzt6m-pV.jpg"
    },
    "weeklyIssue": "2026-W49",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 99
   },
   {
    "author": {
@@ -1832,7 +1869,8 @@
     "url": "https://pbs.twimg.com/amplify_video_thumb/2127452512139788288/img/WnUh5LrjMVtN5nUW.jpg"
    },
    "weeklyIssue": "2026-W49",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 112
   },
   {
    "author": {
@@ -1875,7 +1913,8 @@
     "url": "https://pbs.twimg.com/amplify_video_thumb/2123718924462440448/img/uFE6-opxak6EJVZ5.jpg"
    },
    "weeklyIssue": "2026-W47",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 132
   },
   {
    "author": {
@@ -1918,7 +1957,8 @@
     "url": "https://pbs.twimg.com/amplify_video_thumb/2123607231392579585/img/ljnXSNirhYQ3qZW3.jpg"
    },
    "weeklyIssue": "2026-W47",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 110
   },
   {
    "author": {
@@ -1960,7 +2000,8 @@
     "url": "https://pbs.twimg.com/amplify_video_thumb/2127904412240576512/img/P8f9Hh-ZZbcBrqaT.jpg"
    },
    "weeklyIssue": "2026-W49",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 100
   },
   {
    "author": {
@@ -2017,7 +2058,8 @@
    "title": "無描辺の幾何学シルエットで描く「Ethereal Silhouette Geometry」",
    "videoThumbnail": null,
    "weeklyIssue": "2026-W50",
-   "weeklyPickup": false
+   "weeklyPickup": false,
+   "repostsAtCuration": 136
   },
   {
    "id": "SEED-045",
@@ -2056,6 +2098,3768 @@
    "likesAtCuration": 1617,
    "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,617 / ブックマーク 1,787 / 表示 541,844 / 返信 79",
    "guidance": "核は「色置換」の一括指定。元の色と置換先を差し替えれば、別カラーで統一した部屋・自撮り構図にも転用できる。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "repostsAtCuration": 244
+  },
+  {
+   "id": "SEED-046",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "SVGアイコン40個を一括生成＋DLボタン付きページ",
+   "summary": "Gemini 3にSVGアイコンを40個まとめて生成させ、各アイコンにダウンロードボタンまで付けたWeb実装プロンプト。SVG形式でそのまま素材化できる。",
+   "author": {
+    "handle": "kawai_design",
+    "name": "KAWAI"
+   },
+   "parentPostUrl": "https://x.com/kawai_design/status/1991461556597715056",
+   "promptPostUrl": "https://x.com/kawai_design/status/1991461556597715056",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G6MWd-wbsAAKYiw.jpg?name=orig",
+     "alt": "SVGアイコン40個を一括生成＋DLボタン付きページの作例画像"
+    }
+   ],
+   "model": "Gemini",
+   "category": "デザイン・タイポ",
+   "style": "illust",
+   "tags": [
+    "SVG",
+    "アイコン",
+    "Web制作"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 2411,
+   "repostsAtCuration": 191,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 2,411 / リポスト 191 / ブックマーク 2,460 / 表示 205,603",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-047",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "Gemini 3でWebサイトを一発生成するプロンプト",
+   "summary": "「このレベルのサイトがAIでポン出しできる」と話題になった、Gemini 3にサイト全体を一撃生成させるプロンプト。本文に全文あり。",
+   "author": {
+    "handle": "masahirochaen",
+    "name": "チャエン | デジライズ CEO《重要AIニュースを毎日最速で発信⚡️》"
+   },
+   "parentPostUrl": "https://x.com/masahirochaen/status/1990905875104739689",
+   "promptPostUrl": "https://x.com/masahirochaen/status/1990905875104739689",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G6EeVp4bMAE1rkh.jpg?name=orig",
+     "alt": "Gemini 3でWebサイトを一発生成するプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G6EeVogaQAA3ryy.jpg?name=orig",
+     "alt": "Gemini 3でWebサイトを一発生成するプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G6EeVp2bMAIw9A4.jpg?name=orig",
+     "alt": "Gemini 3でWebサイトを一発生成するプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G6EeVp7bkAA4BZ9.jpg?name=orig",
+     "alt": "Gemini 3でWebサイトを一発生成するプロンプトの作例画像"
+    }
+   ],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "サイト生成"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 1648,
+   "repostsAtCuration": 133,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,648 / リポスト 133 / ブックマーク 1,522 / 表示 223,762",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-048",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "動画生成プロンプト公開（MiniMax H3×Gemini Omni）",
+   "summary": "問い合わせが多かったため公開された動画プロンプト。MiniMax H3 Max turboとGemini Omni 1.1 flashで生成。再現性は低めでガチャ要素が強いとのこと。",
+   "author": {
+    "handle": "taya_mama_AI",
+    "name": "た〜や｜スキマ時間×AI副業ママ"
+   },
+   "parentPostUrl": "https://x.com/taya_mama_AI/status/2096612096003965254",
+   "promptPostUrl": "https://x.com/taya_mama_AI/status/2096612096003965254",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2096611422797283328/img/C8LAesMcDr9ILny6.jpg",
+    "alt": "動画生成プロンプト公開（MiniMax H3×Gemini Omni）の動画サムネイル"
+   },
+   "promptLanguage": "ja",
+   "images": [],
+   "model": "Gemini",
+   "category": "映像・シネマティック",
+   "style": "other",
+   "tags": [
+    "動画生成",
+    "ダンス"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-06",
+   "likesAtCuration": 432,
+   "repostsAtCuration": 47,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 432 / リポスト 47 / ブックマーク 484 / 表示 60,284",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-049",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "高級腕時計の3Dプロダクト体験ページ",
+   "summary": "富裕層・時計愛好家向けに、高級腕時計の3Dプロダクト体験ページを設計させるGemini 3 Pro向けプロンプト。本文に全文あり。",
+   "author": {
+    "handle": "Shin_Engineer",
+    "name": "Shin@プログラミングチュートリアル"
+   },
+   "parentPostUrl": "https://x.com/Shin_Engineer/status/1991740779652657455",
+   "promptPostUrl": "https://x.com/Shin_Engineer/status/1991740779652657455",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991740358234107907/img/Fki2iITrOE6gCPlf.jpg",
+    "alt": "高級腕時計の3Dプロダクト体験ページの動画サムネイル"
+   },
+   "promptLanguage": "ja",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "cg3d",
+   "tags": [
+    "Web制作",
+    "3D",
+    "腕時計"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-21",
+   "likesAtCuration": 399,
+   "repostsAtCuration": 26,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 399 / リポスト 26 / ブックマーク 383 / 表示 49,547",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-050",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "何が出る？召喚魔法のお遊びプロンプト",
+   "summary": "GPT Image 2で遊べる「召喚魔法」プロンプト。何が召喚されるかはお楽しみ、というお遊び系の作例。",
+   "author": {
+    "handle": "mugi_AI_Art",
+    "name": "むぎ@AIアートのセカイ"
+   },
+   "parentPostUrl": "https://x.com/mugi_AI_Art/status/2113888995520417974",
+   "promptPostUrl": "https://x.com/mugi_AI_Art/status/2113888995520417974",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVYKsM3b0AAmnqA.jpg?name=orig",
+     "alt": "何が出る？召喚魔法のお遊びプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVYKueXbAAAXPh7.jpg?name=orig",
+     "alt": "何が出る？召喚魔法のお遊びプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVYKueObkAEjleF.jpg?name=orig",
+     "alt": "何が出る？召喚魔法のお遊びプロンプトの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "イラスト・アニメ",
+   "style": "anime",
+   "tags": [
+    "お遊び",
+    "召喚"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-24",
+   "likesAtCuration": 232,
+   "repostsAtCuration": 42,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 232 / リポスト 42 / ブックマーク 94 / 表示 22,989",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-051",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "モノクロの街に色が目覚める『Walking in Color』",
+   "summary": "モノクロームの街が目覚めていく動画。Seedance 2.5とWAN 3.0で同じプロンプトを試し、Seedance版の方が忠実だったという比較つき。",
+   "author": {
+    "handle": "ai_lifehack55",
+    "name": "AIライフハック"
+   },
+   "parentPostUrl": "https://x.com/ai_lifehack55/status/2117450061915578482",
+   "promptPostUrl": "https://x.com/ai_lifehack55/status/2117450061915578482",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2117449754674417664/img/ego2_NDdp_fx5cE3.jpg",
+    "alt": "モノクロの街に色が目覚める『Walking in Color』の動画サムネイル"
+   },
+   "promptLanguage": "ja",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "モノクロ",
+    "街歩き"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-03",
+   "likesAtCuration": 190,
+   "repostsAtCuration": 32,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 190 / リポスト 32 / ブックマーク 34 / 表示 7,653",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-052",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "日本語指示だけでマイクラ風3Dゲーム生成",
+   "summary": "Gemini 3を使い、日本語の指示だけでマインクラフト風3Dゲームを生成。ブロック積みや東京タワーの生成まで試した作例動画。",
+   "author": {
+    "handle": "masahirochaen",
+    "name": "チャエン | デジライズ CEO《重要AIニュースを毎日最速で発信⚡️》"
+   },
+   "parentPostUrl": "https://x.com/masahirochaen/status/1991414295398346786",
+   "promptPostUrl": "https://x.com/masahirochaen/status/1991414295398346786",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991413652990337024/img/eHxLjy9ur6Zi0Prr.jpg",
+    "alt": "日本語指示だけでマイクラ風3Dゲーム生成の動画サムネイル"
+   },
+   "promptLanguage": "ja",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "cg3d",
+   "tags": [
+    "3Dゲーム",
+    "日本語指示"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 220,
+   "repostsAtCuration": 15,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 220 / リポスト 15 / ブックマーク 126 / 表示 34,715",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-053",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "うちの子の『かわいい罪』を判定するお遊びプロンプト",
+   "summary": "「もしうちの子にかわいい罪がつくならどんな罪状か？」をGPT Image 2で描くお遊びプロンプト。",
+   "author": {
+    "handle": "mugi_AI_Art",
+    "name": "むぎ@AIアートのセカイ"
+   },
+   "parentPostUrl": "https://x.com/mugi_AI_Art/status/2112801064500293753",
+   "promptPostUrl": "https://x.com/mugi_AI_Art/status/2112801064500293753",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVHsSY6aoAAUlsN.jpg?name=orig",
+     "alt": "うちの子の『かわいい罪』を判定するお遊びプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVHsSYlbcAAKyDO.jpg?name=orig",
+     "alt": "うちの子の『かわいい罪』を判定するお遊びプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVHsSYva4AAl0xT.jpg?name=orig",
+     "alt": "うちの子の『かわいい罪』を判定するお遊びプロンプトの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "イラスト・アニメ",
+   "style": "anime",
+   "tags": [
+    "お遊び",
+    "うちの子"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-21",
+   "likesAtCuration": 168,
+   "repostsAtCuration": 25,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 168 / リポスト 25 / ブックマーク 76 / 表示 17,486",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-054",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "10-in-1コラージュのカスタムプロンプト",
+   "summary": "引用元のプロンプトをカスタムし、被写体が飛び出すような10-in-1コラージュに仕上げた教育的AIアート作例。",
+   "author": {
+    "handle": "GirlsinAIArt",
+    "name": "Girls in AI Art｜GiAA(ギア)"
+   },
+   "parentPostUrl": "https://x.com/GirlsinAIArt/status/2001458346243821681",
+   "promptPostUrl": "https://x.com/GirlsinAIArt/status/2001458346243821681",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8aaGlIaAAAe6pl.jpg?name=orig",
+     "alt": "10-in-1コラージュのカスタムプロンプトの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "イラスト・アニメ",
+   "style": "anime",
+   "tags": [
+    "コラージュ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-18",
+   "likesAtCuration": 174,
+   "repostsAtCuration": 11,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 174 / リポスト 11 / ブックマーク 151 / 表示 136,283",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-055",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "雨の日の彼女を4モデルで描き比べ",
+   "summary": "同じ題材をChatGPT／Geminiブラウザ版／seedream-4.5／gemini-3-pro-imageの4モデルで生成した比較作例。",
+   "author": {
+    "handle": "kawagoe_ai",
+    "name": "ラブりん(川越あい)"
+   },
+   "parentPostUrl": "https://x.com/kawagoe_ai/status/2114557368147366066",
+   "promptPostUrl": "https://x.com/kawagoe_ai/status/2114557368147366066",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVhqXV-aYAAwNUo.jpg?name=orig",
+     "alt": "雨の日の彼女を4モデルで描き比べの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVhqYPNbkAE8sPC.jpg?name=orig",
+     "alt": "雨の日の彼女を4モデルで描き比べの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVhqbGDacAA53sr.jpg?name=orig",
+     "alt": "雨の日の彼女を4モデルで描き比べの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVhqcC7bMAA-bOq.jpg?name=orig",
+     "alt": "雨の日の彼女を4モデルで描き比べの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "人物・ポートレート",
+   "style": "anime",
+   "tags": [
+    "モデル比較",
+    "彼女"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-26",
+   "likesAtCuration": 159,
+   "repostsAtCuration": 8,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 159 / リポスト 8 / ブックマーク 20 / 表示 7,221",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-056",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "お散歩彼女を4モデルで描き比べ",
+   "summary": "犬とお散歩する彼女をChatGPT／nano-banana／gemini-3.1／flux-2-proの4モデルで描き比べた作例。",
+   "author": {
+    "handle": "kawagoe_ai",
+    "name": "ラブりん(川越あい)"
+   },
+   "parentPostUrl": "https://x.com/kawagoe_ai/status/2115291131521241198",
+   "promptPostUrl": "https://x.com/kawagoe_ai/status/2115291131521241198",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVsFKipaIAAQP00.jpg?name=orig",
+     "alt": "お散歩彼女を4モデルで描き比べの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVsFOC7bkAAcyLq.jpg?name=orig",
+     "alt": "お散歩彼女を4モデルで描き比べの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVsFZwcbUAAayBP.jpg?name=orig",
+     "alt": "お散歩彼女を4モデルで描き比べの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVsF17fbAAAjVjM.jpg?name=orig",
+     "alt": "お散歩彼女を4モデルで描き比べの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "人物・ポートレート",
+   "style": "anime",
+   "tags": [
+    "モデル比較",
+    "彼女"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-28",
+   "likesAtCuration": 159,
+   "repostsAtCuration": 5,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 159 / リポスト 5 / ブックマーク 13 / 表示 5,957",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-057",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "秋色ふわもこストリートコーデ",
+   "summary": "ブラウンのギンガムチェック×ゆったりグレーパーカー×ふわふわイヤーマフの、秋色ふわもこストリートコーデを描くプロンプト。",
+   "author": {
+    "handle": "ArtistaNozomu",
+    "name": "のぞむ＊AIイラスト"
+   },
+   "parentPostUrl": "https://x.com/ArtistaNozomu/status/2109904469278253162",
+   "promptPostUrl": "https://x.com/ArtistaNozomu/status/2109904469278253162",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HUaq2XmbEAAfBEo.jpg?name=orig",
+     "alt": "秋色ふわもこストリートコーデの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HUaq4DtbkAAdUD2.jpg?name=orig",
+     "alt": "秋色ふわもこストリートコーデの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "anime",
+   "tags": [
+    "コーデ",
+    "ギンガムチェック"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-13",
+   "likesAtCuration": 116,
+   "repostsAtCuration": 14,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 116 / リポスト 14 / ブックマーク 40 / 表示 5,706",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-058",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "黒ニット×ギンガムチェックのモノクロ・エレガント",
+   "summary": "黒ニットとギンガムチェックで大人可愛く、ベージュのブーツで上品に仕上げた秋コーデのプロンプト。",
+   "author": {
+    "handle": "ArtistaNozomu",
+    "name": "のぞむ＊AIイラスト"
+   },
+   "parentPostUrl": "https://x.com/ArtistaNozomu/status/2112439926272950299",
+   "promptPostUrl": "https://x.com/ArtistaNozomu/status/2112439926272950299",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HU_uoCua4AAqZqM.jpg?name=orig",
+     "alt": "黒ニット×ギンガムチェックのモノクロ・エレガントの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HU_upCwbcAArcqo.jpg?name=orig",
+     "alt": "黒ニット×ギンガムチェックのモノクロ・エレガントの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "anime",
+   "tags": [
+    "コーデ",
+    "モノクロ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-20",
+   "likesAtCuration": 116,
+   "repostsAtCuration": 12,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 116 / リポスト 12 / ブックマーク 51 / 表示 9,533",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-059",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "レッドコート×クリームニットの秋デートコーデ",
+   "summary": "鮮やかなレッドのショートコートにクリーム色のニットワンピを合わせた、秋のデートコーデを描くプロンプト。",
+   "author": {
+    "handle": "ArtistaNozomu",
+    "name": "のぞむ＊AIイラスト"
+   },
+   "parentPostUrl": "https://x.com/ArtistaNozomu/status/2117455474794910171",
+   "promptPostUrl": "https://x.com/ArtistaNozomu/status/2117455474794910171",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HWJ9tx2aQAAsAGr.jpg?name=orig",
+     "alt": "レッドコート×クリームニットの秋デートコーデの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HWJ9tyEbYAA7diH.jpg?name=orig",
+     "alt": "レッドコート×クリームニットの秋デートコーデの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "anime",
+   "tags": [
+    "コーデ",
+    "デート"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-03",
+   "likesAtCuration": 107,
+   "repostsAtCuration": 9,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 107 / リポスト 9 / ブックマーク 24 / 表示 7,355",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-060",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ネイビーサテンドレスのクラシック・カフェデート",
+   "summary": "ネイビーのサテンドレスにレースとパールを添えた、上品なカフェデート風コーデのプロンプト。全身と表情アップの2枚。",
+   "author": {
+    "handle": "ArtistaNozomu",
+    "name": "のぞむ＊AIイラスト"
+   },
+   "parentPostUrl": "https://x.com/ArtistaNozomu/status/2118540122744336700",
+   "promptPostUrl": "https://x.com/ArtistaNozomu/status/2118540122744336700",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HWKzV5ibYAALUnI.jpg?name=orig",
+     "alt": "ネイビーサテンドレスのクラシック・カフェデートの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HWKzXnAakAAsJap.jpg?name=orig",
+     "alt": "ネイビーサテンドレスのクラシック・カフェデートの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "anime",
+   "tags": [
+    "コーデ",
+    "ドレス"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-06",
+   "likesAtCuration": 103,
+   "repostsAtCuration": 8,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 103 / リポスト 8 / ブックマーク 26 / 表示 4,251",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-061",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "参照画像から作るダンス動画プロンプト",
+   "summary": "好きなダンサーの全身画像を参照画像にしてAI動画化する手順と、コピペ用プロンプトを公開した作例。",
+   "author": {
+    "handle": "AmiSnugglebug",
+    "name": "ami"
+   },
+   "parentPostUrl": "https://x.com/AmiSnugglebug/status/2121278984411631877",
+   "promptPostUrl": "https://x.com/AmiSnugglebug/status/2121278984411631877",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2121277078465380353/img/BPK0X4YJOfxScOrr.jpg",
+    "alt": "参照画像から作るダンス動画プロンプトの動画サムネイル"
+   },
+   "promptLanguage": "ja",
+   "images": [],
+   "model": "Grok",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "ダンス",
+    "画像→動画"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-14",
+   "likesAtCuration": 100,
+   "repostsAtCuration": 5,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 100 / リポスト 5 / ブックマーク 11 / 表示 5,952",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-062",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "限界まで攻めるネオブルータリストWebページ",
+   "summary": "「できる限り創造的に、限界まで押し上げて」と指示し、Gemini 3にネオブルータリストなWebページを作らせた作例動画。",
+   "author": {
+    "handle": "Dork_sense",
+    "name": "Dorksense"
+   },
+   "parentPostUrl": "https://x.com/Dork_sense/status/1988965641890787793",
+   "promptPostUrl": "https://x.com/Dork_sense/status/1988965641890787793",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1988965244153253888/img/5Grq3MMeGuW79EHM.jpg",
+    "alt": "限界まで攻めるネオブルータリストWebページの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "ネオブルータリズム"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-13",
+   "likesAtCuration": 5744,
+   "repostsAtCuration": 233,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 5,744 / リポスト 233 / ブックマーク 5,279 / 表示 1,211,732",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-063",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "画像1枚からThree.jsボクセルアートシーン生成",
+   "summary": "画像だけを入力にThree.jsのボクセルアートシーンを生成させる、Gemini 3のマルチモーダル推論テスト。",
+   "author": {
+    "handle": "goodfellow_ian",
+    "name": "Ian Goodfellow"
+   },
+   "parentPostUrl": "https://x.com/goodfellow_ian/status/1990839056331337797",
+   "promptPostUrl": "https://x.com/goodfellow_ian/status/1990839056331337797",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1990838971744858114/img/ViPc6k-OigB0DvZy.jpg",
+    "alt": "画像1枚からThree.jsボクセルアートシーン生成の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "cg3d",
+   "tags": [
+    "Three.js",
+    "ボクセル"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 2914,
+   "repostsAtCuration": 249,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 2,914 / リポスト 249 / ブックマーク 1,164 / 表示 436,530",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-064",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "顔ランドマーク連動のThree.jsインタラクティブ",
+   "summary": "フロントカメラ＋MediaPipeで顔ランドマークを取得し、Three.jsと連動させるGemini 3プロンプト。",
+   "author": {
+    "handle": "fangyex",
+    "name": "愚瞳 | winterx"
+   },
+   "parentPostUrl": "https://x.com/fangyex/status/1991186281704173931",
+   "promptPostUrl": "https://x.com/fangyex/status/1991186281704173931",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991184211185922048/img/TrOA856i8yUthOuI.jpg",
+    "alt": "顔ランドマーク連動のThree.jsインタラクティブの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "cg3d",
+   "tags": [
+    "Three.js",
+    "MediaPipe"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 2539,
+   "repostsAtCuration": 206,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 2,539 / リポスト 206 / ブックマーク 2,188 / 表示 197,627",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-065",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "写真をシネマティック・スタジオポートレートに",
+   "summary": "ChatGPTに写真をアップロードし、映画風スタジオポートレートに変換するプロンプト。本文に全文あり。",
+   "author": {
+    "handle": "23rd_Pulikesi",
+    "name": "✨ இம்சை அரசன் ✨"
+   },
+   "parentPostUrl": "https://x.com/23rd_Pulikesi/status/2001549121908617489",
+   "promptPostUrl": "https://x.com/23rd_Pulikesi/status/2001549121908617489",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8buTauaYAAbW1-.jpg?name=orig",
+     "alt": "写真をシネマティック・スタジオポートレートにの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8buTbYaEAAHacT.jpg?name=orig",
+     "alt": "写真をシネマティック・スタジオポートレートにの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8buTgla4AA0k1q.jpg?name=orig",
+     "alt": "写真をシネマティック・スタジオポートレートにの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8buTxVbUAAjo53.jpg?name=orig",
+     "alt": "写真をシネマティック・スタジオポートレートにの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "スタジオポートレート",
+    "映画風"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-18",
+   "likesAtCuration": 2040,
+   "repostsAtCuration": 314,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 2,040 / リポスト 314 / ブックマーク 3,251 / 表示 346,048",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-066",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "写真を超精密3D鉛筆スケッチに変換",
+   "summary": "アップロード写真を、質感のある紙の上に描いた超精密な3D鉛筆スケッチ風に再構成するプロンプト。",
+   "author": {
+    "handle": "ChatGPT",
+    "name": "ChatGPT"
+   },
+   "parentPostUrl": "https://x.com/ChatGPT/status/2001805269270171764",
+   "promptPostUrl": "https://x.com/ChatGPT/status/2001805269270171764",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8fXIWfakAcJaVR.jpg?name=orig",
+     "alt": "写真を超精密3D鉛筆スケッチに変換の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "illust",
+   "tags": [
+    "鉛筆スケッチ",
+    "写真変換"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-19",
+   "likesAtCuration": 1541,
+   "repostsAtCuration": 153,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,541 / リポスト 153 / ブックマーク 727 / 表示 196,741",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-067",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "レトロタイプライター風カード生成Webアプリ",
+   "summary": "Motorolaのビーパー風レトロタイプライターで、入力テキストを打字機のようにカード化するWebアプリを作るGemini 3 Proプロンプト（中文）。",
+   "author": {
+    "handle": "Lessnoise365",
+    "name": "被减数"
+   },
+   "parentPostUrl": "https://x.com/Lessnoise365/status/1991391000833716683",
+   "promptPostUrl": "https://x.com/Lessnoise365/status/1991391000833716683",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991387509511917568/img/st6US49_VK2ldIvf.jpg",
+    "alt": "レトロタイプライター風カード生成Webアプリの動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "レトロ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 883,
+   "repostsAtCuration": 133,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 883 / リポスト 133 / ブックマーク 748 / 表示 132,214",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-068",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "Gemini 3 ProでWebデザインするClaude Codeスキル",
+   "summary": "Claude Code上でGemini 3 Pro（API）を使ってWebデザインするスキルを構築した作例動画。",
+   "author": {
+    "handle": "omarsar0",
+    "name": "elvis"
+   },
+   "parentPostUrl": "https://x.com/omarsar0/status/1993101718041903565",
+   "promptPostUrl": "https://x.com/omarsar0/status/1993101718041903565",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1993096693554753536/img/4pj5ZhLxXweIHBF7.jpg",
+    "alt": "Gemini 3 ProでWebデザインするClaude Codeスキルの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "スキル"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-25",
+   "likesAtCuration": 952,
+   "repostsAtCuration": 69,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 952 / リポスト 69 / ブックマーク 1,198 / 表示 153,209",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-069",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ココナッツウォーターCM絵コンテ（1ページ完結）",
+   "summary": "プレミアムココナッツウォーターの商品CM絵コンテを1ページにまとめる、Nano Banana 2×Gemini Omniのプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2094760813794111843",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2094760813794111843",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2094760684235988992/img/7mUMfjmVJ1sdE5XG.jpg",
+    "alt": "ココナッツウォーターCM絵コンテ（1ページ完結）の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "飲料"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-01",
+   "likesAtCuration": 663,
+   "repostsAtCuration": 102,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 663 / リポスト 102 / ブックマーク 671 / 表示 48,776",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-070",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "プロンプト次第で激変するGemini 3.0の生成比較",
+   "summary": "「hello worldページを作って」という曖昧な指示と、練られた指示で生成結果がどう変わるかを比べたGemini 3.0の作例。",
+   "author": {
+    "handle": "jasonzhou1993",
+    "name": "Jason Zhou"
+   },
+   "parentPostUrl": "https://x.com/jasonzhou1993/status/1991754086417682891",
+   "promptPostUrl": "https://x.com/jasonzhou1993/status/1991754086417682891",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G6QfnjjacAgZb_r.jpg?name=orig",
+     "alt": "プロンプト次第で激変するGemini 3.0の生成比較の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G6QfvcXaAAAhcf6.jpg?name=orig",
+     "alt": "プロンプト次第で激変するGemini 3.0の生成比較の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G6QgI2RacAAPjCl.jpg?name=orig",
+     "alt": "プロンプト次第で激変するGemini 3.0の生成比較の作例画像"
+    }
+   ],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "比較",
+    "Web制作"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-21",
+   "likesAtCuration": 753,
+   "repostsAtCuration": 27,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 753 / リポスト 27 / ブックマーク 875 / 表示 76,400",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-071",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "SVGで描くニューヨークのスカイライン",
+   "summary": "ライブラリ自由でSVGのニューヨーク・スカイライン（ゲーム）を描かせるGemini 3.0 Proプロンプト。",
+   "author": {
+    "handle": "chetaslua",
+    "name": "Chetaslua"
+   },
+   "parentPostUrl": "https://x.com/chetaslua/status/1978826911900946793",
+   "promptPostUrl": "https://x.com/chetaslua/status/1978826911900946793",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G3Yz3dKWkAAp-iS.jpg?name=orig",
+     "alt": "SVGで描くニューヨークのスカイラインの作例画像"
+    }
+   ],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "illust",
+   "tags": [
+    "SVG",
+    "ニューヨーク"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-10-16",
+   "likesAtCuration": 657,
+   "repostsAtCuration": 31,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 657 / リポスト 31 / ブックマーク 196 / 表示 266,233",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-072",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "業務系Webアプリを対話要素ごと一発生成",
+   "summary": "企業向けWebアプリを、インタラクティブ要素まで含めて生成するGemini 3プロンプトの作例動画。",
+   "author": {
+    "handle": "alex_prompter",
+    "name": "Alex Prompter"
+   },
+   "parentPostUrl": "https://x.com/alex_prompter/status/1991146150859039013",
+   "promptPostUrl": "https://x.com/alex_prompter/status/1991146150859039013",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991145144398082048/img/ubnvLR01M37lxkrV.jpg",
+    "alt": "業務系Webアプリを対話要素ごと一発生成の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "業務アプリ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 576,
+   "repostsAtCuration": 43,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 576 / リポスト 43 / ブックマーク 830 / 表示 55,411",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-073",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "最後の一文を替えるだけ：モデル着用イメージ生成",
+   "summary": "最後の一文を差し替えるだけで応用が効くファッション生成プロンプト。服装図からモデル着用イメージを作るImage-to-Image版など3つの遊び方つき（中文）。",
+   "author": {
+    "handle": "lanshu",
+    "name": "岚叔"
+   },
+   "parentPostUrl": "https://x.com/lanshu/status/2001831802269499412",
+   "promptPostUrl": "https://x.com/lanshu/status/2001831802269499412",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8ftuYvaUAAOJU2.jpg?name=orig",
+     "alt": "最後の一文を替えるだけ：モデル着用イメージ生成の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8fuGZ1akAUW7gw.jpg?name=orig",
+     "alt": "最後の一文を替えるだけ：モデル着用イメージ生成の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "ファッション",
+    "着用イメージ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-19",
+   "likesAtCuration": 433,
+   "repostsAtCuration": 65,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 433 / リポスト 65 / ブックマーク 396 / 表示 70,923",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-074",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "スパークリングレモンドリンクCM絵コンテ",
+   "summary": "プレミアムなスパークリングレモンドリンクの商品CM絵コンテを作る、Nano Banana 2×Gemini Omniのプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2097237465887338994",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2097237465887338994",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2097237173368205312/img/MglZevoawyjqX1Ov.jpg",
+    "alt": "スパークリングレモンドリンクCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "飲料"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-08",
+   "likesAtCuration": 361,
+   "repostsAtCuration": 71,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 361 / リポスト 71 / ブックマーク 288 / 表示 12,452",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-075",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "中国の伝統色を毎日紹介するWebアプリ",
+   "summary": "天青・胭脂・黛螺など中国の伝統色を、古詩詞や文物の挿絵とともに毎日1色紹介するWebアプリを作るGemini 3 Proプロンプト（中文）。",
+   "author": {
+    "handle": "songguoxiansen",
+    "name": "松果先森"
+   },
+   "parentPostUrl": "https://x.com/songguoxiansen/status/1991137382876541379",
+   "promptPostUrl": "https://x.com/songguoxiansen/status/1991137382876541379",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991055239353643008/img/ne0FJRQI-oGbGgfq.jpg",
+    "alt": "中国の伝統色を毎日紹介するWebアプリの動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "デザイン・タイポ",
+   "style": "illust",
+   "tags": [
+    "伝統色",
+    "Web制作"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 372,
+   "repostsAtCuration": 65,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 372 / リポスト 65 / ブックマーク 318 / 表示 35,346",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-076",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "静かな男が3人を返り討ちにする格闘シーン",
+   "summary": "「標的を間違えた」—1対3の格闘シーンを描くSeedance動画プロンプト。侮っていた相手に返り討ちにされる展開。",
+   "author": {
+    "handle": "Hope_Ai01",
+    "name": "Hope Ai"
+   },
+   "parentPostUrl": "https://x.com/Hope_Ai01/status/2122330543719366996",
+   "promptPostUrl": "https://x.com/Hope_Ai01/status/2122330543719366996",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2122330344359972866/img/1MGZN-yrt6gXBnQT.jpg",
+    "alt": "静かな男が3人を返り討ちにする格闘シーンの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "格闘",
+    "アクション"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-16",
+   "likesAtCuration": 419,
+   "repostsAtCuration": 39,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 419 / リポスト 39 / ブックマーク 104 / 表示 623,937",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-077",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "朝代別に試着できるAI漢服クローゼット",
+   "summary": "写真をアップロードすると唐・宋・明など朝代別の漢服を一撃試着でき、髪飾りや化粧も調整できるアプリを作るGemini 3 Proプロンプト（中文）。",
+   "author": {
+    "handle": "songguoxiansen",
+    "name": "松果先森"
+   },
+   "parentPostUrl": "https://x.com/songguoxiansen/status/1991408418658349419",
+   "promptPostUrl": "https://x.com/songguoxiansen/status/1991408418658349419",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991197221967302656/img/bEBJ9Q-sEm-FuO9_.jpg",
+    "alt": "朝代別に試着できるAI漢服クローゼットの動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "漢服",
+    "試着"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 340,
+   "repostsAtCuration": 61,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 340 / リポスト 61 / ブックマーク 325 / 表示 39,272",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-078",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "抖音のおすすめアルゴリズムをアニメで可視化",
+   "summary": "冷启动池→中級流量池→熱門池→全站大熱門という、抖音の推薦アルゴリズムの流れを演示アニメにするGemini 3 Proプロンプト（中文）。",
+   "author": {
+    "handle": "songguoxiansen",
+    "name": "松果先森"
+   },
+   "parentPostUrl": "https://x.com/songguoxiansen/status/1991030405198458940",
+   "promptPostUrl": "https://x.com/songguoxiansen/status/1991030405198458940",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991030082698383360/img/GCkbyVRynHwDSc_u.jpg",
+    "alt": "抖音のおすすめアルゴリズムをアニメで可視化の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "illust",
+   "tags": [
+    "アルゴリズム",
+    "可視化"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 366,
+   "repostsAtCuration": 45,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 366 / リポスト 45 / ブックマーク 276 / 表示 72,819",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-079",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ピーナッツバターCM絵コンテ",
+   "summary": "プレミアムピーナッツバターの商品CM絵コンテを1ページにまとめるプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2095104027667177825",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2095104027667177825",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2095103955017912320/img/NbX4T2TcO_YMqSGI.jpg",
+    "alt": "ピーナッツバターCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "食品"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-02",
+   "likesAtCuration": 312,
+   "repostsAtCuration": 51,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 312 / リポスト 51 / ブックマーク 335 / 表示 34,158",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-080",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ダークジャケットの男性シネマティックポートレート",
+   "summary": "ダークジャケットの男性を、陰影のある映画風ポートレートに描くGPT Image 1.5プロンプト。",
+   "author": {
+    "handle": "harboriis",
+    "name": "Harboris"
+   },
+   "parentPostUrl": "https://x.com/harboriis/status/2001877289303490702",
+   "promptPostUrl": "https://x.com/harboriis/status/2001877289303490702",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8gYxAjawAE1oc3.jpg?name=orig",
+     "alt": "ダークジャケットの男性シネマティックポートレートの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "映画風",
+    "男性"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-19",
+   "likesAtCuration": 303,
+   "repostsAtCuration": 50,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 303 / リポスト 50 / ブックマーク 273 / 表示 18,197",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-081",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "イタリアン・スパゲッティCM絵コンテ",
+   "summary": "プレミアムなイタリアン・スパゲッティの商品CM絵コンテを作るプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2095411329461100949",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2095411329461100949",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2095411214742638592/img/6t0azirQ7NO8tVhu.jpg",
+    "alt": "イタリアン・スパゲッティCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "パスタ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-03",
+   "likesAtCuration": 297,
+   "repostsAtCuration": 51,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 297 / リポスト 51 / ブックマーク 318 / 表示 44,128",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-082",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "廃墟へ落ちる聖なる羽のSFダンスシーン",
+   "summary": "写実的なSF振付、廃墟への落下、集まる聖なる羽と白をモチーフにしたSeedance 2.0の動画プロンプト。",
+   "author": {
+    "handle": "NoshiiAILab",
+    "name": "Noshii AI ⚡"
+   },
+   "parentPostUrl": "https://x.com/NoshiiAILab/status/2119095636331024796",
+   "promptPostUrl": "https://x.com/NoshiiAILab/status/2119095636331024796",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2119095592484024322/img/qHChbpgSy3MFDEQC.jpg",
+    "alt": "廃墟へ落ちる聖なる羽のSFダンスシーンの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "cg3d",
+   "tags": [
+    "SF",
+    "ダンス"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-08",
+   "likesAtCuration": 294,
+   "repostsAtCuration": 52,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 294 / リポスト 52 / ブックマーク 11 / 表示 18,019",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-083",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "セミリアルなモダンコミック風イラスト",
+   "summary": "太い輪郭とセミリアルなアプローチのモダンコミック風イラストを描くNano Banana Proプロンプト。",
+   "author": {
+    "handle": "HustleXR",
+    "name": "Zayan"
+   },
+   "parentPostUrl": "https://x.com/HustleXR/status/2100100831945408531",
+   "promptPostUrl": "https://x.com/HustleXR/status/2100100831945408531",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HSUOklcXQAACy5l.jpg?name=orig",
+     "alt": "セミリアルなモダンコミック風イラストの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HSUOklWWAAEI8_e.jpg?name=orig",
+     "alt": "セミリアルなモダンコミック風イラストの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HSUOklbWQAAnTUD.jpg?name=orig",
+     "alt": "セミリアルなモダンコミック風イラストの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HSUOkleWsAAtaYI.jpg?name=orig",
+     "alt": "セミリアルなモダンコミック風イラストの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "イラスト・アニメ",
+   "style": "illust",
+   "tags": [
+    "コミック風"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-16",
+   "likesAtCuration": 268,
+   "repostsAtCuration": 50,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 268 / リポスト 50 / ブックマーク 190 / 表示 9,589",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-084",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "小物を敷き詰めたテーブルトップ静物",
+   "summary": "ボタン・ねじ・硬貨・葉・マッチ棒など小さな物を並べた、卓上静物風の一枚を作るプロンプト。",
+   "author": {
+    "handle": "umesh_ai",
+    "name": "Umesh"
+   },
+   "parentPostUrl": "https://x.com/umesh_ai/status/2001927052921065960",
+   "promptPostUrl": "https://x.com/umesh_ai/status/2001927052921065960",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8hF_vKbAAA0FAz.jpg?name=orig",
+     "alt": "小物を敷き詰めたテーブルトップ静物の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "その他・実験",
+   "style": "real",
+   "tags": [
+    "静物",
+    "ミニチュア"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-19",
+   "likesAtCuration": 288,
+   "repostsAtCuration": 37,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 288 / リポスト 37 / ブックマーク 225 / 表示 19,200",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-085",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "グリークヨーグルトCM絵コンテ",
+   "summary": "プレミアムグリークヨーグルトの商品CM絵コンテを1ページにまとめるプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2096204332895261103",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2096204332895261103",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2096204204964745216/img/MpqTYUdRimswKUAs.jpg",
+    "alt": "グリークヨーグルトCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Nano Banana",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "食品"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-05",
+   "likesAtCuration": 261,
+   "repostsAtCuration": 48,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 261 / リポスト 48 / ブックマーク 226 / 表示 8,597",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-086",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "海を割り進む御剣飛行の仙侠特効シーン",
+   "summary": "3日かけて作り上げたという飛行特効。海面すれすれを御剣飛行し、海豚と並泳し、巨浪を一剣で割り開く仙侠映画風シーンのプロンプト（中文）。",
+   "author": {
+    "handle": "GrayNoteLab",
+    "name": "灰度笔记"
+   },
+   "parentPostUrl": "https://x.com/GrayNoteLab/status/2117525735158276381",
+   "promptPostUrl": "https://x.com/GrayNoteLab/status/2117525735158276381",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2117525388457082880/img/HqhTVVSe0cNgKkSe.jpg",
+    "alt": "海を割り進む御剣飛行の仙侠特効シーンの動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "仙侠",
+    "飛行"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-03",
+   "likesAtCuration": 282,
+   "repostsAtCuration": 36,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 282 / リポスト 36 / ブックマーク 168 / 表示 40,239",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-087",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "未来感コスチュームの女性ポートレート（構造化プロンプト）",
+   "summary": "人物主体・服装設計などを項目立てして指定する、未来感のある衣装の東アジア女性ポートレート用構造化プロンプト（中文）。同じプロンプトでの作例募集つき。",
+   "author": {
+    "handle": "MrGafish",
+    "name": "鱼哥"
+   },
+   "parentPostUrl": "https://x.com/MrGafish/status/2117149893399916637",
+   "promptPostUrl": "https://x.com/MrGafish/status/2117149893399916637",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HWGgDejbsAAeyzO.jpg?name=orig",
+     "alt": "未来感コスチュームの女性ポートレート（構造化プロンプト）の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "構造化プロンプト",
+    "近未来"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-02",
+   "likesAtCuration": 330,
+   "repostsAtCuration": 9,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 330 / リポスト 9 / ブックマーク 182 / 表示 26,292",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-088",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "美しい街並みを巡る小さな旅の物語",
+   "summary": "小さな冒険と美しい通り、忘れられない瞬間を描く、Seedance 2の旅物語動画。",
+   "author": {
+    "handle": "Lianaalane",
+    "name": "liana"
+   },
+   "parentPostUrl": "https://x.com/Lianaalane/status/2125089432965632262",
+   "promptPostUrl": "https://x.com/Lianaalane/status/2125089432965632262",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2125089225809039360/img/NctYHkZWWnmFcOkS.jpg",
+    "alt": "美しい街並みを巡る小さな旅の物語の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "旅",
+    "街並み"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-24",
+   "likesAtCuration": 266,
+   "repostsAtCuration": 34,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 266 / リポスト 34 / ブックマーク 27 / 表示 30,305",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-089",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "単一HTMLをワンショット生成（Gemini 3.0 Pro）",
+   "summary": "フレームワークもライブラリもなし、単一HTMLファイルだけで作られたGemini 3.0 Proのワンショット作例。プロンプトは本文以下に掲載。",
+   "author": {
+    "handle": "benhylak",
+    "name": "ben hylak"
+   },
+   "parentPostUrl": "https://x.com/benhylak/status/1991225744194691289",
+   "promptPostUrl": "https://x.com/benhylak/status/1991225744194691289",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991225392838135808/img/8CEmdG0IihE4XzEk.jpg",
+    "alt": "単一HTMLをワンショット生成（Gemini 3.0 Pro）の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "HTML"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 309,
+   "repostsAtCuration": 8,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 309 / リポスト 8 / ブックマーク 319 / 表示 31,635",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-090",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "クリスピーポテトウェッジCM絵コンテ",
+   "summary": "プレミアムなクリスピーポテトウェッジの商品CM絵コンテを作る、GPT Image 2×Gemini Omniのプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2091043191755878628",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2091043191755878628",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2091043072151019520/img/yP4x9lsHLX6_m7Lk.jpg",
+    "alt": "クリスピーポテトウェッジCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "ポテト"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-22",
+   "likesAtCuration": 245,
+   "repostsAtCuration": 36,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 245 / リポスト 36 / ブックマーク 203 / 表示 26,917",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-091",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "小さな友情、大きな心のショートストーリー",
+   "summary": "小さな存在同士の甘い友情を描く、Seedance 2.0の短編ストーリー動画プロンプト。",
+   "author": {
+    "handle": "ZarnishNael",
+    "name": "Zarnish"
+   },
+   "parentPostUrl": "https://x.com/ZarnishNael/status/2122919421635121290",
+   "promptPostUrl": "https://x.com/ZarnishNael/status/2122919421635121290",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2122919367876947968/img/rDAY25UmiYjVVxIg.jpg",
+    "alt": "小さな友情、大きな心のショートストーリーの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "cg3d",
+   "tags": [
+    "友情",
+    "短編"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-18",
+   "likesAtCuration": 273,
+   "repostsAtCuration": 7,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 273 / リポスト 7 / ブックマーク 3 / 表示 71,333",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-092",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "青ボールペン画をモノクロに翻訳するイラスト",
+   "summary": "超精密な青ボールペンイラストをモノクロ表現に変換するNano Banana Proプロンプト。",
+   "author": {
+    "handle": "HustleXR",
+    "name": "Zayan"
+   },
+   "parentPostUrl": "https://x.com/HustleXR/status/2098087685348892674",
+   "promptPostUrl": "https://x.com/HustleXR/status/2098087685348892674",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HR3nnAIXYAYSAvd.jpg?name=orig",
+     "alt": "青ボールペン画をモノクロに翻訳するイラストの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HR3nnAlawAEwyt2.jpg?name=orig",
+     "alt": "青ボールペン画をモノクロに翻訳するイラストの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "イラスト・アニメ",
+   "style": "illust",
+   "tags": [
+    "ボールペン画",
+    "モノクロ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-11",
+   "likesAtCuration": 208,
+   "repostsAtCuration": 37,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 208 / リポスト 37 / ブックマーク 134 / 表示 8,570",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-093",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "セミリアル・アニメ風シネマティック2Dイラスト",
+   "summary": "洗練されたセミリアルなアニメ美学の、映画風2Dデジタルイラストを描くNano Banana Proプロンプト。",
+   "author": {
+    "handle": "HustleXR",
+    "name": "Zayan"
+   },
+   "parentPostUrl": "https://x.com/HustleXR/status/2096437155606196729",
+   "promptPostUrl": "https://x.com/HustleXR/status/2096437155606196729",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HRgKek6a4AAUpiZ.jpg?name=orig",
+     "alt": "セミリアル・アニメ風シネマティック2Dイラストの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRgKekvaMAAphSy.jpg?name=orig",
+     "alt": "セミリアル・アニメ風シネマティック2Dイラストの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRgKelJbkAADZtU.jpg?name=orig",
+     "alt": "セミリアル・アニメ風シネマティック2Dイラストの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "イラスト・アニメ",
+   "style": "anime",
+   "tags": [
+    "アニメ風",
+    "映画風"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-06",
+   "likesAtCuration": 215,
+   "repostsAtCuration": 33,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 215 / リポスト 33 / ブックマーク 134 / 表示 8,742",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-094",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "全身ハイパーリアル・スタジオポートレート（男性）",
+   "summary": "アップロード画像から、全身のハイパーリアルな男性スタジオポートレートを作るプロンプト。手順つきで公開。",
+   "author": {
+    "handle": "r4jjesh",
+    "name": "ராஜேஷ்"
+   },
+   "parentPostUrl": "https://x.com/r4jjesh/status/2001959840315560268",
+   "promptPostUrl": "https://x.com/r4jjesh/status/2001959840315560268",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8hj3D-aoAA6Lwa.jpg?name=orig",
+     "alt": "全身ハイパーリアル・スタジオポートレート（男性）の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8hj3FzbIAEf99p.jpg?name=orig",
+     "alt": "全身ハイパーリアル・スタジオポートレート（男性）の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8hj3FsaIAA1VX5.jpg?name=orig",
+     "alt": "全身ハイパーリアル・スタジオポートレート（男性）の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8hj3MVbUAAiQQi.jpg?name=orig",
+     "alt": "全身ハイパーリアル・スタジオポートレート（男性）の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "スタジオポートレート",
+    "男性"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-19",
+   "likesAtCuration": 194,
+   "repostsAtCuration": 38,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 194 / リポスト 38 / ブックマーク 192 / 表示 26,765",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-095",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "目元マクロから始まるスキンケア広告映像",
+   "summary": "東アジア女性の目元の極致マクロから、白い織物のカーテンの中の中景へ切り替わる、Gemini Omni flashのスキンケア広告プロンプト（中文）。",
+   "author": {
+    "handle": "GeekCatX",
+    "name": "知识猫"
+   },
+   "parentPostUrl": "https://x.com/GeekCatX/status/2093727235262075091",
+   "promptPostUrl": "https://x.com/GeekCatX/status/2093727235262075091",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2093726929086214144/img/CvDq4auc7HWLhePT.jpg",
+    "alt": "目元マクロから始まるスキンケア広告映像の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "スキンケア",
+    "広告"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-30",
+   "likesAtCuration": 208,
+   "repostsAtCuration": 30,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 208 / リポスト 30 / ブックマーク 182 / 表示 17,480",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-096",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ヴィンテージ日本の旅ジャーナル風コラージュ",
+   "summary": "縦型4:5で作る、プレミアムなヴィンテージ日本旅行ジャーナル風エディトリアルコラージュのNano Banana Proプロンプト。",
+   "author": {
+    "handle": "aniyaintel",
+    "name": "Aniya"
+   },
+   "parentPostUrl": "https://x.com/aniyaintel/status/2093658819427741802",
+   "promptPostUrl": "https://x.com/aniyaintel/status/2093658819427741802",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HQ4rl-GbcAER37m.jpg?name=orig",
+     "alt": "ヴィンテージ日本の旅ジャーナル風コラージュの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HQ4rl-Na4AA14EQ.jpg?name=orig",
+     "alt": "ヴィンテージ日本の旅ジャーナル風コラージュの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HQ4rl-NbkAAFN1H.jpg?name=orig",
+     "alt": "ヴィンテージ日本の旅ジャーナル風コラージュの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HQ4rl-KagAAwsio.jpg?name=orig",
+     "alt": "ヴィンテージ日本の旅ジャーナル風コラージュの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "デザイン・タイポ",
+   "style": "illust",
+   "tags": [
+    "コラージュ",
+    "日本",
+    "ヴィンテージ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-29",
+   "likesAtCuration": 205,
+   "repostsAtCuration": 24,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 205 / リポスト 24 / ブックマーク 145 / 表示 6,444",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-097",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ハチ公の1920年代東京ライフ（カートゥーン動画）",
+   "summary": "1923年大館生まれの秋田子犬から始まる、ハチ公の実話を写実的カートゥーン調で描くGrok Imagineの動画プロンプト。",
+   "author": {
+    "handle": "HachikoS0L",
+    "name": "Hachiko - $HACHI"
+   },
+   "parentPostUrl": "https://x.com/HachikoS0L/status/2033111579575591089",
+   "promptPostUrl": "https://x.com/HachikoS0L/status/2033111579575591089",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2033111513850908672/img/hlC4dhoslSFpijTU.jpg",
+    "alt": "ハチ公の1920年代東京ライフ（カートゥーン動画）の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Grok",
+   "category": "映像・シネマティック",
+   "style": "anime",
+   "tags": [
+    "ハチ公",
+    "東京"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-03-15",
+   "likesAtCuration": 149,
+   "repostsAtCuration": 52,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 149 / リポスト 52 / ブックマーク 3 / 表示 5,853",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-098",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "中国ファンタジーで世界名画を描き直すJSONプロンプト",
+   "summary": "最後の一文を差し替えるだけで、中国ファンタジー風に世界名画を書き直すJSON形式プロンプト（中文）。コメント欄で作例を募る形式。",
+   "author": {
+    "handle": "lanshu",
+    "name": "岚叔"
+   },
+   "parentPostUrl": "https://x.com/lanshu/status/2001637740568596705",
+   "promptPostUrl": "https://x.com/lanshu/status/2001637740568596705",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8c6SxOaoAIkmH-.jpg?name=orig",
+     "alt": "中国ファンタジーで世界名画を描き直すJSONプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8c6f_Tb0AAajb1.jpg?name=orig",
+     "alt": "中国ファンタジーで世界名画を描き直すJSONプロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8c-0QNakAEGxd9.jpg?name=orig",
+     "alt": "中国ファンタジーで世界名画を描き直すJSONプロンプトの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "イラスト・アニメ",
+   "style": "illust",
+   "tags": [
+    "名画",
+    "中国ファンタジー",
+    "JSON"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-18",
+   "likesAtCuration": 180,
+   "repostsAtCuration": 33,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 180 / リポスト 33 / ブックマーク 167 / 表示 17,809",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-099",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ヌテラCM絵コンテ",
+   "summary": "プレミアムヌテラの商品CM絵コンテを作る、GPT Image 2×Gemini Omni flashのプロンプト。",
+   "author": {
+    "handle": "itxabdullaa",
+    "name": "ÀBDŪLLÂH"
+   },
+   "parentPostUrl": "https://x.com/itxabdullaa/status/2096915887504982258",
+   "promptPostUrl": "https://x.com/itxabdullaa/status/2096915887504982258",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2096915850754494464/img/rt-3699m6tm8EktA.jpg",
+    "alt": "ヌテラCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "食品"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-07",
+   "likesAtCuration": 179,
+   "repostsAtCuration": 28,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 179 / リポスト 28 / ブックマーク 104 / 表示 5,663",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-100",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "大切な人を守るラブストーリー短編",
+   "summary": "大事な人のために立ち上がる愛を描く、Seedance 2.5の短編動画。",
+   "author": {
+    "handle": "navi_Ai2",
+    "name": "𝐍𝐚𝐯𝐞𝐞 𝐀𝐢"
+   },
+   "parentPostUrl": "https://x.com/navi_Ai2/status/2122335176286187925",
+   "promptPostUrl": "https://x.com/navi_Ai2/status/2122335176286187925",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2122334588718764034/img/mxBkNujr8mERoDm1.jpg",
+    "alt": "大切な人を守るラブストーリー短編の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "ラブストーリー"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-16",
+   "likesAtCuration": 181,
+   "repostsAtCuration": 22,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 181 / リポスト 22 / ブックマーク 48 / 表示 86,967",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-101",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "オンライン・チェキシミュレータを再現",
+   "summary": "Gemini 3で作られたオンライン拍立得（インスタント写真）シミュレータと、その復刻プロンプトを紹介する作例（中文）。",
+   "author": {
+    "handle": "bggg_ai",
+    "name": "饼干哥哥AGI（3.0）"
+   },
+   "parentPostUrl": "https://x.com/bggg_ai/status/1991310988201849346",
+   "promptPostUrl": "https://x.com/bggg_ai/status/1991310988201849346",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991309950799474691/img/3hoHx30nVZ5b8yyw.jpg",
+    "alt": "オンライン・チェキシミュレータを再現の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "シミュレータ",
+    "写真"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 191,
+   "repostsAtCuration": 15,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 191 / リポスト 15 / ブックマーク 145 / 表示 40,440",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-102",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ホホジロザメの群れと救いのシャチ",
+   "summary": "何百ものホホジロザメに囲まれたところへ、本当の頂点捕食者が救いに来るSeedance 2.0動画プロンプト。",
+   "author": {
+    "handle": "AvelyrahnAI",
+    "name": "Avelyrah"
+   },
+   "parentPostUrl": "https://x.com/AvelyrahnAI/status/2121113408485617748",
+   "promptPostUrl": "https://x.com/AvelyrahnAI/status/2121113408485617748",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2121113285676216320/img/8aP2AJdeiMTdIeGU.jpg",
+    "alt": "ホホジロザメの群れと救いのシャチの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "サメ",
+    "シャチ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-13",
+   "likesAtCuration": 195,
+   "repostsAtCuration": 12,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 195 / リポスト 12 / ブックマーク 20 / 表示 11,266",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-103",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "肉まん1個と兄妹とおじいちゃんのコメディ",
+   "summary": "肉まん1個をめぐる兄妹の奪い合いと、両者を手玉に取るおじいちゃんを描くSeedance短編コメディ。",
+   "author": {
+    "handle": "abulu8",
+    "name": "Syed Abuthahir ∞"
+   },
+   "parentPostUrl": "https://x.com/abulu8/status/2118876172050415676",
+   "promptPostUrl": "https://x.com/abulu8/status/2118876172050415676",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2118875602505850880/img/FtD4X6F6MXbfljas.jpg",
+    "alt": "肉まん1個と兄妹とおじいちゃんのコメディの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "cg3d",
+   "tags": [
+    "コメディ",
+    "家族"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-07",
+   "likesAtCuration": 175,
+   "repostsAtCuration": 21,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 175 / リポスト 21 / ブックマーク 126 / 表示 59,190",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-104",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "苺デザートの商品広告ストーリー",
+   "summary": "冷たくクリーミーな苺デザートの広告映像を作る、Nano Banana 2×MiniMax H3のプロンプト。",
+   "author": {
+    "handle": "itxabdullaa",
+    "name": "ÀBDŪLLÂH"
+   },
+   "parentPostUrl": "https://x.com/itxabdullaa/status/2096555195618689457",
+   "promptPostUrl": "https://x.com/itxabdullaa/status/2096555195618689457",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2096555124483313664/img/MMiT6EqaCe6CFkcV.jpg",
+    "alt": "苺デザートの商品広告ストーリーの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Nano Banana",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "広告",
+    "デザート"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-06",
+   "likesAtCuration": 174,
+   "repostsAtCuration": 20,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 174 / リポスト 20 / ブックマーク 102 / 表示 4,332",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-105",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "同一人物で巡る中国20地標セルフィー・ハイパーラプス",
+   "summary": "アップロード人物の顔を厳密に保持したまま、中国の20のランドマークを自撮りハイパーラプスで巡るGemini Omni動画プロンプト（中文）。",
+   "author": {
+    "handle": "johnAGI168",
+    "name": "John"
+   },
+   "parentPostUrl": "https://x.com/johnAGI168/status/2094291245879160940",
+   "promptPostUrl": "https://x.com/johnAGI168/status/2094291245879160940",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2094290992283140096/img/MaogORzgUA2lkwi6.jpg",
+    "alt": "同一人物で巡る中国20地標セルフィー・ハイパーラプスの動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "ハイパーラプス",
+    "旅行"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-31",
+   "likesAtCuration": 171,
+   "repostsAtCuration": 20,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 171 / リポスト 20 / ブックマーク 143 / 表示 14,985",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-106",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "一歩でモノクロの世界に秋色が咲く",
+   "summary": "一歩踏み出すとモノクロの世界に琥珀色の秋が広がる、Seedanceの情景動画プロンプト。",
+   "author": {
+    "handle": "churvikv",
+    "name": "Viki"
+   },
+   "parentPostUrl": "https://x.com/churvikv/status/2118324800305111137",
+   "promptPostUrl": "https://x.com/churvikv/status/2118324800305111137",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2118324585275817984/img/UD5zrPxHL-Q37KMs.jpg",
+    "alt": "一歩でモノクロの世界に秋色が咲くの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "秋",
+    "モノクロ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-05",
+   "likesAtCuration": 161,
+   "repostsAtCuration": 22,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 161 / リポスト 22 / ブックマーク 17 / 表示 6,002",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-107",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ストロベリージャムCM絵コンテ",
+   "summary": "プレミアムストロベリージャムの商品CM絵コンテを1ページにまとめるプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2093381158356815935",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2093381158356815935",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2093381036545802240/img/9VVJ18TkElaffxM2.jpg",
+    "alt": "ストロベリージャムCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "食品"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-29",
+   "likesAtCuration": 146,
+   "repostsAtCuration": 24,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 146 / リポスト 24 / ブックマーク 107 / 表示 5,687",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-108",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "言葉のいらない温かい瞬間",
+   "summary": "言葉ではなく、ちょうどいい相手と時間と温かさで描くSeedance 2.5の短編動画。",
+   "author": {
+    "handle": "navi_Ai2",
+    "name": "𝐍𝐚𝐯𝐞𝐞 𝐀𝐢"
+   },
+   "parentPostUrl": "https://x.com/navi_Ai2/status/2123049897717035263",
+   "promptPostUrl": "https://x.com/navi_Ai2/status/2123049897717035263",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2123049330886283264/img/5mfjiCc9yYnn8JSg.jpg",
+    "alt": "言葉のいらない温かい瞬間の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "短編"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-18",
+   "likesAtCuration": 169,
+   "repostsAtCuration": 12,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 169 / リポスト 12 / ブックマーク 75 / 表示 22,552",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-109",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ファストフードTVCM（縦型10秒）",
+   "summary": "縦型9:16・10秒のプレミアムなファストフードTVCMを超写実8Kシネマティックで作るプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2091472894727712866",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2091472894727712866",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2091472809163939840/img/4YEsp3InUWRhX7bc.jpg",
+    "alt": "ファストフードTVCM（縦型10秒）の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "ファストフード"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-23",
+   "likesAtCuration": 144,
+   "repostsAtCuration": 24,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 144 / リポスト 24 / ブックマーク 89 / 表示 7,438",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-110",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "中文Xインフルエンサー榜単のLPを一発生成",
+   "summary": "審美眼のあるフロントエンドエンジニアとして、中文XのKOLランキングサイトのランディングページを作らせるGemini 3プロンプト（中文）。",
+   "author": {
+    "handle": "hellokaton",
+    "name": "katon"
+   },
+   "parentPostUrl": "https://x.com/hellokaton/status/1991044658638840304",
+   "promptPostUrl": "https://x.com/hellokaton/status/1991044658638840304",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991044396951965696/img/nSwhmffYWeL8BVnG.jpg",
+    "alt": "中文Xインフルエンサー榜単のLPを一発生成の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "ランキング"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 173,
+   "repostsAtCuration": 8,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 173 / リポスト 8 / ブックマーク 146 / 表示 18,504",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-111",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "一言でWord風Webエディタを生成",
+   "summary": "「WordのようなWeb版リッチテキストエディタを単一HTMLで」という一言で主要機能まで実装させたGemini 3.0 Proの作例（中文）。",
+   "author": {
+    "handle": "karminski3",
+    "name": "karminski-牙医"
+   },
+   "parentPostUrl": "https://x.com/karminski3/status/1991136616312963096",
+   "promptPostUrl": "https://x.com/karminski3/status/1991136616312963096",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991136279506100224/img/lQts3X1jzvL5Lb7g.jpg",
+    "alt": "一言でWord風Webエディタを生成の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Web制作",
+    "エディタ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-11-19",
+   "likesAtCuration": 138,
+   "repostsAtCuration": 25,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 138 / リポスト 25 / ブックマーク 112 / 表示 29,471",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-112",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "GPT Image 1.5 vs Nano Banana Pro ポートレート比較",
+   "summary": "JSON形式のハイパーリアル・シネマティックポートレート用プロンプトを、GPT Image 1.5とNano Banana Proで描き比べた作例。",
+   "author": {
+    "handle": "john_my07",
+    "name": "Johnn"
+   },
+   "parentPostUrl": "https://x.com/john_my07/status/2001888275724984383",
+   "promptPostUrl": "https://x.com/john_my07/status/2001888275724984383",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8gixqyakAEkbsL.jpg?name=orig",
+     "alt": "GPT Image 1.5 vs Nano Banana Pro ポートレート比較の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8gixtOaMAAPAHU.jpg?name=orig",
+     "alt": "GPT Image 1.5 vs Nano Banana Pro ポートレート比較の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "モデル比較",
+    "JSON"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-19",
+   "likesAtCuration": 147,
+   "repostsAtCuration": 20,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 147 / リポスト 20 / ブックマーク 86 / 表示 8,217",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-113",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "オーガニックハニーCM絵コンテ",
+   "summary": "プレミアムオーガニックハニーの商品CM絵コンテを1ページにまとめるプロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2090081415924982038",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2090081415924982038",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2090081358949543936/img/9z3MGTdh7UUKowJI.jpg",
+    "alt": "オーガニックハニーCM絵コンテの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "CM",
+    "絵コンテ",
+    "食品"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-19",
+   "likesAtCuration": 152,
+   "repostsAtCuration": 16,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 152 / リポスト 16 / ブックマーク 98 / 表示 7,042",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-114",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ハリウッド・オートクチュール・ファンタジー大片",
+   "summary": "ハリウッドのファンタジー高級ドレス大片を8K超清で描く、Seedance 2.0の文生動画プロンプト（中文）。",
+   "author": {
+    "handle": "johnAGI168",
+    "name": "John"
+   },
+   "parentPostUrl": "https://x.com/johnAGI168/status/2025849650654122348",
+   "promptPostUrl": "https://x.com/johnAGI168/status/2025849650654122348",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2025849361498771456/img/x-evpB8-zhZxO4L3.jpg",
+    "alt": "ハリウッド・オートクチュール・ファンタジー大片の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "ファンタジー",
+    "ドレス"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-02-23",
+   "likesAtCuration": 135,
+   "repostsAtCuration": 23,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 135 / リポスト 23 / ブックマーク 91 / 表示 9,533",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-115",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "GPT Image 1.5 vs Grok Imagine ポートレート比較",
+   "summary": "若い男性モデルの陰影あるシネマティックポートレートを、GPT Image 1.5とGrok Imagine 0.9で描き比べた作例。",
+   "author": {
+    "handle": "rovvmut_",
+    "name": "Heisenberg"
+   },
+   "parentPostUrl": "https://x.com/rovvmut_/status/2001539261838028810",
+   "promptPostUrl": "https://x.com/rovvmut_/status/2001539261838028810",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8blWeWakAIw6-D.jpg?name=orig",
+     "alt": "GPT Image 1.5 vs Grok Imagine ポートレート比較の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8blWeCaIAAO_4e.jpg?name=orig",
+     "alt": "GPT Image 1.5 vs Grok Imagine ポートレート比較の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "モデル比較",
+    "男性"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-18",
+   "likesAtCuration": 154,
+   "repostsAtCuration": 11,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 154 / リポスト 11 / ブックマーク 127 / 表示 9,325",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-116",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "10コマ料理絵コンテ（2×5グリッド）",
+   "summary": "縦型4:5に正確に10パネルを2×5グリッドで並べる、料理ストーリーボードのNano Banana 2プロンプト。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2093994617268322412",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2093994617268322412",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2093994549979045888/img/F-KWka3kL-85mvY_.jpg",
+    "alt": "10コマ料理絵コンテ（2×5グリッド）の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Nano Banana",
+   "category": "プロダクト・食べ物",
+   "style": "illust",
+   "tags": [
+    "絵コンテ",
+    "料理"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-30",
+   "likesAtCuration": 126,
+   "repostsAtCuration": 22,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 126 / リポスト 22 / ブックマーク 111 / 表示 6,534",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-117",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "雪の中のフードの魔術師ダークファンタジー肖像",
+   "summary": "降雪の中に立つ謎めいたフードの魔術師を描く、ハイパーリアルなダークファンタジーポートレートのGPT Image 1.5プロンプト。",
+   "author": {
+    "handle": "harboriis",
+    "name": "Harboris"
+   },
+   "parentPostUrl": "https://x.com/harboriis/status/2002280797315989960",
+   "promptPostUrl": "https://x.com/harboriis/status/2002280797315989960",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8mHwwybMAIuG-c.jpg?name=orig",
+     "alt": "雪の中のフードの魔術師ダークファンタジー肖像の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "ダークファンタジー",
+    "魔術師"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-20",
+   "likesAtCuration": 124,
+   "repostsAtCuration": 22,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 124 / リポスト 22 / ブックマーク 70 / 表示 9,418",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-118",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ストロベリーミルクシェイクの商品写真＆動画",
+   "summary": "プレミアムなストロベリーミルクシェイクの高品質な商品写真プロンプトと、Kling AI 3.0での動画化作例。",
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "parentPostUrl": "https://x.com/Strength04_X/status/2090665058980462697",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2090665058980462697",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2090664840906113024/img/qHw5TLn3ejEbNRBY.jpg",
+    "alt": "ストロベリーミルクシェイクの商品写真＆動画の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Nano Banana",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "商品写真",
+    "飲料"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-08-21",
+   "likesAtCuration": 138,
+   "repostsAtCuration": 13,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 138 / リポスト 13 / ブックマーク 99 / 表示 4,591",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-119",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "添付オブジェクトをそっくり再現する編集プロンプト",
+   "summary": "添付したオブジェクトを可能な限り同一に再現させる、Nano Banana Proの画像編集プロンプト。",
+   "author": {
+    "handle": "HustleXR",
+    "name": "Zayan"
+   },
+   "parentPostUrl": "https://x.com/HustleXR/status/2096951148515385716",
+   "promptPostUrl": "https://x.com/HustleXR/status/2096951148515385716",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HRnd81AbIAAhBz1.jpg?name=orig",
+     "alt": "添付オブジェクトをそっくり再現する編集プロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRnd81IaAAEjoKG.jpg?name=orig",
+     "alt": "添付オブジェクトをそっくり再現する編集プロンプトの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRnd80-bIAIRaA0.jpg?name=orig",
+     "alt": "添付オブジェクトをそっくり再現する編集プロンプトの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "その他・実験",
+   "style": "real",
+   "tags": [
+    "画像編集",
+    "再現"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-07",
+   "likesAtCuration": 134,
+   "repostsAtCuration": 14,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 134 / リポスト 14 / ブックマーク 69 / 表示 4,733",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-120",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "AIが描く『医師』のステレオタイプ検証",
+   "summary": "BMJクリスマス版の話題から、生成AIが医師をどうステレオタイプに描くかを試したChatGPT 5.1 Thinkingのプロンプト作例。",
+   "author": {
+    "handle": "EricTopol",
+    "name": "Eric Topol"
+   },
+   "parentPostUrl": "https://x.com/EricTopol/status/2001442846663119167",
+   "promptPostUrl": "https://x.com/EricTopol/status/2001442846663119167",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8aNNdiakAAHop7.jpg?name=orig",
+     "alt": "AIが描く『医師』のステレオタイプ検証の作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "その他・実験",
+   "style": "real",
+   "tags": [
+    "検証",
+    "医師"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-12-18",
+   "likesAtCuration": 109,
+   "repostsAtCuration": 26,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 109 / リポスト 26 / ブックマーク 34 / 表示 54,972",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-121",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "世界が見上げる巨大な女性のシュールな一枚",
+   "summary": "世界の真ん中に優雅に座るシュールな巨人女性を描くNano Bananaプロンプト。",
+   "author": {
+    "handle": "Its_shah2i0",
+    "name": "HiBå🫰"
+   },
+   "parentPostUrl": "https://x.com/Its_shah2i0/status/2072340606400045317",
+   "promptPostUrl": "https://x.com/Its_shah2i0/status/2072340606400045317",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HMJuxSOXcAAc3Gw.jpg?name=orig",
+     "alt": "世界が見上げる巨大な女性のシュールな一枚の作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "その他・実験",
+   "style": "real",
+   "tags": [
+    "シュール",
+    "巨大"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-07-02",
+   "likesAtCuration": 131,
+   "repostsAtCuration": 5,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 131 / リポスト 5 / ブックマーク 3 / 表示 21,600",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-122",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "少女と小さなドラゴンの魔法の友情（30秒）",
+   "summary": "小さな女の子と小さなドラゴン、魔法に書かれた友情を描く30秒動画のSeedance 2.5プロンプト。",
+   "author": {
+    "handle": "hey_am_cherry",
+    "name": "Cherry"
+   },
+   "parentPostUrl": "https://x.com/hey_am_cherry/status/2123272032599277598",
+   "promptPostUrl": "https://x.com/hey_am_cherry/status/2123272032599277598",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2123271972746563584/img/_ZRb7OQVcaBGysS0.jpg",
+    "alt": "少女と小さなドラゴンの魔法の友情（30秒）の動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "cg3d",
+   "tags": [
+    "ドラゴン",
+    "友情"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-19",
+   "likesAtCuration": 115,
+   "repostsAtCuration": 12,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 115 / リポスト 12 / ブックマーク 2 / 表示 3,529",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-123",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "カメラワークで人物を明かす古風短片",
+   "summary": "運鏡（カメラの動き）で人物を明かしていく、霧の湖畔水榭を舞台にした写実古風短片のプロンプト（中文）。環境音のみで無対白の指定つき。",
+   "author": {
+    "handle": "GrayNoteLab",
+    "name": "灰度笔记"
+   },
+   "parentPostUrl": "https://x.com/GrayNoteLab/status/2117639219208405349",
+   "promptPostUrl": "https://x.com/GrayNoteLab/status/2117639219208405349",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2117639095640072192/img/3W8_CFU_HqWfvLcD.jpg",
+    "alt": "カメラワークで人物を明かす古風短片の動画サムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Seedance",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "古風",
+    "カメラワーク"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-11-04",
+   "likesAtCuration": 119,
+   "repostsAtCuration": 10,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 119 / リポスト 10 / ブックマーク 64 / 表示 10,921",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-124",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "アップロード写真を縦型二分割の二連構図に",
+   "summary": "アップロードした各写真を、上下均等の縦型3:4二連構図に変換するGPT Image 2プロンプト。",
+   "author": {
+    "handle": "Sairah_0",
+    "name": "Sairah"
+   },
+   "parentPostUrl": "https://x.com/Sairah_0/status/2112779843251376490",
+   "promptPostUrl": "https://x.com/Sairah_0/status/2112779843251376490",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVIaD8JaUAAhavB.jpg?name=orig",
+     "alt": "アップロード写真を縦型二分割の二連構図にの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVIaD8bbwAAkR8p.jpg?name=orig",
+     "alt": "アップロード写真を縦型二分割の二連構図にの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "二分割",
+    "写真変換"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-21",
+   "likesAtCuration": 103,
+   "repostsAtCuration": 11,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 103 / リポスト 11 / ブックマーク 76 / 表示 4,680",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-125",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ジブリ風ミニチュア工房の小さな職人たち",
+   "summary": "小さな陽気なキャラクターたちが働く、ジブリ風の幻想的で映画的なミニチュア工房を作るGemini Omni Flashプロンプト。",
+   "author": {
+    "handle": "noorwithwifi",
+    "name": "Noura"
+   },
+   "parentPostUrl": "https://x.com/noorwithwifi/status/2095084419296182741",
+   "promptPostUrl": "https://x.com/noorwithwifi/status/2095084419296182741",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2095084187367907328/img/qYAwALF9EVgltrYP.jpg",
+    "alt": "ジブリ風ミニチュア工房の小さな職人たちの動画サムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini",
+   "category": "映像・シネマティック",
+   "style": "anime",
+   "tags": [
+    "ミニチュア",
+    "工房"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-02",
+   "likesAtCuration": 106,
+   "repostsAtCuration": 9,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 106 / リポスト 9 / ブックマーク 20 / 表示 12,569",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-126",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "ポップアート×ハイファッションのエディトリアル",
+   "summary": "大胆な色とポップアート、気軽なエレガンスを組み合わせたハイファッション編集写真風のGPT Image 2プロンプト。",
+   "author": {
+    "handle": "soulful__ai",
+    "name": "Soulful Ai"
+   },
+   "parentPostUrl": "https://x.com/soulful__ai/status/2115715709363978448",
+   "promptPostUrl": "https://x.com/soulful__ai/status/2115715709363978448",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVyINxVWsAA3wM8.jpg?name=orig",
+     "alt": "ポップアート×ハイファッションのエディトリアルの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVyINxcXQAAxVcA.jpg?name=orig",
+     "alt": "ポップアート×ハイファッションのエディトリアルの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HVyINxhXYAAKr2B.jpg?name=orig",
+     "alt": "ポップアート×ハイファッションのエディトリアルの作例画像"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "ファッション",
+    "ポップアート"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-10-29",
+   "likesAtCuration": 109,
+   "repostsAtCuration": 4,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 109 / リポスト 4 / ブックマーク 4 / 表示 22,586",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-127",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "難解な詩で挑む画像生成モデル・バトルロイヤル",
+   "summary": "手元にあった超精緻で難解な詩を題材に、主要な画像生成モデル同士を競わせたバトルロイヤル作例。",
+   "author": {
+    "handle": "ToshiArte",
+    "name": "Toshi"
+   },
+   "parentPostUrl": "https://x.com/ToshiArte/status/2097482618992570627",
+   "promptPostUrl": "https://x.com/ToshiArte/status/2097482618992570627",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HRvAzvJbYAAcVxt.jpg?name=orig",
+     "alt": "難解な詩で挑む画像生成モデル・バトルロイヤルの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRvAzulXMAApGME.jpg?name=orig",
+     "alt": "難解な詩で挑む画像生成モデル・バトルロイヤルの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRvAzulWsAAqsTa.jpg?name=orig",
+     "alt": "難解な詩で挑む画像生成モデル・バトルロイヤルの作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HRvAzumXoAAIfws.jpg?name=orig",
+     "alt": "難解な詩で挑む画像生成モデル・バトルロイヤルの作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "その他・実験",
+   "style": "illust",
+   "tags": [
+    "モデル比較",
+    "詩"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-09",
+   "likesAtCuration": 105,
+   "repostsAtCuration": 4,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 105 / リポスト 4 / ブックマーク 7 / 表示 3,965",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
+  },
+  {
+   "id": "SEED-128",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "参照写真の顔立ちを使う人物生成",
+   "summary": "アップロードした参照写真の顔立ちを使って人物を生成する、Nano Banana 2のプロンプト。",
+   "author": {
+    "handle": "dreamydigiarts",
+    "name": "dreamy digital arts"
+   },
+   "parentPostUrl": "https://x.com/dreamydigiarts/status/2101589681141871060",
+   "promptPostUrl": "https://x.com/dreamydigiarts/status/2101589681141871060",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプトあり（YouMind-OpenLab の awesome 系コレクションに Source として収録された元ポストを一次確認）。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HSkm3_0aIAAknFX.jpg?name=orig",
+     "alt": "参照写真の顔立ちを使う人物生成の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HSkm5YCaIAAZvk4.jpg?name=orig",
+     "alt": "参照写真の顔立ちを使う人物生成の作例画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HSkm6_5agAAMdtm.jpg?name=orig",
+     "alt": "参照写真の顔立ちを使う人物生成の作例画像"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "顔参照",
+    "写真変換"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2026-09-20",
+   "likesAtCuration": 102,
+   "repostsAtCuration": 4,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 102 / リポスト 4 / ブックマーク 79 / 表示 4,916",
+   "guidance": "プロンプトは元ポスト本文にあります。詳細ページの公式埋め込みから原文を確認できます。",
    "weeklyPickup": false,
    "weeklyIssue": "2026-W50",
    "embedCheck": {
