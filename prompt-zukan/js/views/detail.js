@@ -12,6 +12,16 @@
 
 import { renderLazyTweetEmbed } from '../embed.js';
 import {
+  DEFAULT_SITE_NAME,
+  SHARE_COPIED_MESSAGE,
+  SHARE_ICON_SVG,
+  X_ICON_SVG,
+  buildRecordPermalink,
+  buildRecordShareText,
+  buildXShareIntentUrl,
+  shareOrCopyLink,
+} from '../share-utils.js';
+import {
   buildAuthorXUrl,
   buildPbsImageUrl,
   extractTweetId,
@@ -30,15 +40,25 @@ import {
   normalizeHandle,
 } from '../url-utils.js';
 
+const SHARE_FEEDBACK_DURATION_MS = 2600;
+
 let activeController = null;
 let previouslyFocused = null;
 let keydownHandler = null;
 let currentEmbedRefreshFn = null;
+let activeShareFeedbackTimer = null;
 
 /**
  * Open the accessible Detail Modal for a given post and lazily render its official X embed(s).
  */
-export function openDetailModal({ overlayRoot, post, theme, onClose, onSelectTag }) {
+export function openDetailModal({
+  overlayRoot,
+  post,
+  theme,
+  siteName = DEFAULT_SITE_NAME,
+  onClose,
+  onSelectTag,
+}) {
   // Clean up any previous open session first
   teardownActiveSession();
 
@@ -104,7 +124,7 @@ export function openDetailModal({ overlayRoot, post, theme, onClose, onSelectTag
   const mediaGallery = getPostMediaGallery(post);
 
   leftCol.appendChild(buildImageViewer(mediaGallery, post.title, { isVideo }));
-  leftCol.appendChild(buildEditorialBlock(post, onSelectTag, onClose));
+  leftCol.appendChild(buildEditorialBlock(post, { siteName, onSelectTag, onClose }));
 
   // ---------------- RIGHT COLUMN: Prompt Location Guidance + Official X Embed(s) ----------------
   const rightCol = document.createElement('div');
@@ -342,6 +362,10 @@ function teardownActiveSession() {
     document.removeEventListener('keydown', keydownHandler);
     keydownHandler = null;
   }
+  if (activeShareFeedbackTimer) {
+    clearTimeout(activeShareFeedbackTimer);
+    activeShareFeedbackTimer = null;
+  }
   currentEmbedRefreshFn = null;
 }
 
@@ -492,7 +516,84 @@ function createDetailImageFallback(isVideo = false) {
   return wrap;
 }
 
-function buildEditorialBlock(post, onSelectTag, onClose) {
+function buildDetailShareBar(post, siteName) {
+  const shareUrl = buildRecordPermalink(post.id);
+  const shareText = buildRecordShareText(post.title, siteName);
+  const intentUrl = buildXShareIntentUrl({ text: shareText, url: shareUrl });
+
+  const bar = document.createElement('div');
+  bar.className = 'detail-share-bar';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'この掲載を共有');
+
+  const xShareLink = document.createElement('a');
+  xShareLink.className = 'share-btn share-btn--x detail-share-btn';
+  xShareLink.dataset.shareAction = 'detail-x';
+  xShareLink.href = intentUrl;
+  xShareLink.target = '_blank';
+  xShareLink.rel = 'noopener noreferrer';
+  xShareLink.setAttribute('aria-label', 'Xで共有');
+
+  const xIcon = document.createElement('span');
+  xIcon.className = 'share-btn-icon';
+  xIcon.setAttribute('aria-hidden', 'true');
+  xIcon.innerHTML = X_ICON_SVG;
+
+  const xLabel = document.createElement('span');
+  xLabel.className = 'share-btn-label';
+  xLabel.textContent = 'Xで共有';
+  xShareLink.append(xIcon, xLabel);
+
+  const nativeShareBtn = document.createElement('button');
+  nativeShareBtn.type = 'button';
+  nativeShareBtn.className = 'share-btn share-btn--native detail-share-btn';
+  nativeShareBtn.dataset.shareAction = 'detail-native';
+  nativeShareBtn.setAttribute('aria-label', '共有する');
+
+  const shareIcon = document.createElement('span');
+  shareIcon.className = 'share-btn-icon';
+  shareIcon.setAttribute('aria-hidden', 'true');
+  shareIcon.innerHTML = SHARE_ICON_SVG;
+
+  const shareLabel = document.createElement('span');
+  shareLabel.className = 'share-btn-label';
+  shareLabel.textContent = '共有する';
+  nativeShareBtn.append(shareIcon, shareLabel);
+
+  const feedback = document.createElement('span');
+  feedback.className = 'share-feedback detail-share-feedback';
+  feedback.setAttribute('role', 'status');
+  feedback.setAttribute('aria-live', 'polite');
+  feedback.hidden = true;
+
+  nativeShareBtn.addEventListener('click', async () => {
+    const result = await shareOrCopyLink({
+      title: shareText,
+      text: shareText,
+      url: shareUrl,
+    });
+    if (result === 'copied' && feedback.isConnected) {
+      if (activeShareFeedbackTimer) {
+        clearTimeout(activeShareFeedbackTimer);
+        activeShareFeedbackTimer = null;
+      }
+      feedback.textContent = SHARE_COPIED_MESSAGE;
+      feedback.hidden = false;
+      activeShareFeedbackTimer = setTimeout(() => {
+        activeShareFeedbackTimer = null;
+        if (feedback.isConnected) {
+          feedback.hidden = true;
+          feedback.textContent = '';
+        }
+      }, SHARE_FEEDBACK_DURATION_MS);
+    }
+  });
+
+  bar.append(xShareLink, nativeShareBtn, feedback);
+  return bar;
+}
+
+function buildEditorialBlock(post, { siteName = DEFAULT_SITE_NAME, onSelectTag, onClose } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'detail-editorial';
 
@@ -505,7 +606,9 @@ function buildEditorialBlock(post, onSelectTag, onClose) {
   summaryEl.className = 'detail-summary';
   summaryEl.textContent = post.summary;
 
-  wrap.append(titleEl, summaryEl);
+  const shareBar = buildDetailShareBar(post, siteName);
+
+  wrap.append(titleEl, summaryEl, shareBar);
 
   // Optional Operator Guidance (SPEC §5.2 item 10)
   if (typeof post.guidance === 'string' && post.guidance.trim()) {

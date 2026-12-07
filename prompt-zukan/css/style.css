@@ -188,6 +188,11 @@ img {
   font-size: 1rem;
   letter-spacing: -0.01em;
   margin-right: auto;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  white-space: nowrap;
 }
 
 .brand-mark {
@@ -264,15 +269,86 @@ img {
 }
 
 .header-actions {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   order: 2;
+  flex-shrink: 0;
+}
+
+.share-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.header-share-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.header-action-label {
+  display: none;
+}
+
+.share-feedback {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.share-feedback[hidden] {
+  display: none;
+}
+
+.header-share-feedback {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 150;
+  background: var(--surface-elevated);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
 }
 
 .theme-toggle {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
   padding: 0.38rem 0.75rem;
   border-radius: var(--radius-pill);
@@ -282,6 +358,8 @@ img {
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -291,11 +369,46 @@ img {
   background: var(--surface-subtle);
 }
 
-@media (min-width: 860px) {
+@media (max-width: 440px) {
+  .header-inner {
+    padding: 0.6rem 0.85rem;
+    gap: 0.55rem 0.5rem;
+  }
+
+  .brand {
+    font-size: 0.92rem;
+    gap: 0.45rem;
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .header-share-btn {
+    width: auto;
+    height: auto;
+    padding: 0.38rem 0.72rem;
+  }
+
+  .header-action-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 960px) {
   .header-inner {
     flex-wrap: nowrap;
     min-height: var(--header-height);
-    padding: 0.5rem 1.5rem;
+    padding: 0.5rem 1.25rem;
+    gap: 0.75rem 0.85rem;
   }
 
   .main-nav {
@@ -306,6 +419,27 @@ img {
 
   .header-actions {
     order: 3;
+  }
+}
+
+@media (min-width: 1160px) {
+  .header-inner {
+    padding: 0.5rem 1.5rem;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .header-actions {
+    gap: 0.5rem;
+  }
+
+  .header-share-btn {
+    width: auto;
+    height: auto;
+    padding: 0.38rem 0.75rem;
+  }
+
+  .header-action-label {
+    display: inline;
   }
 }
 
@@ -1331,6 +1465,43 @@ img {
   line-height: 1.7;
 }
 
+.detail-share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.44rem 0.92rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.share-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.share-btn:active {
+  transform: translateY(1px);
+}
+
 .detail-guidance-box {
   background: var(--surface-subtle);
   border-left: 3.5px solid var(--accent);
@@ -2148,6 +2319,8 @@ img {
   .card-img,
   .card-play-circle,
   .btn,
+  .share-btn,
+  .header-share-btn,
   .embed-spinner {
     transition: none;
     animation: none;

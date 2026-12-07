@@ -3,6 +3,15 @@
  * Pure static ES module app ready for GitHub Pages (zero backend, zero API, zero build step).
  */
 
+import {
+  DEFAULT_SITE_NAME,
+  DEFAULT_SITE_TAGLINE,
+  SHARE_COPIED_MESSAGE,
+  SITE_CANONICAL_URL,
+  SITE_SHARE_TEXT,
+  buildXShareIntentUrl,
+  shareOrCopyLink,
+} from './share-utils.js';
 import { getSafeHttpsUrl } from './url-utils.js';
 import { renderAuthorDetailView, renderAuthorsDirectoryView } from './views/authors.js';
 import { closeDetailModal, openDetailModal, refreshDetailEmbedTheme } from './views/detail.js';
@@ -12,8 +21,8 @@ import { renderWeeklyView } from './views/weekly.js';
 
 const DATA_URL = './data/posts.json';
 const THEME_STORAGE_KEY = 'xpg-theme';
-const DEFAULT_SITE_NAME = 'みんなのプロンプト図鑑';
-const DEFAULT_SITE_TAGLINE = 'Xでバズった画像・動画プロンプトを、作者のポストで見る図鑑';
+const RECORD_PARAM_KEY = 'r';
+const SHARE_FEEDBACK_DURATION_MS = 2600;
 
 const DEFAULT_FILTERS = Object.freeze({
   category: '',
@@ -28,6 +37,7 @@ const DEFAULT_FILTERS = Object.freeze({
 const FILTER_PARAM_KEYS = ['category', 'style', 'model', 'language', 'tag', 'q', 'sort'];
 
 let hasConsumedInitialSearch = false;
+let headerShareFeedbackTimer = null;
 
 const state = {
   siteConfig: null,
@@ -35,6 +45,7 @@ const state = {
   posts: [], // Strictly enabled === true records only
   filters: { ...DEFAULT_FILTERS },
   lastNonPostHash: '#/',
+  renderedBaseHash: null,
   savedScrollY: 0,
   activePostId: null,
   theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
@@ -48,6 +59,9 @@ const dom = {
   footerBrandName: document.getElementById('footer-brand-name'),
   footerTagline: document.getElementById('footer-tagline'),
   footerHubLink: document.getElementById('footer-hub-link'),
+  headerShareX: document.getElementById('header-share-x'),
+  headerShareNative: document.getElementById('header-share-native'),
+  headerShareFeedback: document.getElementById('header-share-feedback'),
   themeToggle: document.getElementById('theme-toggle'),
   themeToggleIcon: document.getElementById('theme-toggle-icon'),
   themeToggleLabel: document.getElementById('theme-toggle-label'),
@@ -77,6 +91,45 @@ function initThemeController() {
       refreshDetailEmbedTheme(state.theme);
     }
   });
+}
+
+function showHeaderShareFeedback(message) {
+  if (!dom.headerShareFeedback) return;
+  if (headerShareFeedbackTimer) {
+    clearTimeout(headerShareFeedbackTimer);
+    headerShareFeedbackTimer = null;
+  }
+  dom.headerShareFeedback.textContent = message;
+  dom.headerShareFeedback.hidden = false;
+  headerShareFeedbackTimer = setTimeout(() => {
+    headerShareFeedbackTimer = null;
+    if (dom.headerShareFeedback) {
+      dom.headerShareFeedback.hidden = true;
+      dom.headerShareFeedback.textContent = '';
+    }
+  }, SHARE_FEEDBACK_DURATION_MS);
+}
+
+function initHeaderShareControls() {
+  if (dom.headerShareX) {
+    dom.headerShareX.href = buildXShareIntentUrl({
+      text: SITE_SHARE_TEXT,
+      url: SITE_CANONICAL_URL,
+    });
+  }
+
+  if (dom.headerShareNative) {
+    dom.headerShareNative.addEventListener('click', async () => {
+      const result = await shareOrCopyLink({
+        title: SITE_SHARE_TEXT,
+        text: SITE_SHARE_TEXT,
+        url: SITE_CANONICAL_URL,
+      });
+      if (result === 'copied') {
+        showHeaderShareFeedback(SHARE_COPIED_MESSAGE);
+      }
+    });
+  }
 }
 
 function applySiteConfig(config) {
@@ -167,6 +220,61 @@ function syncListUrl(nextHash) {
   }
 }
 
+function getRecordIdFromSearch(searchStr = window.location.search) {
+  const params = new URLSearchParams(searchStr);
+  if (!params.has(RECORD_PARAM_KEY)) return null;
+  return params.get(RECORD_PARAM_KEY);
+}
+
+function buildDetailHistoryUrl(recordId) {
+  const params = new URLSearchParams(window.location.search);
+  for (const key of FILTER_PARAM_KEYS) {
+    params.delete(key);
+  }
+  params.set(RECORD_PARAM_KEY, recordId);
+  return `${window.location.pathname}?${params.toString()}`;
+}
+
+function buildUrlWithoutRecordParam(hashStr = '') {
+  const params = new URLSearchParams(window.location.search);
+  params.delete(RECORD_PARAM_KEY);
+  const searchStr = params.toString();
+  const normalizedHash = hashStr && hashStr !== '#/' ? hashStr : '';
+  return `${window.location.pathname}${searchStr ? `?${searchStr}` : ''}${normalizedHash}`;
+}
+
+function syncDetailUrl(recordId, { replace = true } = {}) {
+  try {
+    const nextFull = buildDetailHistoryUrl(recordId);
+    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (currentFull !== nextFull) {
+      if (replace) {
+        window.history.replaceState({ postId: recordId }, '', nextFull);
+      } else {
+        window.history.pushState({ postId: recordId }, '', nextFull);
+      }
+    }
+  } catch {
+    // Ignore history API errors in restricted contexts
+  }
+}
+
+function stripRecordParamFromUrl(hashStr = window.location.hash, { replace = true } = {}) {
+  try {
+    const nextFull = buildUrlWithoutRecordParam(hashStr);
+    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (currentFull !== nextFull) {
+      if (replace) {
+        window.history.replaceState(null, '', nextFull);
+      } else {
+        window.history.pushState(null, '', nextFull);
+      }
+    }
+  } catch {
+    // Ignore history API errors in restricted contexts
+  }
+}
+
 function updateNavCurrent(routeKey) {
   dom.navLinks.forEach((link) => {
     if (link.dataset.route === routeKey) {
@@ -183,7 +291,51 @@ function setDocumentTitle(pagePrefix) {
   document.title = pagePrefix ? `${pagePrefix} | ${base}` : `${base}｜${tagline}`;
 }
 
-function renderBaseView(route, { skipParamSync = false, focusRestore = null } = {}) {
+function syncBasePageMeta(route) {
+  const [first, second] = route.segments;
+  if (!first) {
+    updateNavCurrent('list');
+    setDocumentTitle('');
+    return;
+  }
+  if (first === 'weekly') {
+    updateNavCurrent('weekly');
+    setDocumentTitle('週刊まとめ');
+    return;
+  }
+  if (first === 'authors') {
+    updateNavCurrent('authors');
+    setDocumentTitle('作者別ビュー');
+    return;
+  }
+  if (first === 'author' && second) {
+    updateNavCurrent('authors');
+    setDocumentTitle(`@${second}`);
+    return;
+  }
+  if (first === 'about') {
+    updateNavCurrent('about');
+    setDocumentTitle('このサイトについて');
+    return;
+  }
+  if (first === 'submit') {
+    updateNavCurrent('submit');
+    setDocumentTitle('自薦・掲載依頼');
+    return;
+  }
+  if (first === 'removal') {
+    updateNavCurrent('');
+    setDocumentTitle('掲載削除・修正の依頼');
+    return;
+  }
+  updateNavCurrent('');
+  setDocumentTitle('ページが見つかりません');
+}
+
+function renderBaseView(
+  route,
+  { skipParamSync = false, skipUrlSync = false, focusRestore = null } = {}
+) {
   const [first, second] = route.segments;
 
   if (!first) {
@@ -205,11 +357,12 @@ function renderBaseView(route, { skipParamSync = false, focusRestore = null } = 
       state.filters = parseFiltersFromParams(effectiveParams);
       const canonicalHash = buildListHash(state.filters);
       state.lastNonPostHash = canonicalHash;
-      if (hadInitialSearchFilter) {
+      if (hadInitialSearchFilter && !skipUrlSync) {
         syncListUrl(canonicalHash);
       }
     }
 
+    state.renderedBaseHash = buildListHash(state.filters);
     updateNavCurrent('list');
     setDocumentTitle('');
     renderListView({
@@ -234,6 +387,8 @@ function renderBaseView(route, { skipParamSync = false, focusRestore = null } = 
     });
     return;
   }
+
+  state.renderedBaseHash = route.rawHash || '#/';
 
   if (first === 'weekly') {
     updateNavCurrent('weekly');
@@ -320,21 +475,80 @@ function renderBaseView(route, { skipParamSync = false, focusRestore = null } = 
   dom.main.appendChild(card);
 }
 
-function handleRouteChange() {
-  const route = parseHashRoute(window.location.hash);
-  const [first, second] = route.segments;
+function closeActiveDetail() {
+  const targetHash = state.lastNonPostHash || '#/';
+  closeDetailModal(dom.overlayRoot);
+  state.activePostId = null;
+  stripRecordParamFromUrl(targetHash, { replace: false });
 
+  const targetRoute = parseHashRoute(targetHash);
+  if (state.renderedBaseHash === targetRoute.rawHash) {
+    syncBasePageMeta(targetRoute);
+  } else {
+    renderBaseView(targetRoute, { skipParamSync: targetRoute.segments.length === 0 });
+  }
+  window.scrollTo({ top: state.savedScrollY, behavior: 'auto' });
+}
+
+function openPostDetail(post, { backgroundHash = state.lastNonPostHash, replaceUrl = true } = {}) {
+  // Ensure background view is rendered if user landed directly on ?r=<id> or #/post/<id>
+  if (!dom.main.children.length || dom.main.querySelector('.loading-shell')) {
+    const bgRoute = parseHashRoute(backgroundHash || '#/');
+    if (bgRoute.segments.length > 0) {
+      state.lastNonPostHash = bgRoute.rawHash;
+    }
+    renderBaseView(bgRoute, { skipUrlSync: true });
+  }
+
+  if (state.activePostId === post.id && !dom.overlayRoot.hidden) {
+    syncDetailUrl(post.id, { replace: true });
+    return;
+  }
+
+  if (!state.activePostId) {
+    state.savedScrollY = window.scrollY;
+  }
+  state.activePostId = post.id;
+  setDocumentTitle(post.title);
+  syncDetailUrl(post.id, { replace: replaceUrl });
+
+  openDetailModal({
+    overlayRoot: dom.overlayRoot,
+    post,
+    theme: state.theme,
+    siteName: state.siteConfig?.siteName || DEFAULT_SITE_NAME,
+    onClose: () => {
+      closeActiveDetail();
+    },
+    onSelectTag: (tag) => {
+      state.filters = { ...state.filters, tag };
+      const nextHash = buildListHash(state.filters);
+      state.lastNonPostHash = nextHash;
+      state.savedScrollY = 0;
+      closeDetailModal(dom.overlayRoot);
+      state.activePostId = null;
+      stripRecordParamFromUrl(nextHash, { replace: false });
+      renderBaseView(parseHashRoute(nextHash), { skipParamSync: true });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+  });
+}
+
+function handleRouteChange({ isInitial = false } = {}) {
+  const rawHash = window.location.hash || '';
+  const route = parseHashRoute(rawHash);
+  const [first, second] = route.segments;
+  const rParam = getRecordIdFromSearch(window.location.search);
+
+  // 1. Legacy/internal hash post route: #/post/<id>
   if (first === 'post' && second) {
     const post = state.posts.find((p) => p.id === second);
-
-    // Ensure background view is rendered if user landed directly on #/post/<id>
-    if (!dom.main.children.length || dom.main.querySelector('.loading-shell')) {
-      renderBaseView(parseHashRoute(state.lastNonPostHash));
-    }
 
     if (!post) {
       closeDetailModal(dom.overlayRoot);
       state.activePostId = null;
+      state.renderedBaseHash = null;
+      stripRecordParamFromUrl(rawHash, { replace: true });
       updateNavCurrent('');
       setDocumentTitle('掲載が見つかりません');
       dom.main.innerHTML = '';
@@ -354,46 +568,59 @@ function handleRouteChange() {
       return;
     }
 
-    if (!state.activePostId) {
-      state.savedScrollY = window.scrollY;
-    }
-    state.activePostId = post.id;
-    setDocumentTitle(post.title);
-    openDetailModal({
-      overlayRoot: dom.overlayRoot,
-      post,
-      theme: state.theme,
-      onClose: () => {
-        window.location.hash = state.lastNonPostHash || '#/';
-      },
-      onSelectTag: (tag) => {
-        state.filters = { ...state.filters, tag };
-        const nextHash = buildListHash(state.filters);
-        state.lastNonPostHash = nextHash;
-        state.savedScrollY = 0;
-        if (window.location.hash === nextHash) {
-          closeDetailModal(dom.overlayRoot);
-          state.activePostId = null;
-          renderBaseView(parseHashRoute(nextHash), { skipParamSync: true });
-        } else {
-          window.location.hash = nextHash;
-        }
-      },
-    });
+    openPostDetail(post, { backgroundHash: state.lastNonPostHash, replaceUrl: true });
     return;
   }
 
-  // Non-post route: close detail modal if open
+  // 2. Canonical record permalink: ?r=<recordId>
+  if (rParam !== null && (isInitial || rawHash === '')) {
+    const normalizedId = rParam.trim();
+    const post = normalizedId ? state.posts.find((p) => p.id === normalizedId) : null;
+
+    if (post) {
+      const bgHash = rawHash || state.lastNonPostHash || '#/';
+      openPostDetail(post, { backgroundHash: bgHash, replaceUrl: true });
+      return;
+    }
+
+    // Nonexistent or disabled record ID: silently fall back to normal list view (no error page)
+    if (state.activePostId || !dom.overlayRoot.hidden) {
+      closeDetailModal(dom.overlayRoot);
+      state.activePostId = null;
+    }
+    stripRecordParamFromUrl(rawHash, { replace: true });
+    const fallbackRoute = parseHashRoute(rawHash || '#/');
+    state.lastNonPostHash = fallbackRoute.rawHash || '#/';
+    renderBaseView(fallbackRoute);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+
+  // 3. Non-post route: strip stale ?r= if present (e.g. clicking an in-modal link) and close modal
+  if (rParam !== null) {
+    stripRecordParamFromUrl(rawHash, { replace: true });
+  }
+
   const wasPostModal = Boolean(state.activePostId || !dom.overlayRoot.hidden);
-  const returningToSameRoute = wasPostModal && (route.rawHash || '#/') === state.lastNonPostHash;
+  const targetHash = route.rawHash || '#/';
+  const returningToRenderedView = wasPostModal && state.renderedBaseHash === targetHash;
   if (wasPostModal) {
     closeDetailModal(dom.overlayRoot);
     state.activePostId = null;
   }
 
-  state.lastNonPostHash = route.rawHash || '#/';
-  renderBaseView(route);
-  window.scrollTo({ top: returningToSameRoute ? state.savedScrollY : 0, behavior: 'auto' });
+  state.lastNonPostHash = targetHash;
+  if (returningToRenderedView) {
+    syncBasePageMeta(route);
+    window.scrollTo({ top: state.savedScrollY, behavior: 'auto' });
+  } else if (
+    state.renderedBaseHash !== targetHash ||
+    !dom.main.children.length ||
+    dom.main.querySelector('.loading-shell')
+  ) {
+    renderBaseView(route);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
 }
 
 function renderFatalError(err) {
@@ -416,6 +643,7 @@ function renderFatalError(err) {
 
 async function bootstrap() {
   initThemeController();
+  initHeaderShareControls();
 
   try {
     const res = await fetch(DATA_URL, { cache: 'no-cache' });
@@ -431,8 +659,9 @@ async function bootstrap() {
     );
 
     applySiteConfig(state.siteConfig);
-    window.addEventListener('hashchange', handleRouteChange);
-    handleRouteChange();
+    window.addEventListener('popstate', () => handleRouteChange());
+    window.addEventListener('hashchange', () => handleRouteChange());
+    handleRouteChange({ isInitial: true });
   } catch (err) {
     renderFatalError(err);
   }
