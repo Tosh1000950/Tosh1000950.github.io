@@ -2018,6 +2018,51 @@
    "videoThumbnail": null,
    "weeklyIssue": "2026-W50",
    "weeklyPickup": false
+  },
+  {
+   "id": "SEED-045",
+   "enabled": true,
+   "isTemplate": false,
+   "title": "鏡越し自撮りを構造化する「ブルー統一ルーム」",
+   "summary": "鏡越し自撮りの構図を、場景・主体・環境・灯光・相機・負面提示詞の6セクションで構造化した中文プロンプト。元ポスト（@IamEmily2050）のJSON版をMarkdown版に変換して公開したもので、色置換（ピンク→ブルー）で部屋と衣装を統一する作例つき。",
+   "author": {
+    "handle": "dotey",
+    "name": "宝玉"
+   },
+   "parentPostUrl": "https://x.com/dotey/status/1976485558319722711",
+   "promptPostUrl": "https://x.com/dotey/status/1976485558319722711",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文にプロンプト全文あり（中文Markdown版）。引用元ポスト（@IamEmily2050）のJSON版を変換したものと本文に明記。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "alt": "ブルーで統一したPCデスク周りで撮影した鏡越し自撮り風の作例画像",
+     "url": "https://pbs.twimg.com/media/G23i3sJW0AASGUw.jpg?name=orig"
+    }
+   ],
+   "model": "Nano Banana",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "鏡越し自撮り",
+    "構造化プロンプト",
+    "部屋",
+    "カラー統一"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-10-10",
+   "likesAtCuration": 1617,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,617 / ブックマーク 1,787 / 表示 541,844 / 返信 79",
+   "guidance": "核は「色置換」の一括指定。元の色と置換先を差し替えれば、別カラーで統一した部屋・自撮り構図にも転用できる。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   }
   }
  ]
 }
