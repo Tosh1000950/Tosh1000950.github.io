@@ -30,11 +30,21 @@ import {
 } from '../url-utils.js';
 
 export const DEFAULT_TIER1_TAG_LIMIT = 12;
+const SEARCH_DEBOUNCE_MS = 120;
 
 const tagUiState = {
   expanded: false,
   lastAutoExpandedTag: '',
 };
+
+let searchDebounceTimer = null;
+
+function clearSearchDebounce() {
+  if (searchDebounceTimer !== null) {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+  }
+}
 
 /**
  * Reset in-memory tier-2 expansion state (used for deterministic tests).
@@ -125,16 +135,20 @@ export const SORT_OPTIONS = Object.freeze([
   { value: 'original-desc', label: '元の投稿日（新しい順）' },
   { value: 'original-asc', label: '元の投稿日（古い順）' },
   { value: 'likes-desc', label: 'いいね数順（収集時点）' },
+  { value: 'popularity-desc', label: '人気順' },
   { value: 'published-desc', label: '掲載日（新しい順）' },
 ]);
 
-function normalizeSortKey(sortBy) {
+export function normalizeSortKey(sortBy) {
   switch (sortBy) {
     case 'original-asc':
       return 'original-asc';
     case 'likes-desc':
     case 'likes':
       return 'likes-desc';
+    case 'popularity-desc':
+    case 'popularity':
+      return 'popularity-desc';
     case 'published-desc':
     case 'published':
       return 'published-desc';
@@ -143,6 +157,63 @@ function normalizeSortKey(sortBy) {
     default:
       return 'original-desc';
   }
+}
+
+/**
+ * Compute popularity score for a post:
+ * (likesAtCuration or 0) + 2 * (repostsAtCuration or 0).
+ * Treats null/missing/non-number/non-finite values as 0.
+ * @param {object} post
+ * @returns {number}
+ */
+export function getPopularityScore(post) {
+  const likes =
+    typeof post?.likesAtCuration === 'number' && Number.isFinite(post.likesAtCuration)
+      ? post.likesAtCuration
+      : 0;
+  const reposts =
+    typeof post?.repostsAtCuration === 'number' && Number.isFinite(post.repostsAtCuration)
+      ? post.repostsAtCuration
+      : 0;
+  return likes + 2 * reposts;
+}
+
+/**
+ * Check whether a post matches a client-side keyword search query (case-insensitive substring).
+ * Targets: post.title, post.author.name, post.author.handle (with or without leading @),
+ * any entry of post.tags, and post.category. (Model name and summary are excluded.)
+ * @param {object} post
+ * @param {string} rawQuery
+ * @returns {boolean}
+ */
+export function matchesSearchQuery(post, rawQuery) {
+  const query = typeof rawQuery === 'string' ? rawQuery.trim() : '';
+  if (!query) return true;
+  if (!post || typeof post !== 'object') return false;
+
+  const needle = query.toLowerCase();
+  const contains = (value) =>
+    typeof value === 'string' && value.toLowerCase().includes(needle);
+
+  if (contains(post.title)) return true;
+  if (contains(post.author?.name)) return true;
+  if (contains(post.category)) return true;
+
+  const cleanHandle = normalizeHandle(post.author?.handle).toLowerCase();
+  if (cleanHandle) {
+    const handleNeedle = needle.startsWith('@') ? needle.slice(1) : needle;
+    if (handleNeedle ? cleanHandle.includes(handleNeedle) : `@${cleanHandle}`.includes(needle)) {
+      return true;
+    }
+  }
+
+  if (Array.isArray(post.tags)) {
+    for (const tag of post.tags) {
+      if (contains(tag)) return true;
+    }
+  }
+
+  return false;
 }
 
 function compareDatesDesc(a, b) {
@@ -217,6 +288,9 @@ export function createPromptCard(post, { sortBy = 'original-desc' } = {}) {
   }
   if (isValidLikesCount(post.likesAtCuration)) {
     article.dataset.likesAtCuration = String(post.likesAtCuration);
+  }
+  if (isValidLikesCount(post.repostsAtCuration)) {
+    article.dataset.repostsAtCuration = String(post.repostsAtCuration);
   }
 
   const images = (Array.isArray(post.images) ? post.images : [])
@@ -367,6 +441,24 @@ export function createPromptCard(post, { sortBy = 'original-desc' } = {}) {
     metaStats.appendChild(likesEl);
   }
 
+  const repostsShort = formatLikesShortJa(post.repostsAtCuration);
+  if (repostsShort !== null) {
+    if (likesShort !== null) {
+      const sepEl = document.createElement('span');
+      sepEl.className = 'card-stats-sep';
+      sepEl.setAttribute('aria-hidden', 'true');
+      sepEl.textContent = '·';
+      metaStats.appendChild(sepEl);
+    }
+    const repostsExact = formatLikesExactJa(post.repostsAtCuration);
+    const repostsEl = document.createElement('span');
+    repostsEl.className = 'card-reposts';
+    repostsEl.title = `収集時点のリポスト数: ${repostsExact}`;
+    repostsEl.setAttribute('aria-label', `収集時点のリポスト数 ${repostsExact}`);
+    repostsEl.textContent = `RT ${repostsShort}`;
+    metaStats.appendChild(repostsEl);
+  }
+
   const normalizedSort = normalizeSortKey(sortBy);
   const showPublishedDate = normalizedSort === 'published-desc' && Boolean(post.publishedAt);
   if (showPublishedDate || post.originalPostedAt || post.publishedAt) {
@@ -430,7 +522,7 @@ function createCardImageFallback(isVideo = false) {
 /**
  * Sort posts according to selected sort order (default: originalPostedAt newest first per SPEC §5.1).
  * @param {Array<object>} posts
- * @param {'original-desc' | 'original-asc' | 'likes-desc' | 'published-desc' | 'original' | 'published'} [sortBy='original-desc']
+ * @param {'original-desc' | 'original-asc' | 'likes-desc' | 'popularity-desc' | 'published-desc' | 'original' | 'published' | 'likes' | 'popularity'} [sortBy='original-desc']
  * @returns {Array<object>}
  */
 export function sortPosts(posts, sortBy = 'original-desc') {
@@ -449,6 +541,15 @@ export function sortPosts(posts, sortBy = 'original-desc') {
         compareLikesDesc(a.likesAtCuration, b.likesAtCuration) ||
         compareOriginalDatesDesc(a, b) ||
         compareDatesDesc(a.publishedAt, b.publishedAt) ||
+        String(b.id || '').localeCompare(String(a.id || ''))
+      );
+    }
+
+    if (key === 'popularity-desc') {
+      return (
+        getPopularityScore(b) - getPopularityScore(a) ||
+        compareOriginalDatesDesc(a, b) ||
+        compareLikesDesc(a.likesAtCuration, b.likesAtCuration) ||
         String(b.id || '').localeCompare(String(a.id || ''))
       );
     }
@@ -477,11 +578,20 @@ export function sortPosts(posts, sortBy = 'original-desc') {
  * @param {HTMLElement} params.container
  * @param {Array<object>} params.posts - Enabled posts only
  * @param {object} params.siteConfig
- * @param {{ category: string, model: string, tag: string, sort: 'published' | 'original' }} params.filters
- * @param {(nextFilters: object) => void} params.onFilterChange
+ * @param {{ category: string, style: string, model: string, language: string, tag: string, q?: string, sort: string }} params.filters
+ * @param {(nextFilters: object, renderOptions?: object) => void} params.onFilterChange
+ * @param {{ target: string, selectionStart?: number | null, selectionEnd?: number | null, selectionDirection?: string | null } | null} [params.focusRestore=null]
  */
-export function renderListView({ container, posts, siteConfig, filters, onFilterChange }) {
-  container.innerHTML = '';
+export function renderListView({
+  container,
+  posts,
+  siteConfig,
+  filters,
+  onFilterChange,
+  focusRestore = null,
+}) {
+  clearSearchDebounce();
+  const rootFrag = document.createDocumentFragment();
 
   // 1. Compact Three-Way-Win Manifesto Banner
   const banner = document.createElement('section');
@@ -521,7 +631,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
 
   bannerActions.append(aboutBtn, submitBtn);
   banner.append(bannerText, bannerActions);
-  container.appendChild(banner);
+  rootFrag.appendChild(banner);
 
   // 2. Empty state when 0 enabled posts exist (initial pre-seed state)
   if (posts.length === 0) {
@@ -559,15 +669,23 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
 
     actions.append(a1, a2, a3);
     empty.append(badge, heading, desc, actions);
-    container.appendChild(empty);
+    rootFrag.appendChild(empty);
+    container.replaceChildren(rootFrag);
     return;
   }
 
+  const rawQuery = typeof filters.q === 'string' ? filters.q : '';
+  const activeQuery = rawQuery.trim();
   const hasActiveFilter = Boolean(
-    filters.category || filters.style || filters.model || filters.language || filters.tag
+    filters.category ||
+      filters.style ||
+      filters.model ||
+      filters.language ||
+      filters.tag ||
+      activeQuery
   );
 
-  // 3. Weekly Pickup section (shown when no filters are active)
+  // 3. Weekly Pickup section (shown when no filters or search query are active)
   const pickupPosts = sortPosts(posts.filter((p) => p.weeklyPickup === true), 'published-desc');
   if (!hasActiveFilter && pickupPosts.length > 0) {
     const pickupSec = document.createElement('section');
@@ -596,10 +714,10 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
     });
 
     pickupSec.append(headRow, pickupGrid);
-    container.appendChild(pickupSec);
+    rootFrag.appendChild(pickupSec);
   }
 
-  // 4. Filter Panel (Category, Style, Model, Prompt Language, Tag, Sort)
+  // 4. Filter Panel (Keyword Search, Category, Style, Model, Prompt Language, Tag, Sort)
   const configuredCategories = Array.isArray(siteConfig?.categories) ? siteConfig.categories : [];
   const presentCategories = new Set(posts.map((p) => p.category).filter(Boolean));
   if (filters.category) presentCategories.add(filters.category);
@@ -660,6 +778,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
       ) {
         return false;
       }
+      if (activeQuery && !matchesSearchQuery(p, activeQuery)) return false;
       return true;
     }),
     activeSort
@@ -668,6 +787,37 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
   const filterPanel = document.createElement('section');
   filterPanel.className = 'filter-panel';
   filterPanel.setAttribute('aria-label', '一覧の絞り込み・並べ替え');
+
+  let searchInput = null;
+  const emitFilterPatch = (patch, options) => {
+    clearSearchDebounce();
+    const currentQ = searchInput ? searchInput.value : rawQuery;
+    onFilterChange({ ...filters, q: currentQ, ...patch }, options);
+  };
+  const resetAllFilters = () => {
+    clearSearchDebounce();
+    onFilterChange({
+      category: '',
+      style: '',
+      model: '',
+      language: '',
+      tag: '',
+      q: '',
+      sort: activeSort,
+    });
+  };
+
+  const searchField = createSearchField({
+    value: rawQuery,
+    onDebouncedInput: (nextValue, selectionState) => {
+      onFilterChange(
+        { ...filters, q: nextValue },
+        selectionState ? { focusRestore: selectionState } : undefined
+      );
+    },
+  });
+  searchInput = searchField.input;
+  filterPanel.appendChild(searchField.wrap);
 
   const controls = document.createElement('div');
   controls.className = 'filter-controls';
@@ -679,7 +829,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
       value: filters.category,
       options: categories,
       allLabel: 'すべてのカテゴリ',
-      onChange: (value) => onFilterChange({ ...filters, category: value }),
+      onChange: (value) => emitFilterPatch({ category: value }),
     }),
     createSelectField({
       id: 'filter-style',
@@ -687,7 +837,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
       value: filters.style,
       options: styleOptions,
       allLabel: 'すべての作風',
-      onChange: (value) => onFilterChange({ ...filters, style: value }),
+      onChange: (value) => emitFilterPatch({ style: value }),
     }),
     createSelectField({
       id: 'filter-model',
@@ -695,7 +845,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
       value: filters.model,
       options: models,
       allLabel: 'すべてのモデル',
-      onChange: (value) => onFilterChange({ ...filters, model: value }),
+      onChange: (value) => emitFilterPatch({ model: value }),
     }),
     createSelectField({
       id: 'filter-language',
@@ -703,11 +853,11 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
       value: filters.language,
       options: languageOptions,
       allLabel: 'すべての言語',
-      onChange: (value) => onFilterChange({ ...filters, language: value }),
+      onChange: (value) => emitFilterPatch({ language: value }),
     }),
     createSortField({
       value: activeSort,
-      onChange: (value) => onFilterChange({ ...filters, sort: value }),
+      onChange: (value) => emitFilterPatch({ sort: value }),
     })
   );
 
@@ -737,7 +887,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
       btn.title = `${entry.tag}（${entry.count}件）`;
       btn.textContent = `#${entry.tag}`;
       btn.addEventListener('click', () => {
-        onFilterChange({ ...filters, tag: isSelected ? '' : entry.tag });
+        emitFilterPatch({ tag: isSelected ? '' : entry.tag });
       });
       return btn;
     };
@@ -822,13 +972,19 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
 
   const countSpan = document.createElement('span');
   countSpan.className = 'filter-count';
-  const strongCount = document.createElement('strong');
-  strongCount.textContent = `${filtered.length}件`;
-  countSpan.append(
-    document.createTextNode('表示中: '),
-    strongCount,
-    document.createTextNode(` / 全${posts.length}件（プロンプト本文は保持しないため、カテゴリ・作風・モデル・プロンプト言語・タグで絞り込めます）`)
-  );
+  if (hasActiveFilter) {
+    const strongShown = document.createElement('strong');
+    strongShown.textContent = `${filtered.length}件`;
+    countSpan.append(
+      document.createTextNode(`${posts.length}件中 `),
+      strongShown,
+      document.createTextNode('を表示')
+    );
+  } else {
+    const strongTotal = document.createElement('strong');
+    strongTotal.textContent = `全${posts.length}件`;
+    countSpan.appendChild(strongTotal);
+  }
   metaRow.appendChild(countSpan);
 
   if (hasActiveFilter) {
@@ -836,14 +992,12 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
     resetBtn.type = 'button';
     resetBtn.className = 'btn btn--ghost btn--sm';
     resetBtn.textContent = '絞り込みを解除';
-    resetBtn.addEventListener('click', () => {
-      onFilterChange({ category: '', style: '', model: '', language: '', tag: '', sort: activeSort });
-    });
+    resetBtn.addEventListener('click', resetAllFilters);
     metaRow.appendChild(resetBtn);
   }
 
   filterPanel.appendChild(metaRow);
-  container.appendChild(filterPanel);
+  rootFrag.appendChild(filterPanel);
 
   // 5. Main Card Grid
   const listHeadingRow = document.createElement('div');
@@ -858,7 +1012,7 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
   sortSub.textContent = `並び順：${activeSortOption.label}`;
 
   listHeadingRow.append(listH2, sortSub);
-  container.appendChild(listHeadingRow);
+  rootFrag.appendChild(listHeadingRow);
 
   if (filtered.length === 0) {
     const noMatch = document.createElement('div');
@@ -873,23 +1027,113 @@ export function renderListView({ container, posts, siteConfig, filters, onFilter
     resetBtn.type = 'button';
     resetBtn.className = 'btn btn--primary';
     resetBtn.textContent = 'すべての絞り込みを解除';
-    resetBtn.addEventListener('click', () => {
-      onFilterChange({ category: '', style: '', model: '', language: '', tag: '', sort: activeSort });
-    });
+    resetBtn.addEventListener('click', resetAllFilters);
 
     noMatch.append(h, p, resetBtn);
-    container.appendChild(noMatch);
-    return;
+    rootFrag.appendChild(noMatch);
+  } else {
+    const grid = document.createElement('div');
+    grid.className = 'gallery-grid';
+    const gridFrag = document.createDocumentFragment();
+    filtered.forEach((post) => {
+      gridFrag.appendChild(createPromptCard(post, { sortBy: activeSort }));
+    });
+    grid.appendChild(gridFrag);
+    rootFrag.appendChild(grid);
   }
 
-  const grid = document.createElement('div');
-  grid.className = 'gallery-grid';
-  const fragment = document.createDocumentFragment();
-  filtered.forEach((post) => {
-    fragment.appendChild(createPromptCard(post, { sortBy: activeSort }));
+  container.replaceChildren(rootFrag);
+
+  // Restore focus & caret position when re-render was triggered from the search box
+  if (focusRestore?.target === 'filter-search' && searchInput && searchInput.isConnected) {
+    searchInput.focus({ preventScroll: true });
+    const len = searchInput.value.length;
+    const start =
+      typeof focusRestore.selectionStart === 'number'
+        ? Math.min(Math.max(0, focusRestore.selectionStart), len)
+        : len;
+    const end =
+      typeof focusRestore.selectionEnd === 'number'
+        ? Math.min(Math.max(0, focusRestore.selectionEnd), len)
+        : len;
+    try {
+      searchInput.setSelectionRange(start, end, focusRestore.selectionDirection || 'none');
+    } catch {
+      // Ignore if input type/state rejects setSelectionRange
+    }
+  }
+}
+
+function createSearchField({ value, onDebouncedInput }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'filter-field filter-field--search';
+
+  const labelEl = document.createElement('label');
+  labelEl.className = 'filter-label';
+  labelEl.htmlFor = 'filter-search';
+  labelEl.textContent = 'キーワード検索';
+
+  const inputWrap = document.createElement('div');
+  inputWrap.className = 'filter-search-input-wrap';
+
+  const iconWrap = document.createElement('span');
+  iconWrap.className = 'filter-search-icon';
+  iconWrap.setAttribute('aria-hidden', 'true');
+  iconWrap.innerHTML =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>';
+
+  const input = document.createElement('input');
+  input.className = 'filter-input';
+  input.id = 'filter-search';
+  input.type = 'search';
+  input.name = 'q';
+  input.placeholder = 'タイトル・作者・タグで検索';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.value = value || '';
+
+  let isComposing = false;
+
+  const flushUpdate = () => {
+    clearSearchDebounce();
+    if (!input.isConnected) return;
+    const wasFocused = document.activeElement === input;
+    const selectionState = wasFocused
+      ? {
+          target: 'filter-search',
+          selectionStart: input.selectionStart,
+          selectionEnd: input.selectionEnd,
+          selectionDirection: input.selectionDirection,
+        }
+      : null;
+    onDebouncedInput(input.value, selectionState);
+  };
+
+  input.addEventListener('compositionstart', () => {
+    isComposing = true;
+    clearSearchDebounce();
   });
-  grid.appendChild(fragment);
-  container.appendChild(grid);
+
+  input.addEventListener('compositionend', () => {
+    isComposing = false;
+    flushUpdate();
+  });
+
+  input.addEventListener('input', (event) => {
+    if (isComposing || event.isComposing) return;
+    clearSearchDebounce();
+    searchDebounceTimer = setTimeout(flushUpdate, SEARCH_DEBOUNCE_MS);
+  });
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !isComposing && !event.isComposing) {
+      flushUpdate();
+    }
+  });
+
+  inputWrap.append(iconWrap, input);
+  wrap.append(labelEl, inputWrap);
+  return { wrap, input };
 }
 
 function createSelectField({ id, label, value, options, allLabel, onChange }) {

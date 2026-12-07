@@ -531,6 +531,28 @@ img {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  min-width: 0;
+}
+
+.filter-field--search {
+  width: 100%;
+}
+
+.filter-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.filter-search-icon {
+  position: absolute;
+  left: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 .filter-label {
@@ -539,8 +561,8 @@ img {
   color: var(--text-muted);
 }
 
-.filter-select {
-  appearance: auto;
+.filter-select,
+.filter-input {
   width: 100%;
   padding: 0.52rem 0.72rem;
   border-radius: var(--radius-sm);
@@ -549,6 +571,24 @@ img {
   color: var(--text);
   font: inherit;
   font-size: 0.9rem;
+}
+
+.filter-select {
+  appearance: auto;
+}
+
+.filter-input {
+  padding-left: 2.25rem;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.filter-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.88;
+}
+
+.filter-input:hover {
+  border-color: var(--accent-border);
 }
 
 .tag-filter-section {
@@ -906,6 +946,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem 0.6rem;
+  min-width: 0;
 }
 
 .card-author-link {
@@ -922,6 +963,8 @@ img {
   padding: 0.12rem 0.42rem;
   margin-left: -0.42rem;
   border-radius: var(--radius-sm);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
@@ -934,21 +977,40 @@ img {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem 0.5rem;
+  gap: 0.25rem 0.38rem;
+  max-width: 100%;
+  min-width: 0;
 }
 
-.card-likes {
+.card-likes,
+.card-reposts {
   display: inline-flex;
   align-items: center;
   gap: 0.18rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #fecdd3;
   background: rgba(15, 20, 25, 0.62);
-  border: 1px solid rgba(254, 205, 211, 0.3);
   padding: 0.08rem 0.44rem;
   border-radius: var(--radius-pill);
   white-space: nowrap;
+}
+
+.card-likes {
+  color: #fecdd3;
+  border: 1px solid rgba(254, 205, 211, 0.3);
+}
+
+.card-reposts {
+  color: #a7f3d0;
+  border: 1px solid rgba(167, 243, 208, 0.32);
+}
+
+.card-stats-sep {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
 }
 
 .card-date {
