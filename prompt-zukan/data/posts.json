@@ -1646,6 +1646,378 @@
     "removalRequested": false
    },
    "guidance": "手持ちのラフな絵に短い一文で動きを付ける作例。動きの指示は短く具体的に書くのが要点。"
+  },
+  {
+   "author": {
+    "handle": "VoxcatAI",
+    "name": "VoxCat"
+   },
+   "category": "イラスト・アニメ",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "の差し替え枠がある汎用テンプレート型。主色はキャラの代表色から自動設計させる指定で、別キャラでも同じ様式で量産できる。",
+   "id": "SEED-037",
+   "images": [
+    {
+     "alt": "幾何学モジュールで構成されたキャラクターイラスト（作例1）",
+     "url": "https://pbs.twimg.com/media/HYcI9EEbsAAts-6.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学モジュールで構成されたキャラクターイラスト（作例2）",
+     "url": "https://pbs.twimg.com/media/HYcI9EHbUAAhF3O.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学モジュールで構成されたキャラクターイラスト（作例3）",
+     "url": "https://pbs.twimg.com/media/HYcI9EEbEAAWrYP.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学モジュールで構成されたキャラクターイラスト（作例4）",
+     "url": "https://pbs.twimg.com/media/HYcI9EFacAApGF6.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学モジュールで構成されたキャラクターイラスト（作例5）",
+     "url": "https://pbs.twimg.com/media/HYcI9EDbMAAPjzD.jpg?name=orig"
+    }
+   ],
+   "likesAtCuration": 6352,
+   "mediaType": "image",
+   "model": "不明（本文に記載なし）",
+   "originalPostedAt": "2026-12-01",
+   "parentPostUrl": "https://x.com/VoxcatAI/status/2127679207602086055",
+   "promptLanguage": "zh",
+   "promptLocationNote": "本文後半に「通用提示词（汎用プロンプト）」として全文が掲載されている。",
+   "promptLocationType": "body",
+   "promptPostUrl": "https://x.com/VoxcatAI/status/2127679207602086055",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 6,352 / リポスト 503 / ブックマーク 3,184 / 表示 138,574",
+   "style": "illust",
+   "summary": "キャラや神獣を長方形・三角・円弧などの幾何学モジュールに分解し、負空間で再構成する中国語の汎用プロンプト。作例5点とともに本文で全文公開されている。",
+   "tags": [
+    "幾何学",
+    "構成主義",
+    "ネガティブスペース",
+    "キャラクターデザイン",
+    "スタイルシステム"
+   ],
+   "title": "幾何学モジュールで組み立てる「モジュールトーテム」キャラクター",
+   "videoThumbnail": null,
+   "weeklyIssue": "2026-W49",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "Zarnab_with_Ai",
+    "name": "Zarnab Ai"
+   },
+   "category": "映像・シネマティック",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "登場人物の外見と衣装を冒頭で固定し、場面ごとのリアクションを時系列で書き切る長文型。キャラの見た目指定を差し替えれば別キャストでも再現できる。",
+   "id": "SEED-038",
+   "images": [],
+   "likesAtCuration": 5402,
+   "mediaType": "video",
+   "model": "Seedance 2.5",
+   "originalPostedAt": "2026-11-18",
+   "parentPostUrl": "https://x.com/Zarnab_with_Ai/status/2123018092427292995",
+   "promptLanguage": "en",
+   "promptLocationNote": "本文の「Prompt 👇」以下に動画生成プロンプト全文が掲載されている。",
+   "promptLocationType": "body",
+   "promptPostUrl": "https://x.com/Zarnab_with_Ai/status/2123018092427292995",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 5,402 / リポスト 188 / ブックマーク 1,776 / 表示 1,948,960",
+   "style": "cg3d",
+   "summary": "大きなお腹の妊婦さんと小さな紳士・緑のモフモフ生物が巻き起こす、ほのぼのコメディ短編動画。生成プロンプト全文が本文に掲載されている。",
+   "tags": [
+    "動画生成",
+    "3Dアニメ",
+    "コメディ",
+    "Seedance"
+   ],
+   "title": "妊婦さんのドタバタ一日を描く3Dアニメコメディ（Seedance）",
+   "videoThumbnail": {
+    "alt": "妊婦さんを主人公にした3Dアニメコメディ動画のサムネイル",
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2123017919546429440/img/IO9Nc8923ZbmL-p5.jpg"
+   },
+   "weeklyIssue": "2026-W47",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "Zarnab_with_Ai",
+    "name": "Zarnab Ai"
+   },
+   "category": "映像・シネマティック",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "「心温まるシネマティック」と冒頭で調性を宣言し、行動を細かい手順単位で列挙する型。小物の色（黄色いリュック等）を固定すると一貫性が上がる。",
+   "id": "SEED-039",
+   "images": [],
+   "likesAtCuration": 3043,
+   "mediaType": "video",
+   "model": "Seedance 2.5",
+   "originalPostedAt": "2026-12-05",
+   "parentPostUrl": "https://x.com/Zarnab_with_Ai/status/2129175607296843964",
+   "promptLanguage": "en",
+   "promptLocationNote": "本文の「Prompt 👇」以下に動画生成プロンプト全文が掲載されている。",
+   "promptLocationType": "body",
+   "promptPostUrl": "https://x.com/Zarnab_with_Ai/status/2129175607296843964",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 3,043 / リポスト 97 / ブックマーク 600 / 表示 506,264",
+   "style": "cg3d",
+   "summary": "幼い娘を起こして着替えさせ、黄色いリュックを背負わせるまでの朝のひとときを描いたシネマティックな3Dアニメ短編。プロンプト全文が本文に掲載されている。",
+   "tags": [
+    "動画生成",
+    "3Dアニメ",
+    "親子",
+    "Seedance"
+   ],
+   "title": "母と娘の朝支度を描く心温まる3Dアニメ短編（Seedance）",
+   "videoThumbnail": {
+    "alt": "母と娘の朝支度を描く3Dアニメ短編のサムネイル",
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2129175234259681280/img/gLMYDyQtOzt6m-pV.jpg"
+   },
+   "weeklyIssue": "2026-W49",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "Strength04_X",
+    "name": "M-studioAi"
+   },
+   "category": "映像・シネマティック",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "「one continuous shot」と冒頭で宣言し、飛翔体の進路を中心軸で固定する型。被写体を矢以外（ドローン、紙飛行機等）に差し替えても応用できる。",
+   "id": "SEED-040",
+   "images": [],
+   "likesAtCuration": 1586,
+   "mediaType": "video",
+   "model": "ElevenCreative",
+   "originalPostedAt": "2026-11-30",
+   "parentPostUrl": "https://x.com/Strength04_X/status/2127452932979466452",
+   "promptLanguage": "en",
+   "promptLocationNote": "本文で「Prompt in comment ↓」と案内され、作者の自己リプライにプロンプト全文がある（会話APIで特定済み）。",
+   "promptLocationType": "reply",
+   "promptPostUrl": "https://x.com/Strength04_X/status/2127453289356881975",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,586 / リポスト 112 / ブックマーク 365 / 表示 555,869",
+   "style": "real",
+   "summary": "女性が投げた銀の矢が豪華な屋外結婚式場を30秒間まっすぐ飛び続ける、ワンテイク風チェイスショットのAI動画。プロンプトは作者の自己リプライに全文掲載。",
+   "tags": [
+    "動画生成",
+    "ワンテイク",
+    "チェイスショット",
+    "トレンド再現"
+   ],
+   "title": "結婚式場を一直線に駆け抜ける矢のワンテイク追跡ショット",
+   "videoThumbnail": {
+    "alt": "結婚式場を矢が駆け抜けるワンテイク動画のサムネイル",
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2127452512139788288/img/WnUh5LrjMVtN5nUW.jpg"
+   },
+   "weeklyIssue": "2026-W49",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "PJaccetturo",
+    "name": "PJ Ace"
+   },
+   "category": "映像・シネマティック",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "レンズ（100mmアナモフィック等）・ショット数・秒数をヘッダーで固定してから場面を書く、撮影指示書型のプロンプト。スレッド内には生成用Claudeスキルへの言及もある。",
+   "id": "SEED-041",
+   "images": [],
+   "likesAtCuration": 1416,
+   "mediaType": "video",
+   "model": "Seedance",
+   "originalPostedAt": "2026-11-20",
+   "parentPostUrl": "https://x.com/PJaccetturo/status/2123785938186711183",
+   "promptLanguage": "en",
+   "promptLocationNote": "スレッド内の自己リプライ複数に「And here's the prompt:」として動画プロンプト全文が掲載されている（リンク先はその1件目）。",
+   "promptLocationType": "reply",
+   "promptPostUrl": "https://x.com/PJaccetturo/status/2123785950681526288",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,416 / リポスト 132 / ブックマーク 1,368 / 表示 111,594",
+   "style": "cg3d",
+   "summary": "AI短編シリーズ「NEXUS」の本編動画とともに、Claudeスキルで生成した具体的な動画プロンプト実例をスレッド内で複数公開した投稿。カメラ指定やショット構成まで書き込まれた長文プロンプトが見られる。",
+   "tags": [
+    "動画生成",
+    "映画風",
+    "ショット構成",
+    "Seedance",
+    "スレッド"
+   ],
+   "title": "5万字スキルで組み立てる映画級SFアクション「NEXUS」の動画プロンプト集",
+   "videoThumbnail": {
+    "alt": "SFアクション短編「NEXUS」本編動画のサムネイル",
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2123718924462440448/img/uFE6-opxak6EJVZ5.jpg"
+   },
+   "weeklyIssue": "2026-W47",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "Zarnab_with_Ai",
+    "name": "Zarnab Ai"
+   },
+   "category": "映像・シネマティック",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "縦型9:16を冒頭で指定し、「Scene 1 –」形式で場面を区切る型。季節イベントものは衣装と小物の固定がそのまま世界観の固定になる。",
+   "id": "SEED-042",
+   "images": [],
+   "likesAtCuration": 1391,
+   "mediaType": "video",
+   "model": "Seedance 2.5",
+   "originalPostedAt": "2026-11-20",
+   "parentPostUrl": "https://x.com/Zarnab_with_Ai/status/2123607505645519104",
+   "promptLanguage": "en",
+   "promptLocationNote": "本文の「Prompt 👇」以下に動画生成プロンプト全文が掲載されている。",
+   "promptLocationType": "body",
+   "promptPostUrl": "https://x.com/Zarnab_with_Ai/status/2123607505645519104",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,391 / リポスト 110 / ブックマーク 257 / 表示 101,937",
+   "style": "cg3d",
+   "summary": "雪化粧のヨーロッパ風の街を歩く親子を描く、ピクサー風シネマティック3Dアニメ短編。シーン1からの場面構成を含むプロンプト全文が本文に掲載されている。",
+   "tags": [
+    "動画生成",
+    "3Dアニメ",
+    "クリスマス",
+    "縦型動画",
+    "Seedance"
+   ],
+   "title": "雪のヨーロッパの街で過ごす親子のクリスマス3Dアニメ（縦型9:16）",
+   "videoThumbnail": {
+    "alt": "クリスマスの街を歩く親子の3Dアニメ動画のサムネイル",
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2123607231392579585/img/ljnXSNirhYQ3qZW3.jpg"
+   },
+   "weeklyIssue": "2026-W47",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "nickfloats",
+    "name": "Nick St. Pierre"
+   },
+   "category": "その他・実験",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "「様式そのものを解析させて再利用可能なキーに変換する」というメタな使い方。自分の作例フォルダを様式の種にする発想が応用ポイント。",
+   "id": "SEED-043",
+   "images": [],
+   "likesAtCuration": 1375,
+   "mediaType": "video",
+   "model": "Fable",
+   "originalPostedAt": "2026-12-01",
+   "parentPostUrl": "https://x.com/nickfloats/status/2127906640082948231",
+   "promptLanguage": "en",
+   "promptLocationNote": "本文の「The prompt was:」以下にプロンプト全文が引用されている。",
+   "promptLocationType": "body",
+   "promptPostUrl": "https://x.com/nickfloats/status/2127906640082948231",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,375 / リポスト 100 / ブックマーク 1,513 / 表示 73,468",
+   "style": "cg3d",
+   "summary": "Midjourney画像群をAIに渡し、その美学の本質を数学的に解析させて「キー」に符号化、3Dシーンと映像で検証させるという実験の記録動画。使ったプロンプト全文が本文に引用されている。",
+   "tags": [
+    "実験",
+    "美学解析",
+    "3Dシーン生成",
+    "Midjourney"
+   ],
+   "title": "Midjourney作例の「美学の数学的魂」を抽出させる実験的プロンプト",
+   "videoThumbnail": {
+    "alt": "美学解析から生成された3Dシーン映像のサムネイル",
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2127904412240576512/img/P8f9Hh-ZZbcBrqaT.jpg"
+   },
+   "weeklyIssue": "2026-W49",
+   "weeklyPickup": false
+  },
+  {
+   "author": {
+    "handle": "VoxcatAI",
+    "name": "VoxCat"
+   },
+   "category": "イラスト・アニメ",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "removalRequested": false,
+    "status": "unchecked"
+   },
+   "enabled": true,
+   "guidance": "差し替え型のテンプレート。「輪郭は残し、末端は消融させる」という選択的エッジ消融の指定が様式の核。",
+   "id": "SEED-044",
+   "images": [
+    {
+     "alt": "幾何学シルエット様式のキャラクターイラスト（作例1）",
+     "url": "https://pbs.twimg.com/media/HY35A3yboAA368F.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学シルエット様式のキャラクターイラスト（作例2）",
+     "url": "https://pbs.twimg.com/media/HY35A4IaQAAMZcB.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学シルエット様式のキャラクターイラスト（作例3）",
+     "url": "https://pbs.twimg.com/media/HY35A3za0AAezld.jpg?name=orig"
+    },
+    {
+     "alt": "幾何学シルエット様式のキャラクターイラスト（作例4）",
+     "url": "https://pbs.twimg.com/media/HY35A8laMAA-4TH.jpg?name=orig"
+    }
+   ],
+   "likesAtCuration": 1243,
+   "mediaType": "image",
+   "model": "不明（本文に記載なし）",
+   "originalPostedAt": "2026-12-07",
+   "parentPostUrl": "https://x.com/VoxcatAI/status/2129782702094299438",
+   "promptLanguage": "zh",
+   "promptLocationNote": "本文の「提示词👇」以下に汎用プロンプト全文が掲載されている。",
+   "promptLocationType": "body",
+   "promptPostUrl": "https://x.com/VoxcatAI/status/2129782702094299438",
+   "publishedAt": "2026-12-08",
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,243 / リポスト 125 / ブックマーク 350 / 表示 13,775",
+   "style": "illust",
+   "summary": "輪郭線を使わず、幾何学の色面と方向性のある漸隐（フェード）だけでキャラクターを描く様式の汎用プロンプト。東方水墨とNeo-Decoを融合させた作例4点つきで本文に全文公開。",
+   "tags": [
+    "幾何学",
+    "シルエット",
+    "水墨",
+    "キャラクターデザイン",
+    "スタイルシステム"
+   ],
+   "title": "無描辺の幾何学シルエットで描く「Ethereal Silhouette Geometry」",
+   "videoThumbnail": null,
+   "weeklyIssue": "2026-W50",
+   "weeklyPickup": false
   }
  ]
 }
