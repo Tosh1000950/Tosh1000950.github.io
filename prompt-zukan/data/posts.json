@@ -19,11 +19,11 @@
    "その他・実験"
   ],
   "contact": {
-   "submissionNote": "自薦・掲載依頼は専用Webフォーム（Googleフォーム／日英併記）を主窓口とし、メールを補助連絡先として併記する方針で決定済みです。公開準備時に運営者のGoogleアカウントでフォームを作成後、data/posts.json の siteConfig.contact（submissionUrl / submissionEmail）に設定すると、ここに直接リンクが表示されます。",
-   "submissionUrl": "",
+   "submissionNote": "自薦（掲載リクエスト）や修正のご相談は、こちらのフォームから受け付けています。対象ポストのURLと、希望する対応をお知らせください。",
+   "submissionUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdaIJehP9wQiSnd6KowqnIYt-O7IzIQmg7hzWWtfJvE_NRwIA/viewform",
    "submissionEmail": "",
-   "removalNote": "確認コード方式による掲載削除・修正依頼は専用Webフォーム（Googleフォーム／日英併記）を主窓口とし、メールを補助連絡先として併記する方針で決定済みです。公開準備時に運営者のGoogleアカウントでフォームを作成後、data/posts.json の siteConfig.contact（removalUrl / removalEmail）に設定すると、ここに直接リンクが表示されます。",
-   "removalUrl": "",
+   "removalNote": "掲載の削除・修正は、こちらのフォームから受け付けています。本人確認は確認コード方式です。フォーム送信後にご案内する確認コードを、ご自身の元ポストへのリプライ（またはプロフィール欄）に一時的に掲載していただき、運営が一致を確認してから対応します。",
+   "removalUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdaIJehP9wQiSnd6KowqnIYt-O7IzIQmg7hzWWtfJvE_NRwIA/viewform",
    "removalEmail": ""
   },
   "pinnedTags": [
@@ -1513,6 +1513,139 @@
     "removalRequested": false
    },
    "guidance": "元の絵の特徴を残す指定が含まれているので、手持ちのキャラクター絵でそのまま試しやすい。"
+  },
+  {
+   "id": "SEED-034",
+   "enabled": true,
+   "title": "ブランドムード企画で作るアイスクリームの広告写真",
+   "summary": "韓国人デザイナーがMidjourneyで生成した、クリームとチェリーを捉えたアイスクリームカップの広告風写真。プロンプト全文は作者の最初のリプライで公開されている。",
+   "author": {
+    "name": "HYOSIN",
+    "handle": "designer_hyosin"
+   },
+   "parentPostUrl": "https://x.com/designer_hyosin/status/1962364137109123529",
+   "promptPostUrl": "https://x.com/designer_hyosin/status/1962364654111609289",
+   "promptLocationType": "reply",
+   "promptLocationNote": "本文で「下のリプライにプロンプトを貼る」と案内し、作者の最初のリプライにMidjourneyプロンプト全文がある。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/Gzu3x0HaEAA455M.jpg?name=orig",
+     "alt": "クリームとチェリーをのせたアイスクリームカップの広告風写真"
+    }
+   ],
+   "model": "Midjourney",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "Midjourney",
+    "広告写真",
+    "フードフォト",
+    "ブランディング"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-09-01",
+   "likesAtCuration": 1338,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,338 / 表示 123,309 / リポスト 282",
+   "weeklyPickup": false,
+   "weeklyIssue": "2025-W36",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "guidance": "被写体を別の食品や小物に差し替えても使える、広告写真風の汎用的な型。"
+  },
+  {
+   "id": "SEED-035",
+   "enabled": true,
+   "title": "光沢チョコレートスプレッドの質感クローズアップ",
+   "summary": "Midjourneyで生成した、つやのあるチョコレートスプレッドの質感を捉えたクローズアップ写真。プロンプトは作者のリプライに画像形式で公開され、仕上げにPhotoshopで軽い編集が入っている旨も明記されている。",
+   "author": {
+    "name": "HYOSIN",
+    "handle": "designer_hyosin"
+   },
+   "parentPostUrl": "https://x.com/designer_hyosin/status/1930297807367483907",
+   "promptPostUrl": "https://x.com/designer_hyosin/status/1930308376761905560",
+   "promptLocationType": "reply",
+   "promptLocationNote": "作者のリプライに「Midjourney Prompt」と題した画像が添付され、プロンプト全文（英語）が画像内に記載されている。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/GsnLJAbasAAvWlA.png?name=orig",
+     "alt": "チョコレートスプレッドの質感クローズアップ（作例1）"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/GsnLLSYboAAZq95.png?name=orig",
+     "alt": "チョコレートスプレッドの質感クローズアップ（作例2）"
+    }
+   ],
+   "model": "Midjourney V6",
+   "category": "プロダクト・食べ物",
+   "style": "real",
+   "tags": [
+    "Midjourney",
+    "質感表現",
+    "フードフォト",
+    "クローズアップ"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-06-04",
+   "likesAtCuration": 1458,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,458 / 表示 149,017 / リポスト 352",
+   "weeklyPickup": false,
+   "weeklyIssue": "2025-W23",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "guidance": "質感のクローズアップは、化粧品や食材など被写体を変えて応用しやすい。"
+  },
+  {
+   "id": "SEED-036",
+   "enabled": true,
+   "title": "ラフ画1枚と一行プロンプトで作る春のショート動画",
+   "summary": "下書き同然のラフな絵1枚と、韓国語の一行プロンプトだけで生成した5秒のAI動画。使った一文は本文中にそのまま引用されている。",
+   "author": {
+    "name": "김피로(KPR)",
+    "handle": "tired_kim"
+   },
+   "parentPostUrl": "https://x.com/tired_kim/status/1972163214340476933",
+   "promptPostUrl": "https://x.com/tired_kim/status/1972163214340476933",
+   "promptLocationType": "body",
+   "promptLocationNote": "動画生成に使った一行プロンプトが本文中に引用されている。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1972162495138988032/img/7-2-2TSpzu6fTLD5.jpg",
+    "alt": "ラフ画から生成したショート動画のサムネイル"
+   },
+   "promptLanguage": "ko",
+   "images": [],
+   "model": "不明（本文に記載なし）",
+   "category": "映像・シネマティック",
+   "style": "illust",
+   "tags": [
+    "動画生成",
+    "画像から動画",
+    "一行プロンプト"
+   ],
+   "publishedAt": "2026-12-08",
+   "originalPostedAt": "2025-09-28",
+   "likesAtCuration": 1351,
+   "reactionNote": "収集時点メモ（2026-12-08確認）：いいね 1,351 / 表示 502,973 / リポスト 573",
+   "weeklyPickup": false,
+   "weeklyIssue": "2025-W39",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-08",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "guidance": "手持ちのラフな絵に短い一文で動きを付ける作例。動きの指示は短く具体的に書くのが要点。"
   }
  ]
 }
