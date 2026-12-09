@@ -5909,6 +5909,254 @@
     "removalRequested": false
    },
    "guidance": "ポーズ数と切り替え間隔を変えると、別のテンポのセッション動画に調整できる。"
+  },
+  {
+   "publishedAt": "2026-12-09",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-130",
+   "enabled": true,
+   "title": "ゆるアニメ風に情報量を削るデフォルメ変換プロンプト",
+   "summary": "参照画像を5.5〜6頭身の漫画人物にデフォルメし、髪や服を大きな形で処理して情報量を削る、ゆるアニメ風変換のプロンプトを本文に全文公開した投稿。",
+   "author": {
+    "name": "tane@AI",
+    "handle": "gin1910410"
+   },
+   "parentPostUrl": "https://x.com/gin1910410/status/2111474643240665531",
+   "promptPostUrl": "https://x.com/gin1910410/status/2111474643240665531",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HU12_bnaUAEPdq6.jpg?name=orig",
+     "alt": "ゆるアニメ風デフォルメ変換の参照元画像"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HU12_zKacAEkDcY.jpg?name=orig",
+     "alt": "ゆるアニメ風にデフォルメ変換された作例"
+    }
+   ],
+   "model": "GPT Image",
+   "category": "イラスト・アニメ",
+   "style": "anime",
+   "tags": [
+    "GPT Image",
+    "デフォルメ",
+    "画風変換"
+   ],
+   "originalPostedAt": "2026-10-18",
+   "likesAtCuration": 208,
+   "repostsAtCuration": 13,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 208 / リポスト 13",
+   "guidance": "頭身と色調の指定を変えると、デフォルメの強さを調整できる。"
+  },
+  {
+   "publishedAt": "2026-12-09",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-131",
+   "enabled": true,
+   "title": "ChatGPTの線画をすっきりさせる短文プロンプト",
+   "summary": "ChatGPT特有のガビガビした線や光点ノイズを抑え、シャープな線のみと三色指定でシンプルなイラストにするための短い指示文を本文で紹介した投稿。",
+   "author": {
+    "name": "Waco@AI",
+    "handle": "aiwatap"
+   },
+   "parentPostUrl": "https://x.com/aiwatap/status/2110681354627342782",
+   "promptPostUrl": "https://x.com/aiwatap/status/2110681354627342782",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト（短文の指示セット）全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HUqlf7BbUAAFnmG.jpg?name=orig",
+     "alt": "シンプルな線と三色で描かれたイラスト作例1"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HUqlf7EacAAOm8y.jpg?name=orig",
+     "alt": "シンプルな線と三色で描かれたイラスト作例2"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HUqlf7AbQAAprzu.jpg?name=orig",
+     "alt": "シンプルな線と三色で描かれたイラスト作例3"
+    }
+   ],
+   "model": "GPT Image（ChatGPT）",
+   "category": "イラスト・アニメ",
+   "style": "illust",
+   "tags": [
+    "ChatGPT",
+    "線画",
+    "シンプル"
+   ],
+   "originalPostedAt": "2026-10-15",
+   "likesAtCuration": 957,
+   "repostsAtCuration": 92,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 957 / リポスト 92",
+   "guidance": "色の三色指定を差し替えると、同じ描き方で別の配色のシリーズが作れる。"
+  },
+  {
+   "publishedAt": "2026-12-09",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-132",
+   "enabled": true,
+   "title": "キャラを私日記風スマホスナップポスターにするプロンプト",
+   "summary": "キャラクターを極近距離のスマホスナップと大面積の留白、手書き批注で切り取る、後インターネット手帳コラージュ風ポスターのプロンプトを本文に全文公開した投稿。",
+   "author": {
+    "name": "VoxCat",
+    "handle": "VoxcatAI"
+   },
+   "parentPostUrl": "https://x.com/VoxcatAI/status/2106912069027344587",
+   "promptPostUrl": "https://x.com/VoxcatAI/status/2106912069027344587",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HT1BWsgbEAAWGNP.jpg?name=orig",
+     "alt": "私日記風スマホスナップポスターの作例1"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HT1BWvBaAAArcZG.jpg?name=orig",
+     "alt": "私日記風スマホスナップポスターの作例2"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HT1BWvCaMAADcAt.jpg?name=orig",
+     "alt": "私日記風スマホスナップポスターの作例3"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HT1BWsfaEAAQnjw.jpg?name=orig",
+     "alt": "私日記風スマホスナップポスターの作例4"
+    }
+   ],
+   "model": "不明（本文に記載なし）",
+   "category": "デザイン・タイポ",
+   "style": "illust",
+   "tags": [
+    "コラージュ",
+    "ポスター",
+    "手帳風"
+   ],
+   "originalPostedAt": "2026-10-05",
+   "likesAtCuration": 184,
+   "repostsAtCuration": 24,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 184 / リポスト 24",
+   "guidance": "キャラ名と作品名の差し替えで、別のキャラの日記風ポスターが作れる。"
+  },
+  {
+   "publishedAt": "2026-12-09",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-133",
+   "enabled": true,
+   "title": "AI美女のキャラクター固定シートを作るプロンプト",
+   "summary": "添付した人物画像を基準に、服装や背景が変わっても同一人物として安定再現するためのAI美女キャラクター固定シートを1枚に作るプロンプトを、作者が自己リプライで全文公開した投稿。",
+   "author": {
+    "name": "皇＠AI美女×SNSマーケ",
+    "handle": "aisumeragi"
+   },
+   "parentPostUrl": "https://x.com/aisumeragi/status/2106011847187202079",
+   "promptPostUrl": "https://x.com/aisumeragi/status/2106011965114175583",
+   "promptLocationType": "reply",
+   "promptLocationNote": "親ポストへの自己リプライにプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HToOmxlacAAqJB4.jpg?name=orig",
+     "alt": "AI美女のキャラクター固定シート作例"
+    }
+   ],
+   "model": "不明（本文に記載なし）",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "キャラクターシート",
+    "キャラ固定",
+    "AIインフルエンサー"
+   ],
+   "originalPostedAt": "2026-10-02",
+   "likesAtCuration": 357,
+   "repostsAtCuration": 34,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 357 / リポスト 34",
+   "guidance": "最初に固定シートを1枚作っておくと、以降の投稿で顔と体型の再現性が上がる。"
+  },
+  {
+   "publishedAt": "2026-12-09",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-134",
+   "enabled": true,
+   "title": "自キャラが投げ銭に焦る配信シーンのプロンプト",
+   "summary": "自キャラがライブ配信で連続高額投げ銭をされて焦っている様子を生成できるChatGPT用プロンプトを、作者が自己リプライで全文公開した投稿。利用と改変も歓迎されている。",
+   "author": {
+    "name": "ちちぷい",
+    "handle": "chi2pui"
+   },
+   "parentPostUrl": "https://x.com/chi2pui/status/2106942471540199624",
+   "promptPostUrl": "https://x.com/chi2pui/status/2106942625639186899",
+   "promptLocationType": "reply",
+   "promptLocationNote": "親ポストへの自己リプライにプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "ja",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HT1ZjXRbcAADqGL.jpg?name=orig",
+     "alt": "配信で投げ銭に焦る自キャラの作例1"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HT1ZlFwaUAA9kI-.jpg?name=orig",
+     "alt": "配信で投げ銭に焦る自キャラの作例2"
+    }
+   ],
+   "model": "GPT Image（ChatGPT）",
+   "category": "イラスト・アニメ",
+   "style": "anime",
+   "tags": [
+    "ChatGPT",
+    "配信",
+    "自キャラ"
+   ],
+   "originalPostedAt": "2026-10-05",
+   "likesAtCuration": 311,
+   "repostsAtCuration": 38,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 311 / リポスト 38",
+   "guidance": "キャラ名差し替え式なので、自分のキャラの画像を添付して使う作り。"
   }
  ]
 }
