@@ -12905,6 +12905,64 @@
     "status": "unchecked",
     "removalRequested": false
    }
+  },
+  {
+   "id": "SEED-283",
+   "enabled": true,
+   "title": "Q版キャラを紙コラージュ絵本風に描くプロンプト",
+   "summary": "アニメやゲームの女性キャラクターを丸みのあるQ版に変換し、手作りの紙張りコラージュ絵本の質感で共同イベントを描くプロンプトを本文に全文公開した投稿。",
+   "author": {
+    "name": "DeepBlue深藍",
+    "handle": "DeepBlueX0"
+   },
+   "parentPostUrl": "https://x.com/DeepBlueX0/status/2117939630930858004",
+   "promptPostUrl": "https://x.com/DeepBlueX0/status/2117939630930858004",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HWRu3Qba8AAmAFW.jpg?name=orig",
+     "alt": "紙コラージュ絵本風に描かれたQ版キャラたちの作例1"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HWRu3QRawAA727E.jpg?name=orig",
+     "alt": "紙コラージュ絵本風に描かれたQ版キャラたちの作例2"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HWRu3QKakAAWNP5.jpg?name=orig",
+     "alt": "紙コラージュ絵本風に描かれたQ版キャラたちの作例3"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/HWRu3QWa4AAYbL6.jpg?name=orig",
+     "alt": "紙コラージュ絵本風に描かれたQ版キャラたちの作例4"
+    }
+   ],
+   "model": "GPT Image 2.5",
+   "category": "イラスト・アニメ",
+   "style": "illust",
+   "tags": [
+    "GPT Image",
+    "ちびキャラ",
+    "コラージュ",
+    "絵本風"
+   ],
+   "publishedAt": "2026-12-09",
+   "originalPostedAt": "2026-11-04",
+   "likesAtCuration": 29,
+   "repostsAtCuration": 3,
+   "bookmarksAtCuration": 33,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 29 / リポスト 3。拡散ゲート未達だが運営者の例外指定で掲載。",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "guidance": "登場キャラの組み合わせと共同イベントの内容を差し替えると、別の顔ぶれの絵本風コラージュが作れる。"
   }
  ]
 }
