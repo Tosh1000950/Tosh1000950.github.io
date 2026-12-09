@@ -30,7 +30,51 @@ import {
 } from '../url-utils.js';
 
 export const DEFAULT_TIER1_TAG_LIMIT = 12;
+export const VIEW_MODE_STORAGE_KEY = 'prompt-zukan-view-mode';
+export const DEFAULT_VIEW_MODE = 'grid';
 const SEARCH_DEBOUNCE_MS = 120;
+
+const GRID_ICON_SVG =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+
+const LARGE_ICON_SVG =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="12" rx="1.5"/><line x1="3" y1="19" x2="21" y2="19"/></svg>';
+
+/**
+ * Normalize a list view mode value to 'grid' or 'large' (defaults to 'grid').
+ * @param {unknown} mode
+ * @returns {'grid' | 'large'}
+ */
+export function normalizeViewMode(mode) {
+  return mode === 'large' ? 'large' : DEFAULT_VIEW_MODE;
+}
+
+/**
+ * Read persisted list view mode from localStorage (defaults to 'grid' when missing/invalid).
+ * @returns {'grid' | 'large'}
+ */
+export function readSavedViewMode() {
+  try {
+    return normalizeViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY));
+  } catch {
+    return DEFAULT_VIEW_MODE;
+  }
+}
+
+/**
+ * Persist list view mode to localStorage under 'prompt-zukan-view-mode'.
+ * @param {unknown} mode
+ * @returns {'grid' | 'large'}
+ */
+export function saveViewMode(mode) {
+  const normalized = normalizeViewMode(mode);
+  try {
+    localStorage.setItem(VIEW_MODE_STORAGE_KEY, normalized);
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+  return normalized;
+}
 
 const tagUiState = {
   expanded: false,
@@ -502,12 +546,126 @@ export function createPromptCard(post, { sortBy = 'original-desc' } = {}) {
   return article;
 }
 
-function createCardImageFallback(isVideo = false) {
+/**
+ * Create a compact grid card for the main list's "grid" view mode.
+ * Displays ONLY:
+ * 1. Direct-linked image (video records keep the thumbnail + play badge overlay)
+ * 2. Title (max 2 lines, truncated with ellipsis)
+ * 3. Likes count ("♥ N", using the same number formatting as large cards)
+ * @param {object} post
+ * @returns {HTMLElement}
+ */
+export function createGridPromptCard(post) {
+  const isVideo = isVideoPost(post);
+  const article = document.createElement('article');
+  article.className = isVideo
+    ? 'prompt-card prompt-card--grid prompt-card--video'
+    : 'prompt-card prompt-card--grid';
+  article.dataset.postId = post.id;
+  article.dataset.mediaType = isVideo ? 'video' : 'image';
+  if (post.style) {
+    article.dataset.style = post.style;
+  }
+  if (post.promptLanguage) {
+    article.dataset.promptLanguage = post.promptLanguage;
+  }
+  if (isValidLikesCount(post.likesAtCuration)) {
+    article.dataset.likesAtCuration = String(post.likesAtCuration);
+  }
+  if (isValidLikesCount(post.repostsAtCuration)) {
+    article.dataset.repostsAtCuration = String(post.repostsAtCuration);
+  }
+
+  const primaryThumb = getPostCardThumbnail(post);
+  const smallUrl = primaryThumb ? buildPbsImageUrl(primaryThumb.url, 'small') : null;
+  const srcSet = primaryThumb ? buildCardImageSrcSet(primaryThumb.url) : '';
+
+  const mediaWrap = document.createElement('div');
+  mediaWrap.className = 'grid-card-media';
+
+  if (smallUrl) {
+    const img = document.createElement('img');
+    img.className = 'card-img grid-card-img';
+    img.src = smallUrl;
+    if (srcSet) {
+      img.srcset = srcSet;
+      img.sizes =
+        '(max-width: 719px) 33vw, (max-width: 1199px) 25vw, (max-width: 1499px) 20vw, 210px';
+    }
+    img.alt = primaryThumb.alt || post.title;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      img.remove();
+      mediaWrap.appendChild(createCardImageFallback(isVideo, { compact: true }));
+    });
+    mediaWrap.appendChild(img);
+  } else {
+    mediaWrap.appendChild(createCardImageFallback(isVideo, { compact: true }));
+  }
+
+  // Site-UI play-badge overlay for video records (same policy as large cards)
+  if (isVideo) {
+    const playOverlay = document.createElement('div');
+    playOverlay.className = 'card-play-overlay grid-card-play-overlay';
+    playOverlay.setAttribute('aria-hidden', 'true');
+    playOverlay.innerHTML =
+      '<span class="card-play-circle grid-card-play-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" focusable="false"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.6-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/></svg></span>';
+    mediaWrap.appendChild(playOverlay);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'grid-card-body';
+
+  const titleEl = document.createElement('h3');
+  titleEl.className = 'grid-card-title';
+  titleEl.textContent = post.title;
+  body.appendChild(titleEl);
+
+  const likesShort = formatLikesShortJa(post.likesAtCuration);
+  if (likesShort !== null) {
+    const likesExact = formatLikesExactJa(post.likesAtCuration);
+    const meta = document.createElement('div');
+    meta.className = 'grid-card-meta';
+
+    const likesEl = document.createElement('span');
+    likesEl.className = 'grid-card-likes';
+    likesEl.title = `収集時点のいいね数: ${likesExact}`;
+    likesEl.setAttribute('aria-label', `収集時点のいいね数 ${likesExact}`);
+    likesEl.textContent = `♥ ${likesShort}`;
+
+    meta.appendChild(likesEl);
+    body.appendChild(meta);
+  }
+
+  // Primary stretched link opens the exact same detail view & ?r= sync as large cards
+  const cardLink = document.createElement('a');
+  cardLink.className = 'card-stretched-link';
+  cardLink.href = `#/post/${encodeURIComponent(post.id)}`;
+  cardLink.setAttribute(
+    'aria-label',
+    isVideo
+      ? `${post.title}（動画ポスト：詳細のX公式埋め込みで再生）`
+      : `${post.title}（詳細とX公式埋め込みを見る）`
+  );
+
+  article.append(mediaWrap, body, cardLink);
+  return article;
+}
+
+function createCardImageFallback(isVideo = false, { compact = false } = {}) {
   const wrap = document.createElement('div');
-  wrap.className = 'card-img-fallback';
+  wrap.className = compact ? 'card-img-fallback card-img-fallback--compact' : 'card-img-fallback';
 
   const title = document.createElement('span');
   title.className = 'card-img-fallback-title';
+  if (compact) {
+    title.textContent = isVideo ? '動画サムネイル読込不可' : '画像を読み込めません';
+    wrap.append(title);
+    return wrap;
+  }
+
   title.textContent = isVideo ? '動画サムネイルを読み込めませんでした' : '画像を読み込めませんでした';
 
   const sub = document.createElement('span');
@@ -579,7 +737,9 @@ export function sortPosts(posts, sortBy = 'original-desc') {
  * @param {Array<object>} params.posts - Enabled posts only
  * @param {object} params.siteConfig
  * @param {{ category: string, style: string, model: string, language: string, tag: string, q?: string, sort: string }} params.filters
+ * @param {'grid' | 'large'} [params.viewMode='grid']
  * @param {(nextFilters: object, renderOptions?: object) => void} params.onFilterChange
+ * @param {(nextMode: 'grid' | 'large') => void} [params.onViewModeChange]
  * @param {{ target: string, selectionStart?: number | null, selectionEnd?: number | null, selectionDirection?: string | null } | null} [params.focusRestore=null]
  */
 export function renderListView({
@@ -587,10 +747,13 @@ export function renderListView({
   posts,
   siteConfig,
   filters,
+  viewMode = DEFAULT_VIEW_MODE,
   onFilterChange,
+  onViewModeChange,
   focusRestore = null,
 }) {
   clearSearchDebounce();
+  let currentViewMode = normalizeViewMode(viewMode);
   const rootFrag = document.createDocumentFragment();
 
   // 1. Compact Three-Way-Win Manifesto Banner
@@ -819,6 +982,43 @@ export function renderListView({
   searchInput = searchField.input;
   filterPanel.appendChild(searchField.wrap);
 
+  let mainGrid = null;
+
+  const populateMainGrid = (gridEl, mode) => {
+    gridEl.className = mode === 'grid' ? 'gallery-grid gallery-grid--compact' : 'gallery-grid';
+    gridEl.dataset.viewMode = mode;
+    const gridFrag = document.createDocumentFragment();
+    filtered.forEach((post) => {
+      gridFrag.appendChild(
+        mode === 'grid'
+          ? createGridPromptCard(post)
+          : createPromptCard(post, { sortBy: activeSort })
+      );
+    });
+    gridEl.replaceChildren(gridFrag);
+  };
+
+  let viewModeControl = null;
+  const handleViewModeSelect = (nextMode) => {
+    const normalized = saveViewMode(nextMode);
+    const changed = normalized !== currentViewMode;
+    currentViewMode = normalized;
+    if (viewModeControl) {
+      viewModeControl.sync(currentViewMode);
+    }
+    if (changed && mainGrid) {
+      populateMainGrid(mainGrid, currentViewMode);
+    }
+    if (typeof onViewModeChange === 'function') {
+      onViewModeChange(currentViewMode);
+    }
+  };
+
+  viewModeControl = createViewModeField({
+    value: currentViewMode,
+    onChange: handleViewModeSelect,
+  });
+
   const controls = document.createElement('div');
   controls.className = 'filter-controls';
 
@@ -858,7 +1058,8 @@ export function renderListView({
     createSortField({
       value: activeSort,
       onChange: (value) => emitFilterPatch({ sort: value }),
-    })
+    }),
+    viewModeControl.wrap
   );
 
   filterPanel.appendChild(controls);
@@ -1032,14 +1233,9 @@ export function renderListView({
     noMatch.append(h, p, resetBtn);
     rootFrag.appendChild(noMatch);
   } else {
-    const grid = document.createElement('div');
-    grid.className = 'gallery-grid';
-    const gridFrag = document.createDocumentFragment();
-    filtered.forEach((post) => {
-      gridFrag.appendChild(createPromptCard(post, { sortBy: activeSort }));
-    });
-    grid.appendChild(gridFrag);
-    rootFrag.appendChild(grid);
+    mainGrid = document.createElement('div');
+    populateMainGrid(mainGrid, currentViewMode);
+    rootFrag.appendChild(mainGrid);
   }
 
   container.replaceChildren(rootFrag);
@@ -1198,4 +1394,53 @@ function createSortField({ value, onChange }) {
 
   wrap.append(labelEl, select);
   return wrap;
+}
+
+function createViewModeField({ value, onChange }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'filter-field filter-field--view-mode';
+
+  const labelEl = document.createElement('span');
+  labelEl.className = 'filter-label';
+  labelEl.id = 'filter-view-mode-label';
+  labelEl.textContent = '表示';
+
+  const group = document.createElement('div');
+  group.className = 'view-mode-toggle';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-labelledby', labelEl.id);
+
+  const buildBtn = (mode, label, iconSvg) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'view-mode-btn';
+    btn.dataset.viewMode = mode;
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'view-mode-btn-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    iconWrap.innerHTML = iconSvg;
+
+    const textWrap = document.createElement('span');
+    textWrap.className = 'view-mode-btn-label';
+    textWrap.textContent = label;
+
+    btn.append(iconWrap, textWrap);
+    btn.addEventListener('click', () => onChange(mode));
+    return btn;
+  };
+
+  const gridBtn = buildBtn('grid', 'グリッド', GRID_ICON_SVG);
+  const largeBtn = buildBtn('large', '大きく', LARGE_ICON_SVG);
+
+  const sync = (activeMode) => {
+    const mode = normalizeViewMode(activeMode);
+    gridBtn.setAttribute('aria-pressed', String(mode === 'grid'));
+    largeBtn.setAttribute('aria-pressed', String(mode === 'large'));
+  };
+
+  sync(value);
+  group.append(gridBtn, largeBtn);
+  wrap.append(labelEl, group);
+  return { wrap, sync };
 }

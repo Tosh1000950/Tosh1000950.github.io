@@ -15,7 +15,12 @@ import {
 import { getSafeHttpsUrl } from './url-utils.js';
 import { renderAuthorDetailView, renderAuthorsDirectoryView } from './views/authors.js';
 import { closeDetailModal, openDetailModal, refreshDetailEmbedTheme } from './views/detail.js';
-import { normalizeSortKey, renderListView } from './views/list.js';
+import {
+  normalizeSortKey,
+  normalizeViewMode,
+  readSavedViewMode,
+  renderListView,
+} from './views/list.js';
 import { renderAboutView, renderRemovalView, renderSubmitView } from './views/static-pages.js';
 import { renderWeeklyView } from './views/weekly.js';
 
@@ -48,6 +53,7 @@ const state = {
   renderedBaseHash: null,
   savedScrollY: 0,
   activePostId: null,
+  viewMode: readSavedViewMode(),
   theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
 };
 
@@ -370,7 +376,11 @@ function renderBaseView(
       posts: state.posts,
       siteConfig: state.siteConfig,
       filters: state.filters,
+      viewMode: state.viewMode,
       focusRestore,
+      onViewModeChange: (nextMode) => {
+        state.viewMode = normalizeViewMode(nextMode);
+      },
       onFilterChange: (nextFilters, renderOptions = {}) => {
         state.filters = {
           ...DEFAULT_FILTERS,
