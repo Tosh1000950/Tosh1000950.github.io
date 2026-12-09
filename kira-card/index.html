@@ -639,10 +639,15 @@
     border-radius: 22px;
     transform-style: preserve-3d;
     transition: transform .25s ease;
+    touch-action: pan-y;
     background: linear-gradient(160deg, #2a2140, #17122b 60%, #1d1836);
     box-shadow: 0 24px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08);
     overflow: hidden;
     user-select: none;
+  }
+  .card.is-tilting,
+  .card.is-tilting .glare {
+    transition: none !important;
   }
   .card[data-holo="none"] {
     background: linear-gradient(160deg, #232236, #141422 60%, #19192b);
@@ -1230,6 +1235,10 @@
     z-index: 2;
     flex-shrink: 0;
   }
+  .card .type:empty,
+  .card .flavor:empty {
+    display: none;
+  }
   .card .chip {
     font-size: 10.5px;
     color: #e9e4ff;
@@ -1297,9 +1306,12 @@
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    margin: 8px 14px 16px;
+    margin: auto 14px 16px;
     z-index: 2;
     flex-shrink: 0;
+  }
+  .card .flavor:not(:empty) + .foot {
+    margin-top: 8px;
   }
   .card.hide-tool-credit .foot {
     margin-bottom: 12px;
@@ -2339,6 +2351,255 @@
   .pack-row-edited {
     border-color: rgba(79, 195, 247, 0.55) !important;
   }
+
+  /* =========================================================
+     ROUND 14: SIMPLE/DETAILED TOGGLE, 2-AXIS TILT PAD,
+     PNG SETTINGS GROUP, COLLAPSIBLE STRIP & MINI PiP PREVIEW
+     ========================================================= */
+  body.kcs-ui-simple .kcs-detail-only {
+    display: none !important;
+  }
+  .ui-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    border: 1px solid rgba(79, 195, 247, 0.48);
+    background: rgba(12, 11, 24, 0.9);
+    gap: 2px;
+  }
+  .ui-mode-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .ui-mode-btn.selected {
+    background: linear-gradient(135deg, #4f86f7, #7f4fe0);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79, 134, 247, 0.35);
+  }
+  .pip-restore-btn {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+  /* Compact 2-axis tilt pad (touch-action: none, never triggers scroll) */
+  .tilt-pad-wrap {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+  }
+  .tilt-pad-surface {
+    position: relative;
+    width: 100%;
+    height: 60px;
+    border-radius: 10px;
+    border: 1px solid rgba(79, 195, 247, 0.42);
+    background: radial-gradient(circle at 50% 50%, rgba(79, 195, 247, 0.16), rgba(16, 14, 32, 0.92));
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 5px 10px 0;
+  }
+  .tilt-pad-surface.is-active {
+    border-color: #7fe3ff;
+    box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.25);
+  }
+  .tilt-pad-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 0.5px), rgba(255,255,255,0.12) calc(50% - 0.5px), rgba(255,255,255,0.12) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(255,255,255,0.12) calc(50% - 0.5px), rgba(255,255,255,0.12) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+  .tilt-pad-dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 35%, #ffffff, #4fc3f7 65%, #7f4fe0);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 8px rgba(79, 195, 247, 0.85);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .tilt-pad-label {
+    position: relative;
+    z-index: 1;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #cfe8ff;
+    pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+  }
+  .tilt-pad-readout {
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #9be8ff;
+    background: rgba(10, 9, 22, 0.72);
+    border: 1px solid rgba(79, 195, 247, 0.3);
+    border-radius: 999px;
+    padding: 2px 7px;
+    pointer-events: none;
+  }
+
+  /* PNG export settings box (relocated & clarified) */
+  .export-png-settings-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(167, 112, 239, 0.06);
+    border: 1px solid rgba(167, 112, 239, 0.28);
+  }
+  .export-png-settings-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #e4d8ff;
+  }
+  .export-angle-strip-box.is-collapsed .export-angle-strip-grid {
+    display: none;
+  }
+
+  /* Collapsible static PiP mini preview */
+  .kcs-mini-pip {
+    position: fixed;
+    right: 12px;
+    bottom: 14px;
+    z-index: 65;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 12px;
+    background: rgba(18, 16, 36, 0.94);
+    border: 1px solid rgba(79, 195, 247, 0.55);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    width: 108px;
+  }
+  .kcs-mini-pip.open {
+    display: flex;
+  }
+  .kcs-mini-pip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 2px;
+  }
+  .kcs-mini-pip-title {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #cfe8ff;
+    white-space: nowrap;
+  }
+  .kcs-mini-pip-close {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #f1efff;
+    border-radius: 999px;
+    width: 19px;
+    height: 19px;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .kcs-mini-pip-btn {
+    appearance: none;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    display: block;
+    position: relative;
+  }
+  .kcs-mini-pip-btn canvas {
+    display: block;
+    width: 96px;
+    height: 134.4px;
+    border-radius: 7px;
+    background: #0d0a20;
+  }
+  .kcs-mini-pip-tap-hint {
+    font-size: 9px;
+    color: #9be8ff;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .kcs-mini-pip-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    background: rgba(8, 7, 16, 0.82);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .kcs-mini-pip-expanded.open {
+    display: flex;
+  }
+  .kcs-mini-pip-expanded-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid rgba(79, 195, 247, 0.55);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    max-width: min(92vw, 350px);
+  }
+  .kcs-mini-pip-expanded-card canvas {
+    width: min(80vw, 306px);
+    height: auto;
+    aspect-ratio: 340 / 476;
+    border-radius: 14px;
+    display: block;
+  }
+  body.kcs-worldin-open .kcs-mini-pip {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -2349,11 +2610,16 @@
     <span class="brand-pill">v1.0</span>
   </div>
   <div class="top-actions">
+    <div class="ui-mode-switch" id="uiModeSwitch" role="group" aria-label="表示モード切替">
+      <button type="button" class="ui-mode-btn selected" id="btnUiModeSimple" data-ui-mode="simple" title="基本項目のみを表示するシンプル編集モード（既定）">✨ シンプル</button>
+      <button type="button" class="ui-mode-btn" id="btnUiModeDetailed" data-ui-mode="detailed" title="背景切り抜き・装飾・詳細設定を含むフルUIモード">🛠 詳細</button>
+    </div>
+    <button type="button" class="btn sm pip-restore-btn" id="btnToggleMiniPip" style="display:none;" title="閉じたミニプレビュー（静止画）を再表示します">🖼 ミニ確認を再表示</button>
     <button type="button" class="btn sm" id="btnPresetCommon" title="デフォルトのRカード「ネオン街を舞うたぬき耳戦士」で新しくカードを作り直します（Lv0のまま利用可）">✨ 新規カード作成 (R)</button>
     <button type="button" class="btn sm gold" id="btnPresetKisaragi" title="公式見本カード KISARAGI UR を読み込みます（Lv0でもUR作成可）">🦊 UR見本を読込</button>
     <button type="button" class="btn sm" id="btnOpenDeck" title="このブラウザに保存したカード一覧を開きます">🗂 保存一覧を開く (<span id="deckCountBadge">0</span>)</button>
-    <button type="button" class="btn sm primary" id="btnOpenPack" title="複数画像をまとめて読み込んで連番パックを一括制作します">📦 パック一括制作 (<span id="packCountBadge">0</span>)</button>
-    <button type="button" class="btn sm active" id="btnToggleTips" title="各欄の初心者向けガイド・ヒント表示を切り替えます">💡 ヒント表示: ON</button>
+    <button type="button" class="btn sm primary kcs-detail-only" id="btnOpenPack" title="複数画像をまとめて読み込んで連番パックを一括制作します">📦 パック一括制作 (<span id="packCountBadge">0</span>)</button>
+    <button type="button" class="btn sm active kcs-detail-only" id="btnToggleTips" title="各欄の初心者向けガイド・ヒント表示を切り替えます">💡 ヒント表示: ON</button>
     <button type="button" class="tier-pill" id="btnOpenUnlock" title="現在の解放レベル確認・.encパックや合言葉で上位機能を解放します">
       <span id="tierStatusLabel">Lv0 無料</span>
       <span style="opacity:0.75;">🔓 ランク確認 / 解禁</span>
@@ -2390,21 +2656,21 @@
       <!-- Short Video Controls (shown when art is video) -->
       <div class="sub-panel" id="videoPanel" style="display:none; border-color:rgba(79,195,247,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <strong style="font-size:11.5px;">🎬 動画アート制御（ループ再生・ポスター設定）</strong>
+          <strong style="font-size:11.5px;">🎬 動画アート再生制御</strong>
           <span class="status-badge ok" id="videoMetaBadge">MP4</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn sm" id="btnVideoPlayPause">⏸ 一時停止</button>
-          <button type="button" class="btn sm primary" id="btnSetPosterFrame">📸 現在フレームをPNGポスターに設定</button>
-          <span class="status-badge" id="videoPosterStatus">PNG時: 現在再生フレーム</span>
+          <button type="button" class="btn sm primary kcs-detail-only" id="btnSetPosterFrame">📸 現在フレームをPNGポスターに設定</button>
+          <span class="status-badge kcs-detail-only" id="videoPosterStatus">PNG時: 現在再生フレーム</span>
         </div>
-        <div class="field">
+        <div class="field kcs-detail-only">
           <label><span>ポスターフレーム位置（シーク確認）</span><span id="valVideoPosterTime">0.00s</span></label>
           <input type="range" id="rngVideoPosterTime" min="0" max="5" step="0.05" value="0" />
         </div>
-        <div id="videoStorageNotice" class="status-badge warn" style="white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
-        <div id="videoHtmlSizeWarn" class="status-badge warn" style="display:none; white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
-        <div id="videoCompressGuide" class="status-badge" style="white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
+        <div id="videoStorageNotice" class="status-badge warn kcs-detail-only" style="white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
+        <div id="videoHtmlSizeWarn" class="status-badge warn kcs-detail-only" style="display:none; white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
+        <div id="videoCompressGuide" class="status-badge kcs-detail-only" style="white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
       </div>
 
       <div class="row">
@@ -2428,16 +2694,16 @@
         <button type="button" class="btn sm" id="btnFitContain" title="画像全体が欠けずに窓の中央に収まる倍率・位置に合わせます">🖼 全体を表示（切れない）</button>
         <button type="button" class="btn sm" id="btnFitCover" title="絵窓の幅・高さを余白なく埋める倍率に拡大します（縦位置Y・横位置Xで表示範囲を調整可）">⬜ 窓いっぱい（切り抜き）</button>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <div class="kcs-detail-only" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn sm primary" id="btnAutoSafeFit" title="キャラの顔や重要部分が上下の文字帯に重ならない位置へ自動で収めます">🎯 文字に被らない位置へ自動調整</button>
         <button type="button" class="btn sm" id="btnResetArtPos" title="位置 X=50%・Y=50%・拡大率 1.00×（初期状態）に戻します">↺ 位置・倍率を初期値へ戻す</button>
         <button type="button" class="btn sm" id="btnToggleSafeZone" title="上下の文字帯とキャラ配置OK範囲（安全地帯）をプレビューに重ねて表示します">📐 文字被りガイドを表示</button>
       </div>
-      <div class="kcs-tip-inline">ヒント: プレビュー上の「✋ 画像ドラッグ調整」をONにすると、カード上の直接ドラッグ＆ホイール拡縮ができます。</div>
-      <div id="bboxStatusBadge" class="status-badge" style="display:none;"></div>
+      <div class="kcs-tip-inline kcs-detail-only">ヒント: プレビュー上の「✋ 画像ドラッグ調整」をONにすると、カード上の直接ドラッグ＆ホイール拡縮ができます。</div>
+      <div id="bboxStatusBadge" class="status-badge kcs-detail-only" style="display:none;"></div>
 
       <!-- Background Removal B2 (Ported from frame-composer) -->
-      <div class="sub-panel" id="chromaPanel">
+      <div class="sub-panel kcs-detail-only" id="chromaPanel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">背景切り抜き（連結領域 B2）</strong>
           <span class="status-badge" id="chromaStatusBadge">透過PNG検出（自動スキップ）</span>
@@ -2465,7 +2731,7 @@
       </div>
 
       <!-- Lv0 Basic / Lv2 Advanced Pixelizer -->
-      <div class="sub-panel" id="pixelizerPanel">
+      <div class="sub-panel kcs-detail-only" id="pixelizerPanel">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:11.5px;">ピクセル化入力処理（ドット絵変換）</strong>
           <span class="lvl-tag free" id="pixelizeTierTag">Lv0 簡易OK / Lv2 高度</span>
@@ -2538,7 +2804,7 @@
           </button>
         </div>
       </div>
-      <div class="sub-panel" id="turntablePanel" style="display:none; border-color:rgba(255,217,77,0.42);">
+      <div class="sub-panel kcs-detail-only" id="turntablePanel" style="display:none; border-color:rgba(255,217,77,0.42);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">🔄 Lv4+ 回転型ターンテーブル（angle_0〜6）</strong>
           <span class="status-badge ok" id="turntableStatusBadge">angle_0 / 7 (0°) [仮アングル]</span>
@@ -2557,7 +2823,7 @@
           <input type="file" id="turntableAnglesInput" class="hidden-file" accept="image/*" multiple />
         </div>
       </div>
-      <div class="sub-panel" id="immersiveLayersPanel" style="display:none; border-color:rgba(167,112,239,0.38);">
+      <div class="sub-panel kcs-detail-only" id="immersiveLayersPanel" style="display:none; border-color:rgba(167,112,239,0.38);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">🌌 イマーシブ多層素材（L0世界 / L1粒子 / L2キャラ / L3前景）</strong>
           <span class="lvl-tag free" id="tagImmersivePanel">Lv2〜3</span>
@@ -2630,7 +2896,7 @@
           <button type="button" class="theme-pill-btn" data-cosmos-theme="sakura"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffe6f2,#ff85b3,#c77dff);"></span>さくらピンク</button>
         </div>
       </div>
-      <div id="cosmosGranularityField" class="field">
+      <div id="cosmosGranularityField" class="field kcs-detail-only">
         <label>
           <span><span id="lblGranularityTitle">コスモス ドット粒度</span> <span class="lvl-tag" id="tagCosmosGranularity">Lv2</span></span>
           <span style="display:inline-flex; align-items:center; gap:5px;">
@@ -2644,7 +2910,7 @@
           <span id="lblGranularityMax">粗め 1.60×（ドット絵向き）</span>
         </div>
       </div>
-      <div id="frameStyleField" class="field">
+      <div id="frameStyleField" class="field kcs-detail-only">
         <label>
           <span>カードフレームデザイン（既定: レア度連動）</span>
           <span style="display:inline-flex; align-items:center; gap:5px;">
@@ -2695,7 +2961,7 @@
         </div>
       </div>
       <div id="rarityClampNotice" class="status-badge warn" style="display:none; white-space:normal; line-height:1.4;"></div>
-      <div class="sub-panel" id="customRarityField" style="border-color:rgba(255,217,77,0.34);">
+      <div class="sub-panel kcs-detail-only" id="customRarityField" style="border-color:rgba(255,217,77,0.34);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">🏷️ カスタムレア名（SSR・HUR等の改名／追加）</strong>
           <span style="display:inline-flex; align-items:center; gap:5px;">
@@ -2728,7 +2994,7 @@
         </div>
         <div class="cosmos-theme-row" id="customRarityPresetRow"></div>
       </div>
-      <div class="field">
+      <div class="field kcs-detail-only" id="rarityBadgeStyleField">
         <label><span>名前左のレアリティバッジ</span><span class="cap-badge" id="rarityBadgeStyleBadge">推奨: 箔押しエンブレム</span></label>
         <div class="cosmos-theme-row" id="rarityBadgeStyleRow">
           <button type="button" class="theme-pill-btn selected" data-badge-style="crest">💎 箔押しエンブレム</button>
@@ -2737,7 +3003,7 @@
           <button type="button" class="theme-pill-btn" data-badge-style="emblem">🛡️ 造形エンブレム</button>
         </div>
       </div>
-      <div class="field">
+      <div class="field kcs-detail-only" id="rarityRowStyleField">
         <label><span>名前下のレアリティ行（5種切替）</span><span class="cap-badge" id="rarityRowStyleBadge">既定: オフ（非表示）</span></label>
         <div class="cosmos-theme-row" id="rarityRowStyleRow">
           <button type="button" class="theme-pill-btn selected" data-row-style="off">🚫 オフ（既定）</button>
@@ -2747,14 +3013,14 @@
           <button type="button" class="theme-pill-btn" data-row-style="prism">⚡ プリズムバー</button>
         </div>
       </div>
-      <div class="field" id="rarityRowStarsAlignField" style="display:none;">
+      <div class="field kcs-detail-only" id="rarityRowStarsAlignField" style="display:none;">
         <label><span>図形スター行の揃え位置</span><span class="cap-badge" id="rarityRowStarsAlignBadge">既定: バッジ左端（ヘッダー左）</span></label>
         <div class="cosmos-theme-row" id="rarityRowStarsAlignRow">
           <button type="button" class="theme-pill-btn selected" data-stars-align="badge">◧ バッジ左端（ヘッダー左）</button>
           <button type="button" class="theme-pill-btn" data-stars-align="center">◫ 中央揃え</button>
         </div>
       </div>
-      <div class="field">
+      <div class="field kcs-detail-only" id="typeChipsField">
         <label>タイプチップ（最大4つ・1つ目は金枠可）</label>
         <div class="chip-editor" id="chipEditorList"></div>
         <div style="display:flex; gap:6px; margin-top:4px;">
@@ -2803,7 +3069,7 @@
     </div>
 
     <!-- 5. FLAVOR & FOOTER -->
-    <div class="section">
+    <div class="section kcs-detail-only" id="sectionFlavorFooter">
       <div class="section-title"><span>5. フレーバー・フッター</span></div>
       <div class="kcs-tip-inline">カード下部の説明文やエディション番号、作者クレジットを設定します。Enterキーでの改行がそのまま反映されます。</div>
       <div class="field">
@@ -2857,7 +3123,7 @@
 
   <!-- RIGHT: LIVE PREVIEW & EXPORTS -->
   <section class="preview-pane" aria-label="ライブプレビューと書き出し">
-    <div class="preview-toolbar">
+    <div class="preview-toolbar kcs-detail-only">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn sm" id="btnPositionEdit" title="ONにするとプレビュー上で画像を直接ドラッグ移動・ホイール拡大縮小できます">✋ 画像ドラッグ調整: OFF</button>
         <button type="button" class="btn sm" id="btnGyro" title="スマホの傾きセンサーでカードを立体的に傾けます（開始時の姿勢が正面0°）">📱 傾きセンサー連動: OFF</button>
@@ -2869,7 +3135,7 @@
       <span class="status-badge" id="previewDimInfo">340×476 / PNG 1020×1428</span>
     </div>
 
-    <div class="quality-toolbar-row" aria-label="描画品質・省電力設定">
+    <div class="quality-toolbar-row kcs-detail-only" aria-label="描画品質・省電力設定">
       <div class="quality-pill-group" id="qualityModeRow">
         <span style="color:var(--muted); font-weight:800;">⚡ 描画品質:</span>
         <button type="button" class="quality-pill selected" data-quality="auto" title="端末性能に応じて負荷を抑えます（最細0.40×時は自動でフル解像度を維持）">自動 (Auto)</button>
@@ -2878,7 +3144,7 @@
       </div>
       <span class="status-badge" id="qualityStatusBadge">Auto / 待機省電力</span>
     </div>
-    <div class="kcs-tip-inline" style="width:100%; text-align:center;">
+    <div class="kcs-tip-inline kcs-detail-only" style="width:100%; text-align:center;">
       操作しない待機中は自動で省電力停止します（最細粒度 0.40× 指定時は Auto でも元のフル解像度で描画）。
     </div>
 
@@ -2898,30 +3164,54 @@
           <input type="file" id="videoReDropInput" class="hidden-file" accept="video/mp4,video/webm,.mp4,.webm" />
         </div>
 
-        <div class="notice-line" id="previewHint">カードに触れる／なぞると、遠近つきで傾いて光るよ</div>
+        <div class="tilt-pad-wrap" id="tiltPadWrap">
+          <div class="tilt-pad-surface" id="tiltPadSurface" role="application" aria-label="4方向カード傾きパッド（上下左右にドラッグして傾き・ホロを確認）" tabindex="0">
+            <div class="tilt-pad-grid"></div>
+            <div class="tilt-pad-dot" id="tiltPadDot"></div>
+            <span class="tilt-pad-label">👆 4方向チルトパッド（上下左右になぞる）</span>
+            <span class="tilt-pad-readout" id="tiltPadReadout">0° / 0°</span>
+          </div>
+        </div>
+        <div class="notice-line" id="previewHint">カード左右なぞりで横傾き（縦はスクロール）／上のパッドで上下左右4方向に傾きます</div>
       </div>
 
       <div class="export-bar">
-      <div class="export-opts-row">
-        <label title="SNS投稿向けに角度固定ピーク強度ハイライト／コスモス模様ピーク状態でPNG書き出し（OFF＝忠実モード・キャラ視認性保護上限あり）">
-          <input type="checkbox" id="chkStaticHoloBoost" />
-          <span>✨ 静止画用キラ定着モード（PNGピーク光定着）</span>
-        </label>
+      <div id="exportVideoGuide" class="export-video-guide kcs-detail-only"></div>
+      <div class="export-btn-grid">
+        <button type="button" class="btn primary" id="btnExportPng" title="SNS投稿や印刷向けの静止画PNG（1020×1428）を保存します">🖼 高画質PNG保存 (3x)</button>
+        <button type="button" class="btn gold" id="btnExportHtml" title="ブラウザで開くだけで傾き・ホロ・動画がそのまま動く1ファイルHTMLを保存します">✨ 動くHTMLを保存</button>
+        <button type="button" class="btn kcs-detail-only" id="btnExportJson" title="現在の設定・文字・画像を編集可能なJSONファイルとして書き出します">📄 設定JSONを保存</button>
+        <button type="button" class="btn kcs-detail-only" id="btnImportJson" title="保存済みのカードJSONファイルを読み込んで編集を再開します">📂 設定JSONを読込</button>
       </div>
-      <div class="export-glare-box" aria-label="PNG書き出し専用 反射微調整">
-        <div class="field">
-          <label><span>PNG反射角度 (PNG専用)</span><span id="valPngGlareAngle">0°</span></label>
-          <input type="range" id="rngPngGlareAngle" min="-180" max="180" step="5" value="0" />
+      <div class="export-png-settings-box kcs-detail-only" id="pngExportSettingsGroup" aria-label="静止画PNG書き出し専用の光設定">
+        <div class="export-png-settings-head">
+          <span>🖼 PNG保存時の反射光設定（書き出し専用・ライブ表示は傾きません）</span>
+          <button type="button" class="btn sm" id="btnResetPngGlare" style="padding:1px 6px; font-size:9.5px;" title="反射角度0°・強さ80%の初期値に戻します">既定(0°/80%)に戻す</button>
         </div>
-        <div class="field">
-          <label><span>PNG反射強さ <button type="button" class="btn sm" id="btnResetPngGlare" style="padding:1px 5px; font-size:9.5px; margin-left:4px;" title="反射角度0°・強さ80%の初期値に戻します">既定(0°/80%)に戻す</button></span><span id="valPngGlareIntensity">80%</span></label>
-          <input type="range" id="rngPngGlareIntensity" min="0" max="100" step="5" value="80" />
+        <div class="export-opts-row">
+          <label title="SNS投稿向けに角度固定ピーク強度ハイライト／コスモス模様ピーク状態でPNG書き出し（OFF＝忠実モード・キャラ視認性保護上限あり）">
+            <input type="checkbox" id="chkStaticHoloBoost" />
+            <span>✨ PNG保存用キラ定着（ピーク光固定）</span>
+          </label>
+        </div>
+        <div class="export-glare-box" aria-label="PNG書き出し専用 反射微調整">
+          <div class="field">
+            <label><span>PNG保存時の光角度（PNG専用）</span><span id="valPngGlareAngle">0°</span></label>
+            <input type="range" id="rngPngGlareAngle" min="-180" max="180" step="5" value="0" />
+          </div>
+          <div class="field">
+            <label><span>PNG保存時の光強さ（PNG専用）</span><span id="valPngGlareIntensity">80%</span></label>
+            <input type="range" id="rngPngGlareIntensity" min="0" max="100" step="5" value="80" />
+          </div>
         </div>
       </div>
-      <div class="export-angle-strip-box" id="pngAngleStripBox" aria-label="書き出し前 3角度反射プレビュー比較">
+      <div class="export-angle-strip-box kcs-detail-only" id="pngAngleStripBox" aria-label="書き出し前 3角度反射プレビュー比較">
         <div class="export-angle-strip-head">
-          <span>🔭 書き出し前 3角度プレビュー比較（クリックでPNG角度を選択）</span>
-          <span class="status-badge" id="pngAngleStripStatus">0° / ドットホロ</span>
+          <span>🔭 PNG書き出し用 3角度反射見本（クリックで角度選択）</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;">
+            <span class="status-badge" id="pngAngleStripStatus">0° / ドットホロ</span>
+            <button type="button" class="btn sm" id="btnTogglePngStrip" style="padding:1px 6px; font-size:9.5px;" aria-expanded="true">▾ 畳む</button>
+          </span>
         </div>
         <div class="export-angle-strip-grid" id="pngAngleStripGrid">
           <button type="button" class="angle-strip-card" data-glare-angle="-25" id="btnAnglePreviewNeg25" title="PNG反射角度を -25° に設定">
@@ -2938,26 +3228,19 @@
           </button>
         </div>
       </div>
-      <div id="exportVideoGuide" class="export-video-guide"></div>
-      <div class="export-btn-grid">
-        <button type="button" class="btn primary" id="btnExportPng" title="SNS投稿や印刷向けの静止画PNG（1020×1428）を保存します">🖼 高画質PNG保存 (3x)</button>
-        <button type="button" class="btn gold" id="btnExportHtml" title="ブラウザで開くだけで傾き・ホロ・動画がそのまま動く1ファイルHTMLを保存します">✨ 動くHTMLを保存</button>
-        <button type="button" class="btn" id="btnExportJson" title="現在の設定・文字・画像を編集可能なJSONファイルとして書き出します">📄 設定JSONを保存</button>
-        <button type="button" class="btn" id="btnImportJson" title="保存済みのカードJSONファイルを読み込んで編集を再開します">📂 設定JSONを読込</button>
-      </div>
-      <div class="kcs-tip-inline" style="width:100%;">
+      <div class="kcs-tip-inline kcs-detail-only" style="width:100%;">
         📥 上のPNG / HTML / JSON保存は、端末の「ダウンロード」フォルダへファイルとして保存されます。
       </div>
       <div style="width:100%; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn" id="btnSaveSlot" style="flex:1;" title="このブラウザ内の保存一覧にカードを追加します（サーバー送信なし）">💾 ブラウザに保存</button>
         <button type="button" class="btn sm" id="btnQuickOpenDeck" title="ブラウザに保存したカード一覧を開きます">🗂 保存一覧を見る</button>
       </div>
-      <div class="kcs-tip-inline" style="width:100%;">
+      <div class="kcs-tip-inline kcs-detail-only" style="width:100%;">
         💡 「ブラウザに保存」はこのブラウザ内（IndexedDB）に保存され、<b>同じブラウザで同じHTMLファイルを開いた時だけ</b>上部バー「🗂 保存一覧を開く」から表示されます。ファイルとして残すには PNG / HTML / JSON保存をご利用ください。
       </div>
       <div id="exportSaveResult" class="kcs-save-result" role="status"></div>
       <input type="file" id="jsonFileInput" class="hidden-file" accept=".json,application/json" />
-      <details class="kcs-tip-details" style="width:100%;">
+      <details class="kcs-tip-details kcs-detail-only" style="width:100%;">
         <summary>💡 書き出し形式のちがいを見る（PNG / 単体HTML / JSON / ブラウザ保存）</summary>
         <div>
           ・<b>高画質PNG画像</b>：SNS投稿や画像共有向けの静止画（反射角度・強さを調整して保存可）。<br/>
@@ -2969,6 +3252,28 @@
     </div>
   </section>
 </main>
+
+<!-- COLLAPSIBLE STATIC PICTURE-IN-PICTURE MINI PREVIEW (Issue D) -->
+<aside class="kcs-mini-pip" id="kcsMiniPip" aria-label="編集中の静止画ミニプレビュー">
+  <div class="kcs-mini-pip-head">
+    <span class="kcs-mini-pip-title">👁 ミニ確認</span>
+    <button type="button" class="kcs-mini-pip-close" id="btnCollapseMiniPip" title="ミニプレビューを閉じて非表示にする">✕</button>
+  </div>
+  <button type="button" class="kcs-mini-pip-btn" id="btnEnlargeMiniPip" title="タップして拡大表示">
+    <canvas id="kcsMiniPipCanvas" width="340" height="476"></canvas>
+  </button>
+  <span class="kcs-mini-pip-tap-hint">タップで拡大</span>
+</aside>
+<div class="kcs-mini-pip-expanded" id="kcsMiniPipExpanded" role="dialog" aria-modal="true" aria-label="ミニプレビュー拡大表示">
+  <div class="kcs-mini-pip-expanded-card">
+    <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <strong style="font-size:12px; color:#dff5ff;">🖼 編集中カード拡大プレビュー（静止画スナップショット）</strong>
+      <button type="button" class="btn sm" id="btnCloseMiniPipExpanded">✕ 閉じる</button>
+    </div>
+    <canvas id="kcsMiniPipZoomCanvas" width="340" height="476"></canvas>
+    <div style="font-size:10.5px; color:var(--muted);">背景またはカードをタップしても戻れます</div>
+  </div>
+</div>
 
 <!-- UNLOCK, MASTER PASS & .ENC PACK MODAL -->
 <div class="modal-backdrop" id="unlockModal">
@@ -3485,7 +3790,7 @@
     manualSerial: true,
     credit: DEFAULT_AUTHOR_CREDIT,
     hideToolCredit: false,
-    art: { src: "angle_0.png", x: 50, y: 50, scale: 1.0 },
+    art: { src: "angle_0.png", x: 50, y: 50, scale: 1.0, manualArtAdjusted: false },
     layers: { bg: null, fg: null, particles: true, parallaxScale: 1.0 }
   };
 
@@ -3517,7 +3822,7 @@
     manualSerial: false,
     credit: DEFAULT_AUTHOR_CREDIT,
     hideToolCredit: false,
-    art: { src: "neon_tanuki_default.jpg", x: 50, y: 52.5, scale: 1.18 },
+    art: { src: "neon_tanuki_default.jpg", x: 50, y: 95, scale: 2.12, manualArtAdjusted: false },
     layers: { bg: null, fg: null, particles: true, parallaxScale: 1.0 }
   };
 
@@ -4463,7 +4768,7 @@
     const dx = targetX - curX;
     const dy = targetY - curY;
     const dist = Math.hypot(dx, dy);
-    if (dist <= 0.002) {
+    if (Number(tauMs) <= 0 || dist <= 0.002) {
       return { x: targetX, y: targetY, settled: true };
     }
     const dt = Math.max(4, Math.min(50, Number(dtMs) || 16.67));
@@ -6215,8 +6520,21 @@
   const STORAGE_DECK_KEY = "kira_card_studio_deck_v1";
   const STORAGE_QUALITY_KEY = "kira_card_studio_quality_v1";
   const STORAGE_TIPS_KEY = "kira_card_studio_tips_v1";
+  const STORAGE_UI_MODE_KEY = "kira_card_studio_ui_mode_v1";
+  const STORAGE_PIP_COLLAPSED_KEY = "kira_card_studio_pip_collapsed_v1";
   const QUALITY_MODES = ["auto", "smooth", "light"];
 
+  function loadSavedUiMode() {
+    try {
+      const m = localStorage.getItem(STORAGE_UI_MODE_KEY);
+      return m === "detailed" ? "detailed" : "simple";
+    } catch (_) { return "simple"; }
+  }
+  function loadSavedPipCollapsed() {
+    try {
+      return localStorage.getItem(STORAGE_PIP_COLLAPSED_KEY) === "1";
+    } catch (_) { return false; }
+  }
   function loadSavedTipsVisible() {
     try {
       const v = localStorage.getItem(STORAGE_TIPS_KEY);
@@ -6504,6 +6822,17 @@
     },
     pngStripRenderToken: 0,
     pngStripTimer: null,
+    pngStripCollapsed: false,
+    pngStripDirty: true,
+    uiMode: loadSavedUiMode(),
+    pipCollapsed: loadSavedPipCollapsed(),
+    pipEnlarged: false,
+    pipDirty: true,
+    pipTimer: null,
+    pipRenderToken: 0,
+    isPointerTilting: false,
+    activeTiltPointerId: null,
+    artSliderDragging: false,
     turntable: {
       baseSrc: "",
       angles: [],
@@ -6562,7 +6891,11 @@
       sliderUserInputCount: 0,
       worldInDriftTickCount: 0,
       worldInIgnoredTiltCount: 0,
-      worldInLastDrift: null
+      worldInLastDrift: null,
+      pngStripRenderCount: 0,
+      pngStripSkipCount: 0,
+      pipRenderCount: 0,
+      pipSkipCount: 0
     }
   };
   window.__kcsDebug = {
@@ -6573,11 +6906,34 @@
       holoTiltX: runtime.holoTiltX,
       holoTiltY: runtime.holoTiltY,
       isHovering: runtime.isHovering,
+      isPointerTilting: runtime.isPointerTilting,
       gyroEnabled: runtime.gyroEnabled,
       worldInActive: runtime.worldInActive,
       tiltCosmosRafActive: runtime.tiltCosmosRafId !== null,
       cardTransform: $("previewCard")?.style.transform || ""
     }),
+    getR14State: () => ({
+      uiMode: runtime.uiMode,
+      manualArtAdjusted: !!state.art?.manualArtAdjusted,
+      art: cloneCard(state.art || {}),
+      effWidth: runtime.effWidth,
+      effHeight: runtime.effHeight,
+      artBbox: runtime.artBbox ? { v0: runtime.artBbox.v0, uc: runtime.artBbox.uc, hasTransparency: runtime.artBbox.hasTransparency } : null,
+      pngStripCollapsed: runtime.pngStripCollapsed,
+      pngStripDirty: runtime.pngStripDirty,
+      pngStripRenderCount: runtime.metrics.pngStripRenderCount,
+      pngStripSkipCount: runtime.metrics.pngStripSkipCount,
+      pipCollapsed: runtime.pipCollapsed,
+      pipEnlarged: runtime.pipEnlarged,
+      pipDirty: runtime.pipDirty,
+      pipRenderCount: runtime.metrics.pipRenderCount,
+      pipSkipCount: runtime.metrics.pipSkipCount,
+      pipVisible: !!$("kcsMiniPip")?.classList.contains("open"),
+      isCardInViewport: runtime.isCardInViewport
+    }),
+    buildStandaloneHtmlString: () => buildStandaloneHtml(),
+    renderCardCanvasForDebug: (card, tpl, holo, drawable, opts) => renderCardToPngCanvas(card, tpl, holo, drawable, opts),
+    resolvePlacementForDebug: (art, tpl, w, h, opts) => resolveSpritePlacement(art, tpl, w, h, opts),
     getMetrics: () => {
       const vis = !document.hidden && (runtime.worldInActive || runtime.isCardInViewport);
       return {
@@ -6951,6 +7307,121 @@
     return { left: 10, top: 8, width: 282, height: 176 };
   }
 
+  function isPortraitMedia(w, h) {
+    const nw = Number(w) || 0;
+    const nh = Number(h) || 0;
+    return nw > 0 && nh > 0 && nh > nw * 1.05;
+  }
+
+  function computeAutoArtPlacement(tpl, natW, natH, bbox, opts = {}) {
+    const w0 = Math.max(1, Number(natW) || 49);
+    const h0 = Math.max(1, Number(natH) || 68);
+    const artKind = opts.artKind || "image";
+    const pixOn = !!opts.pixelateEnabled;
+    const isPixel = opts.isPixelArt !== undefined
+      ? !!opts.isPixelArt
+      : isPixelArtMedia(w0, h0, pixOn, artKind);
+    if (isPixel) {
+      return { x: 50, y: 50, scale: 1.0 };
+    }
+    if (!isPortraitMedia(w0, h0)) {
+      return { x: 50, y: 50, scale: 1.0 };
+    }
+    const hasTrans = !!(bbox && !bbox.empty && bbox.hasTransparency);
+    const v0 = hasTrans ? clampNum(Number(bbox.v0) || 0, 0, 0.90) : 0;
+    const uc = hasTrans ? clampNum(Number(bbox.uc ?? 0.5), 0.05, 0.95) : 0.5;
+    const effTpl = tpl || "standard";
+    const isImmersiveTpl = (effTpl === "immersive" || effTpl === "worldin");
+    const singleArtIsL0 = isImmersiveTpl && !!opts.singleArtIsL0;
+
+    if (singleArtIsL0) {
+      return { x: 50, y: 0, scale: 1.0 };
+    }
+    if (effTpl === "fullart") {
+      const boxW = 340, boxH = 476;
+      const scale = 1.0;
+      const pl = resolveSpritePlacement({ x: 50, y: 50, scale }, "fullart", w0, h0, { isPixelArt: false });
+      let x = 50;
+      if (hasTrans && pl.panRangeX > 0) {
+        const targetCx = boxW * 0.5 - (uc - 0.5) * pl.drawW;
+        const cxClamped = clampNum(targetCx, boxW * 0.25, boxW * 0.75);
+        x = clampNum(Math.round((50 + ((cxClamped - boxW * 0.5) / pl.panRangeX) * 50) * 2) / 2, 0, 100);
+      }
+      const targetTop = hasTrans
+        ? ((state.rarityRowStyle === "off" || runtime.uiMode === "simple") ? 50 : 66)
+        : 0;
+      let rawCy = targetTop - (v0 - 0.5) * pl.drawH;
+      if (!hasTrans) {
+        rawCy = Math.min(pl.drawH * 0.5, Math.max(boxH - pl.drawH * 0.5, rawCy));
+      }
+      const y = clampNum(Math.round((50 + ((rawCy - boxH * 0.5) / Math.max(1, pl.panRangeY)) * 50) * 2) / 2, 0, 100);
+      return { x, y, scale };
+    }
+    if (isImmersiveTpl || effTpl === "turntable") {
+      const boxW = 340, boxH = 476;
+      const baseScale = Math.min(276 / w0, 290 / h0);
+      const targetW = effTpl === "turntable" ? 304 : boxW;
+      const rawCoverW = targetW / Math.max(1e-6, w0 * baseScale);
+      const scale = clampNum(Math.ceil(rawCoverW * 50) / 50, MIN_ART_SCALE, MAX_ART_SCALE);
+      const pl = resolveSpritePlacement({ x: 50, y: 50, scale }, effTpl, w0, h0, { layerRole: "l2-char", isPixelArt: false });
+      let x = 50;
+      if (hasTrans && pl.panRangeX > 0) {
+        const targetCx = boxW * 0.5 - (uc - 0.5) * pl.drawW;
+        const cxClamped = clampNum(targetCx, boxW * 0.25, boxW * 0.75);
+        x = clampNum(Math.round((50 + ((cxClamped - boxW * 0.5) / pl.panRangeX) * 50) * 2) / 2, 0, 100);
+      }
+      const targetTop = hasTrans
+        ? ((state.rarityRowStyle === "off" || runtime.uiMode === "simple") ? 50 : 66)
+        : 0;
+      let rawCy = targetTop - (v0 - 0.5) * pl.drawH;
+      if (!hasTrans && pl.drawH >= boxH) {
+        rawCy = Math.min(pl.drawH * 0.5, Math.max(boxH - pl.drawH * 0.5, rawCy));
+      }
+      const y = clampNum(Math.round((50 + ((rawCy - boxH * 0.46) / Math.max(1, pl.panRangeY)) * 50) * 2) / 2, 0, 100);
+      return { x, y, scale };
+    }
+    // Standard art window (302 x 192)
+    const boxW = 302, boxH = 192;
+    const baseScale = Math.min(276 / w0, 172 / h0);
+    const rawCoverW = boxW / Math.max(1e-6, w0 * baseScale);
+    const scale = clampNum(Math.ceil(rawCoverW * 50) / 50, MIN_ART_SCALE, MAX_ART_SCALE);
+    const pl = resolveSpritePlacement({ x: 50, y: 50, scale }, "standard", w0, h0, { isPixelArt: false });
+    let x = 50;
+    if (hasTrans && pl.panRangeX > 0) {
+      const targetCx = boxW * 0.5 - (uc - 0.5) * pl.drawW;
+      const cxClamped = clampNum(targetCx, boxW * 0.25, boxW * 0.75);
+      x = clampNum(Math.round((50 + ((cxClamped - pl.baseCenterX) / pl.panRangeX) * 50) * 2) / 2, 0, 100);
+    }
+    const targetTop = hasTrans ? 4 : 0;
+    let rawCy = targetTop - (v0 - 0.5) * pl.drawH;
+    if (!hasTrans && pl.drawH >= boxH) {
+      rawCy = Math.min(pl.drawH * 0.5, Math.max(boxH - pl.drawH * 0.5, rawCy));
+    }
+    const y = clampNum(Math.round((50 + ((rawCy - pl.baseCenterY) / Math.max(1, pl.panRangeY)) * 50) * 2) / 2, 0, 100);
+    return { x, y, scale };
+  }
+
+  function applyAutoArtPlacementIfEligible(opts = {}) {
+    if (state.art?.manualArtAdjusted && !opts.force) return false;
+    const eff = getEffectiveStyle(state);
+    const tpl = opts.targetTemplate || eff.tpl;
+    const w0 = Math.max(1, runtime.effWidth || 49);
+    const h0 = Math.max(1, runtime.effHeight || 68);
+    const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
+    const fit = computeAutoArtPlacement(tpl, w0, h0, runtime.artBbox, {
+      isPixelArt: eff.isPixelArt,
+      pixelateEnabled: !!(runtime.pixelate?.enabled),
+      artKind: runtime.artKind,
+      singleArtIsL0
+    });
+    if (!state.art) state.art = { src: "", x: 50, y: 50, scale: 1.0, manualArtAdjusted: false };
+    state.art.x = fit.x;
+    state.art.y = fit.y;
+    state.art.scale = fit.scale;
+    state.art.manualArtAdjusted = false;
+    return true;
+  }
+
   function autoFitSafeZone() {
     const bbox = updateArtBoundingBox() || {
       u0: 0, v0: 0, u1: 1, v1: 1, uc: 0.5, vc: 0.5,
@@ -6972,7 +7443,8 @@
         const fitW = (safe.width * 0.90) / Math.max(0.05, bbox.bwNorm * w0 * baseScale);
         const fitH = (safe.height * 0.90) / Math.max(0.05, bbox.bhNorm * h0 * baseScale);
         const scale = clampNum(Math.round(Math.min(fitW, fitH) * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
-        const plTemp = resolveSpritePlacement({ x: 50, y: 50, scale }, tpl, w0, h0, { layerRole: "l2-char" });
+        const isPx = getEffectiveStyle(state).isPixelArt;
+        const plTemp = resolveSpritePlacement({ x: 50, y: 50, scale }, tpl, w0, h0, { layerRole: "l2-char", isPixelArt: isPx });
         const cx = targetCx - (bbox.uc - 0.5) * plTemp.drawW;
         const cy = targetCy - (bbox.vc - 0.5) * plTemp.drawH;
         state.art.scale = scale;
@@ -6988,7 +7460,7 @@
           const fitW = (safe.width * 0.92) / Math.max(0.05, bbox.bwNorm * w0 * baseScale);
           const fitH = (safe.height * 0.92) / Math.max(0.05, bbox.bhNorm * h0 * baseScale);
           const scale = clampNum(Math.round(Math.min(fitW, fitH) * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
-          const plTemp = resolveSpritePlacement({ x: 50, y: 50, scale }, "fullart", w0, h0);
+          const plTemp = resolveSpritePlacement({ x: 50, y: 50, scale }, "fullart", w0, h0, { isPixelArt: getEffectiveStyle(state).isPixelArt });
           const cx = targetCx - (bbox.uc - 0.5) * plTemp.drawW;
           const cy = targetCy - (bbox.vc - 0.5) * plTemp.drawH;
           state.art.scale = scale;
@@ -7002,13 +7474,14 @@
       const fitW = (safe.width * 0.94) / Math.max(0.05, bbox.bwNorm * w0 * baseScale);
       const fitH = (safe.height * 0.94) / Math.max(0.05, bbox.bhNorm * h0 * baseScale);
       const scale = clampNum(Math.round(Math.min(fitW, fitH) * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
-      const plTemp = resolveSpritePlacement({ x: 50, y: 50, scale }, "standard", w0, h0);
+      const plTemp = resolveSpritePlacement({ x: 50, y: 50, scale }, "standard", w0, h0, { isPixelArt: getEffectiveStyle(state).isPixelArt });
       const cx = targetCx - (bbox.uc - 0.5) * plTemp.drawW;
       const cy = targetCy - (bbox.vc - 0.5) * plTemp.drawH;
       state.art.scale = scale;
       state.art.x = clampNum(Math.round((50 + ((cx - plTemp.baseCenterX) / plTemp.panRangeX) * 50) * 2) / 2, 0, 100);
       state.art.y = clampNum(Math.round((50 + ((cy - plTemp.baseCenterY) / plTemp.panRangeY) * 50) * 2) / 2, 0, 100);
     }
+    state.art.manualArtAdjusted = true;
 
     syncFormFromState();
     renderPreview();
@@ -7048,6 +7521,7 @@
     state.art.x = 50;
     state.art.y = 50;
     state.art.scale = nextScale;
+    state.art.manualArtAdjusted = true;
     syncFormFromState();
     renderPreview();
     if ($("previewHint")) {
@@ -8112,10 +8586,20 @@
     return !isTrans;
   }
 
+  function applySimpleModeCardMask(card) {
+    if (runtime.uiMode !== "simple") return card;
+    const c = cloneCard(card);
+    c.types = [];
+    c.flavor = "";
+    c.rarityRowStyle = "off";
+    c.rarityLabel = "";
+    return c;
+  }
+
   function applyLiveSpritePositionOnly() {
     const cardEl = $("previewCard");
     if (!cardEl) return;
-    const { tpl, holo } = getEffectiveStyle(state);
+    const { tpl, holo, isPixelArt } = getEffectiveStyle(state);
     const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
     const singleArtL0 = isImmersiveSingleArtL0(state, tpl);
     const placement = resolveSpritePlacement(
@@ -8123,7 +8607,7 @@
       tpl,
       runtime.effWidth,
       runtime.effHeight,
-      (isImmersiveTpl && !singleArtL0) ? { layerRole: "l2-char" } : {}
+      { isPixelArt, ...((isImmersiveTpl && !singleArtL0) ? { layerRole: "l2-char" } : {}) }
     );
     const sp = cardEl.querySelector(".sprite");
     if (sp) {
@@ -8272,7 +8756,10 @@
         } else {
           runtime.origWidth = runtime.effWidth = vid.videoWidth;
           runtime.origHeight = runtime.effHeight = vid.videoHeight;
+          applyAutoArtPlacementIfEligible();
           applyLiveSpritePositionOnly();
+          scheduleMiniPreviewUpdate(80);
+          schedulePngAnglePreviewStrip(80);
         }
       }
       const sessionKey = `${runtime.videoName}:${runtime.videoSizeBytes}`;
@@ -8620,7 +9107,7 @@
       tpl,
       runtime.effWidth,
       runtime.effHeight,
-      (isImmersiveTpl && !singleArtIsL0) ? { layerRole: "l2-char" } : {}
+      { isPixelArt, ...((isImmersiveTpl && !singleArtIsL0) ? { layerRole: "l2-char" } : {}) }
     );
     const floatCls = (!runtime.animFloat || runtime.positionEditMode || tpl === "fullart" || isImmersiveTpl) ? "" : " is-floating";
     const spriteStyle = `left:${placement.cx.toFixed(2)}px;top:${placement.cy.toFixed(2)}px;width:${placement.drawW.toFixed(2)}px;height:${placement.drawH.toFixed(2)}px;transform:translate(-50%,-50%);`;
@@ -8630,7 +9117,8 @@
       : (layerBgIsImg ? runtime.layerBgDataUrl : (typeof state.layers?.bg === "string" && state.layers.bg ? state.layers.bg : null));
     const layerFgSrc = runtime.layerFgDataUrl || (typeof state.layers?.fg === "string" && state.layers.fg ? state.layers.fg : null);
 
-    cardEl.innerHTML = buildCardInnerHtml(state, tpl, holo, mediaSrc, placement, false, {
+    const renderCardObj = applySimpleModeCardMask(state);
+    cardEl.innerHTML = buildCardInnerHtml(renderCardObj, tpl, holo, mediaSrc, placement, false, {
       isVideo: artIsVideo && !layerBgIsVideo,
       layerBgSrc,
       layerBgIsVideo,
@@ -8739,7 +9227,12 @@
     updateVideoUiPanel();
     updateOptionButtonsUI();
     syncPngGlareUi();
-    schedulePngAnglePreviewStrip(120);
+    if (!ruleOpts.skipStripSchedule) {
+      schedulePngAnglePreviewStrip(ruleOpts.stripDelayMs ?? 120);
+    }
+    if (!ruleOpts.skipPipSchedule) {
+      scheduleMiniPreviewUpdate(ruleOpts.pipDelayMs ?? 160);
+    }
     if (runtime.syncVisibilityLifecycle) runtime.syncVisibilityLifecycle();
     else if (runtime.ensureIdleLoop) runtime.ensureIdleLoop();
     scheduleSaveDraft();
@@ -8783,16 +9276,18 @@
     }
   }
 
-  async function renderPngAnglePreviewStrip() {
-    const grid = $("pngAngleStripGrid");
-    if (!grid) return;
-    const token = ++runtime.pngStripRenderToken;
-    const { tpl, holo, holoTheme, holoFinish } = getEffectiveStyle(state);
-    const staticHoloBoost = !!runtime.staticHoloBoost;
-    const glareIntensity = clampNum((runtime.pngGlareIntensity ?? 80) / 100, 0, 1);
-    const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
-    const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
+  function isPngStripRenderable() {
+    if (runtime.uiMode === "simple" || runtime.pngStripCollapsed) return false;
+    const box = $("pngAngleStripBox");
+    if (!box || box.offsetParent === null) return false;
+    const r = box.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1200;
+    return r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+  }
 
+  async function resolveCurrentPreviewDrawables(tpl, isImmersiveTpl) {
     let spriteDrawable = null;
     if (runtime.artKind === "video") {
       spriteDrawable = runtime.videoPosterCanvas || grabPassiveVideoSnapshot(runtime.activeVideoEl || $("previewCard")?.querySelector("video"));
@@ -8804,8 +9299,6 @@
     } else {
       spriteDrawable = await loadImgAsync(runtime.effectiveDataUrl);
     }
-    if (token !== runtime.pngStripRenderToken) return;
-
     let layerBgDrawable = null;
     let layerFgDrawable = null;
     if (isImmersiveTpl) {
@@ -8817,7 +9310,31 @@
       }
       const fgUrl = runtime.layerFgDataUrl || (typeof state.layers?.fg === "string" ? state.layers.fg : null);
       if (fgUrl) layerFgDrawable = await loadImgAsync(fgUrl);
-      if (token !== runtime.pngStripRenderToken) return;
+    }
+    return { spriteDrawable, layerBgDrawable, layerFgDrawable };
+  }
+
+  async function renderPngAnglePreviewStrip() {
+    const grid = $("pngAngleStripGrid");
+    if (!grid) return;
+    if (!isPngStripRenderable()) {
+      runtime.pngStripDirty = true;
+      runtime.metrics.pngStripSkipCount++;
+      return;
+    }
+    const token = ++runtime.pngStripRenderToken;
+    const { tpl, holo, holoTheme, holoFinish } = getEffectiveStyle(state);
+    const staticHoloBoost = !!runtime.staticHoloBoost;
+    const glareIntensity = clampNum((runtime.pngGlareIntensity ?? 80) / 100, 0, 1);
+    const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
+    const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
+
+    const { spriteDrawable, layerBgDrawable, layerFgDrawable } = await resolveCurrentPreviewDrawables(tpl, isImmersiveTpl);
+    if (token !== runtime.pngStripRenderToken) return;
+    if (!isPngStripRenderable()) {
+      runtime.pngStripDirty = true;
+      runtime.metrics.pngStripSkipCount++;
+      return;
     }
 
     const previewCardObj = cloneCard(state);
@@ -8845,13 +9362,100 @@
         singleArtIsL0
       });
     }
+    runtime.pngStripDirty = false;
+    runtime.metrics.pngStripRenderCount++;
     syncPngGlareUi();
   }
 
   function schedulePngAnglePreviewStrip(delayMs = 120) {
+    runtime.pngStripDirty = true;
     clearTimeout(runtime.pngStripTimer);
+    if (!isPngStripRenderable()) {
+      runtime.metrics.pngStripSkipCount++;
+      return;
+    }
     runtime.pngStripTimer = setTimeout(() => {
       renderPngAnglePreviewStrip();
+    }, Math.max(0, Number(delayMs) || 0));
+  }
+
+  function isMiniPipActiveAndVisible() {
+    if (runtime.pipCollapsed || runtime.worldInActive) return false;
+    return !runtime.isCardInViewport || !!runtime.pipEnlarged;
+  }
+
+  function syncMiniPipVisibility() {
+    const pip = $("kcsMiniPip");
+    const exp = $("kcsMiniPipExpanded");
+    const restoreBtn = $("btnToggleMiniPip");
+    if (restoreBtn) {
+      restoreBtn.style.display = runtime.pipCollapsed ? "inline-flex" : "none";
+    }
+    if (!pip) return;
+    const anyModalOpen = !!document.querySelector(".modal-backdrop.open");
+    const shouldShowMini = !runtime.pipCollapsed && !runtime.worldInActive && !runtime.isCardInViewport && !runtime.pipEnlarged && !anyModalOpen;
+    pip.classList.toggle("open", shouldShowMini);
+    if (exp) {
+      exp.classList.toggle("open", !!runtime.pipEnlarged && !runtime.pipCollapsed && !runtime.worldInActive);
+    }
+    if ((shouldShowMini || runtime.pipEnlarged) && runtime.pipDirty) {
+      scheduleMiniPreviewUpdate(15);
+    }
+  }
+
+  async function renderMiniPreviewSnapshot() {
+    const miniCnv = $("kcsMiniPipCanvas");
+    if (!miniCnv) return;
+    if (!isMiniPipActiveAndVisible()) {
+      runtime.pipDirty = true;
+      runtime.metrics.pipSkipCount++;
+      return;
+    }
+    const token = ++runtime.pipRenderToken;
+    const { tpl, holo, holoTheme, holoFinish } = getEffectiveStyle(state);
+    const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
+    const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
+    const { spriteDrawable, layerBgDrawable, layerFgDrawable } = await resolveCurrentPreviewDrawables(tpl, isImmersiveTpl);
+    if (token !== runtime.pipRenderToken) return;
+    if (!isMiniPipActiveAndVisible()) {
+      runtime.pipDirty = true;
+      runtime.metrics.pipSkipCount++;
+      return;
+    }
+    const pipCardObj = applySimpleModeCardMask(cloneCard(state));
+    enforceCardRules(pipCardObj, { mode: "import", preserveSerial: true });
+    renderCardToPngCanvas(pipCardObj, tpl, holo, spriteDrawable, {
+      scale: 1.0,
+      thumbnailMode: true,
+      targetCanvas: miniCnv,
+      holoTheme,
+      holoFinish,
+      staticHoloBoost: false,
+      glareAngleDeg: 0,
+      glareIntensity: 0.72,
+      layerBgDrawable,
+      layerFgDrawable,
+      singleArtIsL0
+    });
+    const zoomCnv = $("kcsMiniPipZoomCanvas");
+    if (zoomCnv && runtime.pipEnlarged) {
+      const zctx = zoomCnv.getContext("2d");
+      zctx.clearRect(0, 0, zoomCnv.width, zoomCnv.height);
+      zctx.drawImage(miniCnv, 0, 0, zoomCnv.width, zoomCnv.height);
+    }
+    runtime.pipDirty = false;
+    runtime.metrics.pipRenderCount++;
+  }
+
+  function scheduleMiniPreviewUpdate(delayMs = 180) {
+    runtime.pipDirty = true;
+    clearTimeout(runtime.pipTimer);
+    if (!isMiniPipActiveAndVisible()) {
+      runtime.metrics.pipSkipCount++;
+      return;
+    }
+    runtime.pipTimer = setTimeout(() => {
+      renderMiniPreviewSnapshot();
     }, Math.max(0, Number(delayMs) || 0));
   }
 
@@ -8874,7 +9478,8 @@
       ? 16.67
       : (now - runtime.holoLastStepTs);
     runtime.holoLastStepTs = now;
-    const step = stepHoloTiltDamping(runtime.holoTiltX, runtime.holoTiltY, runtime.tiltX, runtime.tiltY, dt, HOLO_DAMPING_TAU_MS);
+    const effTau = runtime.isPointerTilting ? 0 : HOLO_DAMPING_TAU_MS;
+    const step = stepHoloTiltDamping(runtime.holoTiltX, runtime.holoTiltY, runtime.tiltX, runtime.tiltY, dt, effTau);
     runtime.holoTiltX = step.x;
     runtime.holoTiltY = step.y;
     applyHoloCssVars(cardEl, step.x, step.y);
@@ -8903,7 +9508,8 @@
         ? 16.67
         : (now - runtime.holoLastStepTs);
       runtime.holoLastStepTs = now;
-      const step = stepHoloTiltDamping(runtime.holoTiltX, runtime.holoTiltY, runtime.tiltX, runtime.tiltY, dt, HOLO_DAMPING_TAU_MS);
+      const effTau = runtime.isPointerTilting ? 0 : HOLO_DAMPING_TAU_MS;
+      const step = stepHoloTiltDamping(runtime.holoTiltX, runtime.holoTiltY, runtime.tiltX, runtime.tiltY, dt, effTau);
       runtime.holoTiltX = step.x;
       runtime.holoTiltY = step.y;
       applyHoloCssVars(cardEl, step.x, step.y);
@@ -8936,6 +9542,17 @@
       const frame = solveCardTiltFrame(cx, cy);
       const hoverScale = runtime.isHovering ? 1.07 : 1.0;
       cardEl.style.transform = `rotateY(${frame.degY.toFixed(2)}deg) rotateX(${frame.degX.toFixed(2)}deg) scale(${hoverScale})`;
+      const padDot = $("tiltPadDot");
+      if (padDot) {
+        padDot.style.left = (cx * 100).toFixed(1) + "%";
+        padDot.style.top = (cy * 100).toFixed(1) + "%";
+      }
+      const padReadout = $("tiltPadReadout");
+      if (padReadout) {
+        const sx = Math.round(frame.degX);
+        const sy = Math.round(frame.degY);
+        padReadout.textContent = `X:${sx > 0 ? "+" : ""}${sx}° Y:${sy > 0 ? "+" : ""}${sy}°`;
+      }
     }
     const { tpl, holo } = getEffectiveStyle(state);
     if (tpl === "immersive" || tpl === "worldin") {
@@ -9692,6 +10309,9 @@
 
       updateChromaUiControls();
       updateArtBoundingBox();
+      if (!state.art?.manualArtAdjusted) {
+        applyAutoArtPlacementIfEligible();
+      }
       renderPreview();
       if (callback) callback();
     };
@@ -9747,9 +10367,11 @@
     state.art.type = "video";
     state.art.src = runtime.videoName;
     if (!opts.preservePlacement) {
+      runtime.artBbox = null;
       state.art.x = 50;
       state.art.y = 50;
       state.art.scale = 1.0;
+      state.art.manualArtAdjusted = false;
       state.holoFinishManual = false;
       state.holoDotScaleManual = false;
     }
@@ -9931,9 +10553,11 @@
     if (!file) return;
     const isVid = file.type.startsWith("video/") || /\.(mp4|webm)$/i.test(file.name || "");
     if (!opts.preservePlacement) {
+      runtime.artBbox = null;
       state.art.x = 50;
       state.art.y = 50;
       state.art.scale = 1.0;
+      state.art.manualArtAdjusted = false;
       state.holoFinishManual = false;
       state.holoDotScaleManual = false;
     }
@@ -11554,10 +12178,16 @@
       if (spriteImg) {
         const sw = spriteImg.naturalWidth || spriteImg.width || 49;
         const sh = spriteImg.naturalHeight || spriteImg.height || 68;
-        const pl = resolveSpritePlacement(card.art, tplName, sw, sh, tplName === "turntable" ? { layerRole: "l2-char" } : {});
+        const isPixelArt = isPixelArtMedia(sw, sh, pixelateFlag, artKindEff);
+        const pl = resolveSpritePlacement(
+          card.art,
+          tplName,
+          sw,
+          sh,
+          { isPixelArt, ...(tplName === "turntable" ? { layerRole: "l2-char" } : {}) }
+        );
         const dx = boxX + pl.cx - pl.drawW / 2;
         const dy = boxY + pl.cy - pl.drawH / 2;
-        const isPixelArt = (Math.max(sw, sh) <= 256 || pixelateFlag) && artKindEff !== "video";
         ctx.save();
         if (tplName === "standard") {
           ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -11599,7 +12229,7 @@
       }
 
       // Compute moves layout
-      let my = yStart + chipsHeight + (faFlag ? 5 : 10);
+      let my = yStart + chipsHeight + (chipsHeight > 0 ? (faFlag ? 5 : 10) : 0);
       const moves = (safeCard.moves || []).slice(0, 2);
       for (const m of moves) {
         ctx.save();
@@ -11699,25 +12329,37 @@
 
     if (isImmersiveTpl) {
       // Immersive PNG fallback: layers flattened at neutral tilt (0.5, 0.5), static holo rules unchanged
-      const drawCoverCentered = (drawable, scaleMul = 1.15, xPct = 50, yPct = 50) => {
+      // Unified with CSS object-fit:cover + object-position + center-origin scale(1.15 * sc)
+      const drawCoverCentered = (drawable, scaleMul = 1.15, xPct = 50, yPct = 50, smoothImg = true) => {
         if (!drawable) return;
         const dw0 = Math.max(1, drawable.naturalWidth || drawable.width || W);
         const dh0 = Math.max(1, drawable.naturalHeight || drawable.height || H);
-        const coverSc = Math.max(W / dw0, H / dh0) * scaleMul;
-        const drawW = dw0 * coverSc;
-        const drawH = dh0 * coverSc;
-        const dx = (W - drawW) * (clampNum(Number(xPct), 0, 100) / 100);
-        const dy = (H - drawH) * (clampNum(Number(yPct), 0, 100) / 100);
-        ctx.drawImage(drawable, dx, dy, drawW, drawH);
+        const baseCover = Math.max(W / dw0, H / dh0);
+        const baseW = dw0 * baseCover;
+        const baseH = dh0 * baseCover;
+        const ox = (W - baseW) * (clampNum(Number(xPct), 0, 100) / 100);
+        const oy = (H - baseH) * (clampNum(Number(yPct), 0, 100) / 100);
+        const mul = Math.max(0.01, Number(scaleMul) || 1);
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.5);
+        ctx.scale(mul, mul);
+        ctx.translate(-W * 0.5, -H * 0.5);
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        ctx.imageSmoothingEnabled = !!smoothImg;
+        ctx.drawImage(drawable, ox, oy, baseW, baseH);
+        ctx.restore();
       };
 
       const layerBgDrawable = opts.layerBgDrawable || null;
       const singleArtIsL0 = !!opts.singleArtIsL0;
+      const isPixelArtL0 = isPixelArtMedia(sw, sh, pixelateFlag, artKindEff);
       if (layerBgDrawable) {
-        drawCoverCentered(layerBgDrawable, 1.15, 50, 50);
+        drawCoverCentered(layerBgDrawable, 1.15, 50, 50, true);
       } else if (singleArtIsL0 && spriteImg) {
         const sc = clampNum(Number(safeCard.art?.scale ?? 1.0), 0.5, 2.5);
-        drawCoverCentered(spriteImg, 1.15 * sc, safeCard.art?.x ?? 50, safeCard.art?.y ?? 50);
+        drawCoverCentered(spriteImg, 1.15 * sc, safeCard.art?.x ?? 50, safeCard.art?.y ?? 50, !isPixelArtL0);
       } else {
         drawNebulaAndTwinkles(0, 0, W, H, effHolo !== "none");
       }
@@ -11741,10 +12383,10 @@
 
       // L2 Character sprite floating in front (flattened at neutral tilt)
       if (!singleArtIsL0 && spriteImg) {
-        const pl = resolveSpritePlacement(safeCard.art, effTpl, sw, sh, { layerRole: "l2-char" });
+        const isPixelArt = isPixelArtMedia(sw, sh, pixelateFlag, artKindEff);
+        const pl = resolveSpritePlacement(safeCard.art, effTpl, sw, sh, { layerRole: "l2-char", isPixelArt });
         const dx = pl.cx - pl.drawW / 2;
         const dy = pl.cy - pl.drawH / 2;
-        const isPixelArt = (Math.max(sw, sh) <= 256 || pixelateFlag) && artKindEff !== "video";
         ctx.save();
         ctx.shadowColor = "rgba(0,0,0,0.68)";
         ctx.shadowBlur = 18;
@@ -11756,7 +12398,7 @@
 
       // L3 Optional Foreground PNG
       if (opts.layerFgDrawable) {
-        drawCoverCentered(opts.layerFgDrawable, 1.08, 50, 50);
+        drawCoverCentered(opts.layerFgDrawable, 1.08, 50, 50, true);
       }
 
       // L3 Translucent UI top & bottom bands
@@ -11780,12 +12422,14 @@
       const fontFamily = getCardFontStack();
       const authorCreditForMeas = (safeCard.credit === undefined || safeCard.credit === null) ? DEFAULT_AUTHOR_CREDIT : String(safeCard.credit);
       ctx.font = `400 10px ${fontFamily}`;
-      const fCount = wrapCanvasText(ctx, safeCard.flavor || "", 306, true).length;
+      const fCount = String(safeCard.flavor || "").trim() ? wrapCanvasText(ctx, safeCard.flavor || "", 306, true).length : 0;
+      const hasChips = Array.isArray(safeCard.types) && safeCard.types.length > 0;
       const sCount = wrapCanvasText(ctx, safeCard.serial || "", 306 * 0.54, true).length;
       ctx.font = `400 9.5px ${fontFamily}`;
       const cCount = wrapCanvasText(ctx, authorCreditForMeas, 306 * 0.44, true).length;
       const footExtra = Math.max(0, Math.max(sCount, cCount) - 1) * 12.5;
-      const bottomPanelH = Math.min(256, Math.max(162, 118 + fCount * 15 + footExtra));
+      const baseMinH = (hasChips || fCount > 0) ? 162 : 114;
+      const bottomPanelH = Math.min(256, Math.max(baseMinH, (hasChips ? 118 : 94) + fCount * 15 + footExtra));
       const panelTop = 469 - bottomPanelH;
       roundRectPath(ctx, 7, panelTop, 326, bottomPanelH, 12);
       const pg = ctx.createLinearGradient(7, panelTop, 7, 469);
@@ -11833,12 +12477,14 @@
       const fontFamily = getCardFontStack();
       const authorCreditForMeas = (safeCard.credit === undefined || safeCard.credit === null) ? DEFAULT_AUTHOR_CREDIT : String(safeCard.credit);
       ctx.font = `400 10px ${fontFamily}`;
-      const fCount = wrapCanvasText(ctx, safeCard.flavor || "", 306, true).length;
+      const fCount = String(safeCard.flavor || "").trim() ? wrapCanvasText(ctx, safeCard.flavor || "", 306, true).length : 0;
+      const hasChips = Array.isArray(safeCard.types) && safeCard.types.length > 0;
       const sCount = wrapCanvasText(ctx, safeCard.serial || "", 306 * 0.54, true).length;
       ctx.font = `400 9.5px ${fontFamily}`;
       const cCount = wrapCanvasText(ctx, authorCreditForMeas, 306 * 0.44, true).length;
       const footExtra = Math.max(0, Math.max(sCount, cCount) - 1) * 12.5;
-      const bottomPanelH = Math.min(256, Math.max(162, 118 + fCount * 15 + footExtra));
+      const baseMinH = (hasChips || fCount > 0) ? 162 : 114;
+      const bottomPanelH = Math.min(256, Math.max(baseMinH, (hasChips ? 118 : 94) + fCount * 15 + footExtra));
       const panelTop = 469 - bottomPanelH;
       roundRectPath(ctx, 7, panelTop, 326, bottomPanelH, 12);
       const pg = ctx.createLinearGradient(7, panelTop, 7, 469);
@@ -12162,7 +12808,7 @@
         const fgUrl = runtime.layerFgDataUrl || (typeof state.layers?.fg === "string" ? state.layers.fg : null);
         if (fgUrl) layerFgDrawable = await loadImgAsync(fgUrl);
       }
-      const exportCard = cloneCard(state);
+      const exportCard = applySimpleModeCardMask(cloneCard(state));
       let issuedTag = "";
       if (!isSerialManualActive(state)) {
         const issuedNum = consumeNextEditionNumber();
@@ -12273,7 +12919,7 @@
       tpl,
       effW,
       effH,
-      (isImmersiveTpl && !singleArtIsL0) ? { layerRole: "l2-char" } : {}
+      { isPixelArt, ...((isImmersiveTpl && !singleArtIsL0) ? { layerRole: "l2-char" } : {}) }
     );
     const mediaEmbedSrc = mediaOverride ? mediaOverride.dataUrl : (artIsVideo ? (runtime.videoDataUrl || runtime.videoObjectUrl) : runtime.effectiveDataUrl);
     const ttAnglesExport = tpl === "turntable" ? (mediaOverride?.turntableAngles || getActiveTurntableAngles()) : null;
@@ -12422,7 +13068,9 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   body.kcs-worldin-open{overflow:hidden}
   .scene{perspective:1100px}
   .scene.worldin-active{perspective:none;position:static}
-  .card{position:relative;width:340px;height:476px;border-radius:22px;transform-style:preserve-3d;transition:transform .25s ease;background:linear-gradient(160deg,#2a2140,#17122b 60%,#1d1836);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;user-select:none}
+  .card{position:relative;width:340px;height:476px;border-radius:22px;transform-style:preserve-3d;transition:transform .25s ease;touch-action:pan-y;background:linear-gradient(160deg,#2a2140,#17122b 60%,#1d1836);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;user-select:none}
+  .card.is-tilting,.card.is-tilting .glare{transition:none!important}
+  .card.tilt-locked{touch-action:none}
   .card[data-holo="none"]{background:linear-gradient(160deg,#232236,#141422 60%,#19192b)}
   .frame{position:absolute;inset:0;border-radius:22px;padding:7px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:8;pointer-events:none;overflow:hidden;transition:opacity .52s cubic-bezier(.22,1,.36,1),transform .52s cubic-bezier(.22,1,.36,1)}
   .card[data-template="fullart"] .frame,.card[data-template="immersive"] .frame,.card[data-template="worldin"] .frame{padding:4px}
@@ -12517,6 +13165,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   .card[data-template="standard"] .sprite.is-floating{animation:float 3.2s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-7px)}}
   .type{margin:10px 14px 0;display:flex;flex-wrap:wrap;gap:6px;z-index:2;flex-shrink:0}
+  .type:empty,.flavor:empty{display:none}
   .chip{font-size:10.5px;color:#e9e4ff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);padding:2.5px 9px;border-radius:999px;white-space:nowrap}
   .chip.gold{color:#ffe9a8;border-color:rgba(255,217,77,.55);background:rgba(255,190,60,.14)}
   .moves{margin:10px 14px 0;z-index:2;color:#f2efff;flex-shrink:0}
@@ -12525,7 +13174,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   .move span:not(.dmg){font-size:10.5px;color:#bdb4e8;line-height:1.5;flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
   .move .dmg{margin-left:auto;font-weight:900;color:#ffd94d;font-size:15px;flex-shrink:0;white-space:nowrap}
   .flavor{margin:auto 14px 0;font-size:10.5px;line-height:1.6;color:#cfc7f5;z-index:2;white-space:pre-line;overflow-wrap:anywhere}
-  .foot{display:flex;align-items:flex-end;gap:8px;margin:8px 14px 16px;z-index:2;flex-shrink:0}
+  .foot{display:flex;align-items:flex-end;gap:8px;margin:auto 14px 16px;z-index:2;flex-shrink:0}
+  .flavor:not(:empty) + .foot{margin-top:8px}
   .card.hide-tool-credit .foot{margin-bottom:12px}
   .serial{font-size:10px;color:#9d94c9;letter-spacing:.10em;line-height:1.32;min-width:0;flex:1 1 0;white-space:pre-line;overflow-wrap:anywhere}
   .credit{margin-left:auto;font-size:9.5px;color:#8f86bd;letter-spacing:.14em;line-height:1.32;flex:0 1 auto;max-width:48%;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
@@ -12600,7 +13250,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   <div class="card${hideToolCredit ? " hide-tool-credit" : ""}" id="card" data-template="${tpl}" data-holo="${holo}" data-holo-finish="${holoFinish}" data-pixel-art="${isPixelArt ? "1" : "0"}" data-frame="${frameStyle}">${cardInner}</div>
 </div>
 <div class="hint">
-  <span>カードに触れる／なぞると、傾いてキラキラするよ</span>
+  <span>カード左右なぞりで傾くよ（上下含む全方向はロックONで操作可）</span>
+  <button type="button" class="gyro-btn" id="tiltLockBtn">🔓 4方向傾きロック: OFF</button>
   <button type="button" class="gyro-btn" id="gyroBtn" style="display:none">📱 ジャイロON</button>
   <button type="button" class="gyro-btn" id="gyroRecenterBtn" style="display:none">🎯 ゼロ点リセット</button>
   <button type="button" class="gyro-btn" id="qualityLiteBtn">⚡ 品質: 自動</button>
@@ -12630,8 +13281,19 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   ${syncWorldInHudDom.toString()}
   let preWorldInTilt = { x: 0.3, y: 0.2 };
   let worldInDriftTickCount = 0, worldInIgnoredTiltCount = 0;
-  let isHovering = false, wakeUntil = 0, lastGyroMotionTs = 0, tiltRaf = null, tiltPending = false;
+  let isHovering = false, isPointerTilting = false, activeTiltPointerId = null, tiltLocked = false;
+  let wakeUntil = 0, lastGyroMotionTs = 0, tiltRaf = null, tiltPending = false;
   drawCosmos(holoPx, holoPy, animT);
+
+  const tiltLockBtn = document.getElementById('tiltLockBtn');
+  if (tiltLockBtn) {
+    tiltLockBtn.addEventListener('click', () => {
+      tiltLocked = !tiltLocked;
+      card.classList.toggle('tilt-locked', tiltLocked);
+      tiltLockBtn.classList.toggle('active', tiltLocked);
+      tiltLockBtn.textContent = tiltLocked ? '🔒 4方向傾きロック: ON' : '🔓 4方向傾きロック: OFF';
+    });
+  }
 
   function applyHoloVars(hx, hy){
     card.style.setProperty('--mx', (hx * 100).toFixed(1) + '%');
@@ -12643,7 +13305,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     const now = performance.now();
     const dt = (!holoLastTs || now - holoLastTs > 120) ? 16.67 : (now - holoLastTs);
     holoLastTs = now;
-    const step = stepHoloTiltDamping(holoPx, holoPy, curPx, curPy, dt, 160);
+    const effTau = isPointerTilting ? 0 : 160;
+    const step = stepHoloTiltDamping(holoPx, holoPy, curPx, curPy, dt, effTau);
     holoPx = step.x; holoPy = step.y;
     applyHoloVars(holoPx, holoPy);
     const b = getBudget();
@@ -12661,7 +13324,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     if (tiltRaf === null) {
       const dt = (!holoLastTs || now - holoLastTs > 120) ? 16.67 : (now - holoLastTs);
       holoLastTs = now;
-      const step = stepHoloTiltDamping(holoPx, holoPy, curPx, curPy, dt, 160);
+      const effTau = isPointerTilting ? 0 : 160;
+      const step = stepHoloTiltDamping(holoPx, holoPy, curPx, curPy, dt, effTau);
       holoPx = step.x; holoPy = step.y;
       applyHoloVars(holoPx, holoPy);
       if (now - lastCosmosDrawTs >= b.cosmosIntervalMs) {
@@ -12697,6 +13361,21 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     }
     scheduleDraw();
   }
+  card.addEventListener('pointerdown', e => {
+    if (worldInActive) return;
+    if (e.target && e.target.closest('[data-action], button')) return;
+    try { card.setPointerCapture(e.pointerId); } catch (_) {}
+    activeTiltPointerId = e.pointerId;
+    isPointerTilting = true;
+    isHovering = true;
+    card.classList.add('is-tilting');
+    card.classList.remove('is-effect-idle');
+    const r = card.getBoundingClientRect();
+    if (r.width && r.height) {
+      tilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, true, { immediateHolo: true });
+    }
+    if (isImmersiveTpl) startIdle();
+  });
   card.addEventListener('pointerenter', () => {
     if (worldInActive) return;
     isHovering = true;
@@ -12712,7 +13391,24 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     tilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, true);
     if (isImmersiveTpl) startIdle();
   });
+  const endPointerTilt = e => {
+    if (activeTiltPointerId === e.pointerId || isPointerTilting) {
+      try { if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId); } catch (_) {}
+      activeTiltPointerId = null;
+      isPointerTilting = false;
+      card.classList.remove('is-tilting');
+      if (e.pointerType !== 'mouse') {
+        isHovering = false;
+        wakeUntil = 0;
+        if (!worldInActive) card.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+        syncVisibility();
+      }
+    }
+  };
+  card.addEventListener('pointerup', endPointerTilt);
+  card.addEventListener('pointercancel', endPointerTilt);
   card.addEventListener('pointerleave', () => {
+    if (isPointerTilting) return;
     isHovering = false;
     wakeUntil = 0;
     if (!worldInActive) card.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
@@ -12986,7 +13682,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     isWorldInActive: () => !!worldInActive,
     getTurntableState: () => ({ activeIdx: typeof ttIdx === "number" ? ttIdx : 0, angleCount: typeof ttAngles !== "undefined" ? ttAngles.length : 0 }),
     getTiltState: () => ({
-      curPx, curPy, holoPx, holoPy, isHovering, gyroEnabled, worldInActive,
+      curPx, curPy, holoPx, holoPy, isHovering, isPointerTilting, tiltLocked, gyroEnabled, worldInActive,
       worldInHideFrameGhost, worldInDriftSpeed, worldInDriftT,
       worldInDriftTickCount, worldInIgnoredTiltCount,
       transform: card.style.transform,
@@ -13006,7 +13702,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     if (runtime.layerBgKind === "video" && !runtime.layerBgVideoDataUrl && runtime.layerBgVideoDataUrlPromise) {
       await runtime.layerBgVideoDataUrlPromise;
     }
-    const exportCard = cloneCard(state);
+    const exportCard = applySimpleModeCardMask(cloneCard(state));
     let issuedTag = "";
     if (!isSerialManualActive(state)) {
       const issuedNum = consumeNextEditionNumber();
@@ -13065,13 +13761,15 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           },
           x: Number(state.art?.x ?? 50),
           y: Number(state.art?.y ?? 50),
-          scale: Number(state.art?.scale ?? 1.0)
+          scale: Number(state.art?.scale ?? 1.0),
+          manualArtAdjusted: !!state.art?.manualArtAdjusted
         }
       : {
           src: state.art && state.art.src ? state.art.src : "neon_tanuki_default.jpg",
           x: Number(state.art?.x ?? 50),
           y: Number(state.art?.y ?? 50),
-          scale: Number(state.art?.scale ?? 1.0)
+          scale: Number(state.art?.scale ?? 1.0),
+          manualArtAdjusted: !!state.art?.manualArtAdjusted
         };
     return {
       id: String(state.id || "card-001-N"),
@@ -13189,6 +13887,9 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         x: Number(obj.art?.x ?? 50),
         y: Number(obj.art?.y ?? 50),
         scale: Number(obj.art?.scale ?? 1.0),
+        manualArtAdjusted: obj.art?.manualArtAdjusted !== undefined
+          ? !!obj.art.manualArtAdjusted
+          : !(Number(obj.art?.x ?? 50) === 50 && Number(obj.art?.y ?? 50) === 50 && Number(obj.art?.scale ?? 1.0) === 1.0),
         ...(isVideoRef ? { type: "video", videoMeta: obj.art?.videoMeta || { filename: obj.art?.src || "video.mp4" } } : {})
       },
       layers: {
@@ -14767,15 +15468,28 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   }
 
   function bindEvents() {
-    // Text & number inputs
-    const bindInput = (id, fn) => $(id).addEventListener("input", () => { fn($(id).value); renderPreview(); });
+    // Text & number inputs (live preview updates immediately; PiP snapshot & strip update on committed/debounced edit)
+    const bindInput = (id, fn) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        fn(el.value);
+        renderPreview({ pipDelayMs: 420, stripDelayMs: 420 });
+      });
+      el.addEventListener("change", () => {
+        scheduleMiniPreviewUpdate(40);
+        schedulePngAnglePreviewStrip(40);
+      });
+    };
     $("inpId").addEventListener("input", () => {
       const raw = $("inpId").value;
       state.id = raw.trim() ? formatCardIdWithRarity(raw, state.rarity) : formatCardIdWithRarity("card-001", state.rarity);
-      renderPreview();
+      renderPreview({ pipDelayMs: 420, stripDelayMs: 420 });
     });
     $("inpId").addEventListener("change", () => {
       $("inpId").value = state.id;
+      scheduleMiniPreviewUpdate(40);
+      schedulePngAnglePreviewStrip(40);
     });
     bindInput("inpName", v => { state.name = v; });
     $("selRarity").addEventListener("change", e => {
@@ -14934,25 +15648,44 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       renderPreview();
     });
 
-    // Sliders
-    $("inpArtX").addEventListener("input", e => {
-      state.art.x = Number(e.target.value);
-      applyLiveSpritePositionOnly();
-    });
-    $("inpArtY").addEventListener("input", e => {
-      state.art.y = Number(e.target.value);
-      applyLiveSpritePositionOnly();
-    });
-    $("inpArtScale").addEventListener("input", e => {
-      state.art.scale = Number(e.target.value);
-      applyLiveSpritePositionOnly();
-    });
+    // Sliders (live sprite updates on input; 3-angle strip & PiP update ONLY when committed)
+    const bindArtSlider = (id, applyValFn) => {
+      const el = $(id);
+      if (!el) return;
+      const beginDrag = () => { runtime.artSliderDragging = true; };
+      const commitEdit = () => {
+        runtime.artSliderDragging = false;
+        schedulePngAnglePreviewStrip(30);
+        scheduleMiniPreviewUpdate(30);
+      };
+      el.addEventListener("pointerdown", beginDrag);
+      el.addEventListener("mousedown", beginDrag);
+      el.addEventListener("touchstart", beginDrag, { passive: true });
+      el.addEventListener("input", e => {
+        state.art.manualArtAdjusted = true;
+        applyValFn(Number(e.target.value));
+        applyLiveSpritePositionOnly();
+        if (!runtime.artSliderDragging) {
+          schedulePngAnglePreviewStrip(380);
+          scheduleMiniPreviewUpdate(380);
+        }
+      });
+      el.addEventListener("change", commitEdit);
+      el.addEventListener("pointerup", commitEdit);
+      el.addEventListener("pointercancel", commitEdit);
+      el.addEventListener("mouseup", commitEdit);
+      el.addEventListener("touchend", commitEdit);
+    };
+    bindArtSlider("inpArtX", v => { state.art.x = v; });
+    bindArtSlider("inpArtY", v => { state.art.y = v; });
+    bindArtSlider("inpArtScale", v => { state.art.scale = v; });
     $("btnFitContain").addEventListener("click", () => applyFitPreset("contain"));
     $("btnFitCover").addEventListener("click", () => applyFitPreset("cover"));
     $("btnAutoSafeFit").addEventListener("click", autoFitSafeZone);
     $("btnB2AutoFit").addEventListener("click", autoFitSafeZone);
     $("btnResetArtPos").addEventListener("click", () => {
       state.art.x = 50; state.art.y = 50; state.art.scale = 1.0;
+      state.art.manualArtAdjusted = true;
       syncFormFromState();
       renderPreview();
     });
@@ -15673,12 +16406,14 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         const req = TEMPLATE_GATES[t] ?? 0;
         if (req > 0 && !PackUnlockManager.isUnlocked(req)) {
           state.template = t;
+          applyAutoArtPlacementIfEligible();
           renderPreview({ mode: "compositionChange" });
           renderTierTableModal();
           $("unlockModal").classList.add("open");
           return;
         }
         state.template = t;
+        applyAutoArtPlacementIfEligible();
         renderPreview({ mode: "compositionChange" });
       });
     });
@@ -15898,7 +16633,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       const scaleFixY = 476 / Math.max(1, r.height);
       const cx = dx * scaleFixX;
       const cy = dy * scaleFixY;
-      const { tpl } = getEffectiveStyle(state);
+      const { tpl, isPixelArt } = getEffectiveStyle(state);
       const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
       const singleArtL0 = isImmersiveSingleArtL0(state, tpl);
       const pl = resolveSpritePlacement(
@@ -15906,7 +16641,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         tpl,
         runtime.effWidth,
         runtime.effHeight,
-        (tpl === "turntable" || (isImmersiveTpl && !singleArtL0)) ? { layerRole: "l2-char" } : {}
+        { isPixelArt, ...((tpl === "turntable" || (isImmersiveTpl && !singleArtL0)) ? { layerRole: "l2-char" } : {}) }
       );
       return {
         dxPct: (cx / Math.max(40, pl.panRangeX || 151)) * 50,
@@ -15972,13 +16707,26 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         }
       });
     }
+    let artMovedInDrag = false;
     cardEl.addEventListener("pointerdown", e => {
       if (!runtime.positionEditMode) {
+        worldInTapStart = { x: e.clientX, y: e.clientY };
+        if (runtime.worldInActive) return;
+        if (e.target && e.target.closest('[data-action], button')) return;
         if (getEffectiveStyle(state).tpl === "turntable") {
           turntableDragStart = { startX: e.clientX, startIdx: runtime.turntable.activeIdx };
-          try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
         }
-        worldInTapStart = { x: e.clientX, y: e.clientY };
+        try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
+        runtime.activeTiltPointerId = e.pointerId;
+        runtime.isPointerTilting = true;
+        runtime.isHovering = true;
+        cardEl.classList.add("is-tilting");
+        cardEl.classList.remove("is-effect-idle");
+        const r = cardEl.getBoundingClientRect();
+        if (r.width && r.height) {
+          applyCardTilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, { immediateHolo: true });
+        }
+        startIdleLoop();
         return;
       }
       e.preventDefault();
@@ -15994,6 +16742,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         return;
       }
       if (pointers.size === 1) {
+        artMovedInDrag = false;
         cardEl.classList.add("dragging");
         dragEditStart = {
           clientX: e.clientX, clientY: e.clientY,
@@ -16018,6 +16767,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           const dPct = deltaPxToArtDelta(p.midX - pinchEditStart.midX, p.midY - pinchEditStart.midY);
           state.art.x = clampNum(Math.round((pinchEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
           state.art.y = clampNum(Math.round((pinchEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
+          state.art.manualArtAdjusted = true;
+          artMovedInDrag = true;
           applyLiveSpritePositionOnly();
           return;
         }
@@ -16025,6 +16776,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           const dPct = deltaPxToArtDelta(e.clientX - dragEditStart.clientX, e.clientY - dragEditStart.clientY);
           state.art.x = clampNum(Math.round((dragEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
           state.art.y = clampNum(Math.round((dragEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
+          state.art.manualArtAdjusted = true;
+          artMovedInDrag = true;
           applyLiveSpritePositionOnly();
         }
         return;
@@ -16072,6 +16825,22 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     const endEditPointer = (e) => {
       turntableDragStart = null;
       if (!runtime.positionEditMode) {
+        if (runtime.activeTiltPointerId === e.pointerId || runtime.isPointerTilting) {
+          try { if (cardEl.hasPointerCapture(e.pointerId)) cardEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          runtime.activeTiltPointerId = null;
+          runtime.isPointerTilting = false;
+          cardEl.classList.remove("is-tilting");
+          if (e.pointerType !== "mouse" && !runtime.worldInActive) {
+            runtime.isHovering = false;
+            runtime.interactionWakeUntil = 0;
+            cardEl.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
+            const padDot = $("tiltPadDot");
+            if (padDot) { padDot.style.left = "50%"; padDot.style.top = "50%"; }
+            const padReadout = $("tiltPadReadout");
+            if (padReadout) padReadout.textContent = "0° / 0°";
+            syncVisibilityLifecycle();
+          }
+        }
         if (e.target.closest('[data-action="worldin-recenter"], [data-action="exit-worldin"], [data-action="enter-worldin"], [data-action="worldin-toggle-ghost"], [data-action="worldin-drift-speed"]')) {
           worldInTapStart = null;
           return;
@@ -16092,11 +16861,17 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       if (pointers.size === 0) {
         dragEditStart = null;
         cardEl.classList.remove("dragging");
+        if (artMovedInDrag) {
+          artMovedInDrag = false;
+          schedulePngAnglePreviewStrip(40);
+          scheduleMiniPreviewUpdate(40);
+        }
       }
     };
     cardEl.addEventListener("pointerup", endEditPointer);
     cardEl.addEventListener("pointercancel", endEditPointer);
     cardEl.addEventListener("pointerleave", () => {
+      if (runtime.isPointerTilting) return;
       runtime.isHovering = false;
       runtime.interactionWakeUntil = 0;
       if (!runtime.positionEditMode && !runtime.worldInActive) {
@@ -16109,8 +16884,56 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.06 : 0.94;
       state.art.scale = clampNum(Math.round(Number(state.art.scale ?? 1.0) * factor * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
+      state.art.manualArtAdjusted = true;
       applyLiveSpritePositionOnly();
+      schedulePngAnglePreviewStrip(320);
+      scheduleMiniPreviewUpdate(320);
     }, { passive: false });
+
+    // Dedicated 2-Axis Tilt Pad (touch-action: none, full 4-direction tilt without scroll conflict)
+    (() => {
+      const pad = $("tiltPadSurface");
+      if (!pad) return;
+      let padPtr = null;
+      const applyFromEvent = (e, immediateHolo = false) => {
+        const r = pad.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const px = clampNum((e.clientX - r.left) / r.width, 0, 1);
+        const py = clampNum((e.clientY - r.top) / r.height, 0, 1);
+        runtime.isHovering = true;
+        cardEl.classList.remove("is-effect-idle");
+        applyCardTilt(px, py, immediateHolo ? { immediateHolo: true } : {});
+        startIdleLoop();
+      };
+      pad.addEventListener("pointerdown", e => {
+        if (runtime.worldInActive) return;
+        e.preventDefault();
+        try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+        padPtr = e.pointerId;
+        pad.classList.add("is-active");
+        runtime.isPointerTilting = true;
+        cardEl.classList.add("is-tilting");
+        applyFromEvent(e, true);
+      });
+      pad.addEventListener("pointermove", e => {
+        if (padPtr !== e.pointerId) return;
+        applyFromEvent(e, false);
+      });
+      const endPad = e => {
+        if (padPtr !== e.pointerId) return;
+        try { if (pad.hasPointerCapture(e.pointerId)) pad.releasePointerCapture(e.pointerId); } catch (_) {}
+        padPtr = null;
+        pad.classList.remove("is-active");
+        runtime.isPointerTilting = false;
+        runtime.isHovering = false;
+        cardEl.classList.remove("is-tilting");
+        applyCardTilt(0.5, 0.5, { immediateHolo: true });
+        if (!runtime.worldInActive) cardEl.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
+        syncVisibilityLifecycle();
+      };
+      pad.addEventListener("pointerup", endPad);
+      pad.addEventListener("pointercancel", endPad);
+    })();
     if ($("btnToggleWorldIn")) {
       $("btnToggleWorldIn").addEventListener("click", () => setWorldInActive(!runtime.worldInActive));
     }
@@ -16196,8 +17019,19 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       const cardVisibilityObserver = new IntersectionObserver(entries => {
         runtime.isCardInViewport = entries.some(en => en.isIntersecting);
         syncVisibilityLifecycle();
+        syncMiniPipVisibility();
       }, { threshold: 0.05 });
       cardVisibilityObserver.observe(cardEl);
+      const stripBoxEl = $("pngAngleStripBox");
+      if (stripBoxEl) {
+        const stripVisObserver = new IntersectionObserver(entries => {
+          const vis = entries.some(en => en.isIntersecting);
+          if (vis && runtime.pngStripDirty && !runtime.pngStripCollapsed && runtime.uiMode !== "simple") {
+            schedulePngAnglePreviewStrip(30);
+          }
+        }, { threshold: 0.02 });
+        stripVisObserver.observe(stripBoxEl);
+      }
     }
 
     function stopIdleLoop() {
@@ -16430,6 +17264,86 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       });
     }
 
+    // Issue D: Simple / Detailed mode toggle + Collapsible Static PiP Mini Preview
+    const applyUiModeUi = () => {
+      const isSimple = runtime.uiMode !== "detailed";
+      document.body.classList.toggle("kcs-ui-simple", isSimple);
+      document.body.dataset.uiMode = isSimple ? "simple" : "detailed";
+      if ($("btnUiModeSimple")) $("btnUiModeSimple").classList.toggle("selected", isSimple);
+      if ($("btnUiModeDetailed")) $("btnUiModeDetailed").classList.toggle("selected", !isSimple);
+    };
+    const setUiMode = (mode) => {
+      const next = mode === "detailed" ? "detailed" : "simple";
+      if (runtime.uiMode === next) return;
+      runtime.uiMode = next;
+      try { localStorage.setItem(STORAGE_UI_MODE_KEY, next); } catch (_) {}
+      applyUiModeUi();
+      renderPreview({ stripDelayMs: 50, pipDelayMs: 50 });
+      syncTopbarHeightVar();
+      syncMiniPipVisibility();
+    };
+    window.__kcsSetUiMode = setUiMode;
+    applyUiModeUi();
+    if ($("btnUiModeSimple")) $("btnUiModeSimple").addEventListener("click", () => setUiMode("simple"));
+    if ($("btnUiModeDetailed")) $("btnUiModeDetailed").addEventListener("click", () => setUiMode("detailed"));
+
+    if ($("btnTogglePngStrip")) {
+      $("btnTogglePngStrip").addEventListener("click", () => {
+        runtime.pngStripCollapsed = !runtime.pngStripCollapsed;
+        const box = $("pngAngleStripBox");
+        if (box) box.classList.toggle("is-collapsed", runtime.pngStripCollapsed);
+        $("btnTogglePngStrip").textContent = runtime.pngStripCollapsed ? "▸ 展開" : "▾ 畳む";
+        $("btnTogglePngStrip").setAttribute("aria-expanded", runtime.pngStripCollapsed ? "false" : "true");
+        if (!runtime.pngStripCollapsed && runtime.pngStripDirty) {
+          schedulePngAnglePreviewStrip(30);
+        }
+      });
+    }
+
+    if ($("btnCollapseMiniPip")) {
+      $("btnCollapseMiniPip").addEventListener("click", () => {
+        runtime.pipCollapsed = true;
+        runtime.pipEnlarged = false;
+        try { localStorage.setItem(STORAGE_PIP_COLLAPSED_KEY, "1"); } catch (_) {}
+        syncMiniPipVisibility();
+      });
+    }
+    if ($("btnToggleMiniPip")) {
+      $("btnToggleMiniPip").addEventListener("click", () => {
+        runtime.pipCollapsed = !runtime.pipCollapsed;
+        runtime.pipEnlarged = false;
+        try { localStorage.setItem(STORAGE_PIP_COLLAPSED_KEY, runtime.pipCollapsed ? "1" : "0"); } catch (_) {}
+        syncMiniPipVisibility();
+      });
+    }
+    if ($("btnEnlargeMiniPip")) {
+      $("btnEnlargeMiniPip").addEventListener("click", () => {
+        runtime.pipEnlarged = true;
+        syncMiniPipVisibility();
+        const miniCnv = $("kcsMiniPipCanvas");
+        const zoomCnv = $("kcsMiniPipZoomCanvas");
+        if (miniCnv && zoomCnv && !runtime.pipDirty) {
+          const zctx = zoomCnv.getContext("2d");
+          zctx.clearRect(0, 0, zoomCnv.width, zoomCnv.height);
+          zctx.drawImage(miniCnv, 0, 0, zoomCnv.width, zoomCnv.height);
+        } else {
+          scheduleMiniPreviewUpdate(10);
+        }
+      });
+    }
+    const closeMiniExpanded = () => {
+      runtime.pipEnlarged = false;
+      syncMiniPipVisibility();
+    };
+    if ($("btnCloseMiniPipExpanded")) $("btnCloseMiniPipExpanded").addEventListener("click", closeMiniExpanded);
+    if ($("kcsMiniPipExpanded")) {
+      $("kcsMiniPipExpanded").addEventListener("click", e => {
+        if (e.target === $("kcsMiniPipExpanded") || e.target === $("kcsMiniPipZoomCanvas")) {
+          closeMiniExpanded();
+        }
+      });
+    }
+
     // Exports & JSON
     $("btnExportPng").addEventListener("click", exportPng);
     $("btnExportHtml").addEventListener("click", exportStandaloneHtml);
@@ -16450,8 +17364,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     }
 
     // Modals
-    $("btnOpenUnlock").addEventListener("click", () => { renderTierTableModal(); $("unlockModal").classList.add("open"); });
-    $("btnCloseUnlock").addEventListener("click", () => $("unlockModal").classList.remove("open"));
+    $("btnOpenUnlock").addEventListener("click", () => { renderTierTableModal(); $("unlockModal").classList.add("open"); syncMiniPipVisibility(); });
+    $("btnCloseUnlock").addEventListener("click", () => { $("unlockModal").classList.remove("open"); syncMiniPipVisibility(); });
     $("btnPickEncPack").addEventListener("click", () => $("encFileInput").click());
     $("encFileInput").addEventListener("change", async e => {
       if (!e.target.files || !e.target.files[0]) return;
@@ -16619,6 +17533,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     renderDeckList();
     updateStorageStatusBadges();
     syncPngGlareUi();
+    if (typeof syncMiniPipVisibility === "function") syncMiniPipVisibility();
     if (!idbInit.idbAvailable) {
       if ($("previewHint")) {
         $("previewHint").textContent = "⚠ 表示環境がブラウザ保存（IndexedDB）をブロック中のため自動復元が無効です（故障ではありません）。Chrome等の通常ブラウザで開くか、パックJSON / 設定JSON保存をご活用ください。";
