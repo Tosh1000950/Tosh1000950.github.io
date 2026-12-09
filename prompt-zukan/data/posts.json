@@ -5867,6 +5867,48 @@
     "status": "unchecked",
     "removalRequested": false
    }
+  },
+  {
+   "id": "SEED-129",
+   "enabled": true,
+   "title": "Grokで15秒・16ポーズの高速フォトセッション動画",
+   "summary": "Grokで生成するプロモデルの高速フォトセッション風動画。15秒で16ポーズを切り替えるプロンプトを本文に全文公開し、ポーズのストーリーボード参照画像も添付した投稿。",
+   "author": {
+    "name": "Eris Create Lab",
+    "handle": "Eris_Create_Lab"
+   },
+   "parentPostUrl": "https://x.com/Eris_Create_Lab/status/2114049507356967093",
+   "promptPostUrl": "https://x.com/Eris_Create_Lab/status/2114049507356967093",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2114049450926850048/img/6NxTHjVCobuvIlnc.jpg",
+    "alt": "Grokで15秒・16ポーズの高速フォトセッション動画の動画サムネイル"
+   },
+   "promptLanguage": "ja",
+   "images": [],
+   "model": "Grok",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "Grok",
+    "ポーズ",
+    "フォトセッション"
+   ],
+   "publishedAt": "2026-12-09",
+   "originalPostedAt": "2026-10-25",
+   "likesAtCuration": 1074,
+   "repostsAtCuration": 97,
+   "reactionNote": "収集時点メモ（2026-12-09確認）：いいね 1,074 / リポスト 97",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-09",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "guidance": "ポーズ数と切り替え間隔を変えると、別のテンポのセッション動画に調整できる。"
   }
  ]
 }
