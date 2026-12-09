@@ -12963,6 +12963,272 @@
     "removalRequested": false
    },
    "guidance": "登場キャラの組み合わせと共同イベントの内容を差し替えると、別の顔ぶれの絵本風コラージュが作れる。"
+  },
+  {
+   "publishedAt": "2026-12-10",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-10",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-284",
+   "enabled": true,
+   "title": "ChatGPT画像をスマホ撮り風にする実写化プロンプト",
+   "summary": "生成画像にありがちな作り物感を消し、スマホの日常スナップのような生々しい実写感に寄せるための指定を本文に全文公開した投稿。ストック写真との比較画像つき。",
+   "author": {
+    "name": "Bearly AI",
+    "handle": "bearlyai"
+   },
+   "parentPostUrl": "https://x.com/bearlyai/status/2002121042631012802",
+   "promptPostUrl": "https://x.com/bearlyai/status/2002121042631012802",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "en",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/G8j2eJxXQAAQ1sY.jpg?name=orig",
+     "alt": "ストック写真の作例"
+    },
+    {
+     "url": "https://pbs.twimg.com/media/G8j2eLTWcAA5yNf.jpg?name=orig",
+     "alt": "実写化プロンプトを適用した作例"
+    }
+   ],
+   "model": "GPT Image（ChatGPT）",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "ChatGPT",
+    "実写感",
+    "スナップ写真"
+   ],
+   "originalPostedAt": "2025-12-20",
+   "likesAtCuration": 28,
+   "repostsAtCuration": 1,
+   "bookmarksAtCuration": 48,
+   "reactionNote": "収集時点メモ（2026-12-10確認）：いいね 28 / リポスト 1 / ブックマーク 48（ブックマーク条件で掲載）",
+   "guidance": "機種名やレンズの指定を差し替えると、手持ちカメラ風など別の撮影感にも寄せられる。"
+  },
+  {
+   "publishedAt": "2026-12-10",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-10",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-285",
+   "enabled": true,
+   "title": "Gemini 3 Proで作る3DスマートウォッチのLP生成プロンプト",
+   "summary": "Gemini 3 ProのCanvasで、Three.jsの3Dウォッチがスクロールに連動するランディングページを生成した記録。4段階のフォローアッププロンプトを作者が自己リプライで全文公開した投稿。",
+   "author": {
+    "name": "Harshith",
+    "handle": "HarshithLucky3"
+   },
+   "parentPostUrl": "https://x.com/HarshithLucky3/status/1991474311916580881",
+   "promptPostUrl": "https://x.com/HarshithLucky3/status/1991486454141526079",
+   "promptLocationType": "reply",
+   "promptLocationNote": "親ポストへの自己リプライ（4件）に段階プロンプト全文あり。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991471906248429568/img/6A51eMDR7nvxQOPd.jpg",
+    "alt": "3Dスマートウォッチのランディングページ生成デモ動画のサムネイル"
+   },
+   "promptLanguage": "en",
+   "images": [],
+   "model": "Gemini 3 Pro",
+   "category": "その他・実験",
+   "style": "cg3d",
+   "tags": [
+    "Gemini",
+    "Web生成",
+    "3D"
+   ],
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 29,
+   "repostsAtCuration": 4,
+   "bookmarksAtCuration": 40,
+   "reactionNote": "収集時点メモ（2026-12-10確認）：いいね 29 / リポスト 4 / ブックマーク 40（ブックマーク条件で掲載）",
+   "guidance": "段階を分けて追いプロンプトする進め方自体が、ページ生成の進め方の参考になる。"
+  },
+  {
+   "publishedAt": "2026-12-10",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-10",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-286",
+   "enabled": true,
+   "title": "80歳おばあちゃんが街頭でラップするMV風動画プロンプト",
+   "summary": "Seedance 2.0で、銀髪のおばあちゃんがネオンの街頭でラップとダンスを披露するMV風動画を作るプロンプトを本文に全文公開した投稿。秒単位の演出指定つき。",
+   "author": {
+    "name": "松果先森",
+    "handle": "songguoxiansen"
+   },
+   "parentPostUrl": "https://x.com/songguoxiansen/status/2033175478765289598",
+   "promptPostUrl": "https://x.com/songguoxiansen/status/2033175478765289598",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2033175239644131328/img/Rewu681cWvjjhsrs.jpg",
+    "alt": "おばあちゃんの街頭ラップMV風動画のサムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Seedance 2.0",
+   "category": "映像・シネマティック",
+   "style": "real",
+   "tags": [
+    "Seedance",
+    "MV",
+    "ラップ"
+   ],
+   "originalPostedAt": "2026-03-15",
+   "likesAtCuration": 26,
+   "repostsAtCuration": 3,
+   "bookmarksAtCuration": 28,
+   "reactionNote": "収集時点メモ（2026-12-10確認）：いいね 26 / リポスト 3 / ブックマーク 28（ブックマーク条件で掲載）",
+   "guidance": "主人公の年齢や衣装、歌詞を差し替えると、別のキャラのMV風動画にできる。"
+  },
+  {
+   "publishedAt": "2026-12-10",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-10",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-287",
+   "enabled": true,
+   "title": "キャラ固定で撮る対鏡自撮り穿搭動画プロンプト",
+   "summary": "参考画像で顔と造型を固定し、衣帽間での対鏡自撮り風ファッション短動画を生成するSeedance 2.5用プロンプトを本文に全文公開した投稿。秒単位の分鏡指定つき。",
+   "author": {
+    "name": "潇潇",
+    "handle": "beizhi606"
+   },
+   "parentPostUrl": "https://x.com/beizhi606/status/2117815219762467083",
+   "promptPostUrl": "https://x.com/beizhi606/status/2117815219762467083",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2117815051021389825/img/ClZkhqCtjIBtMNQW.jpg",
+    "alt": "対鏡自撮り風ファッション動画のサムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Seedance 2.5",
+   "category": "人物・ポートレート",
+   "style": "real",
+   "tags": [
+    "Seedance",
+    "自撮り",
+    "キャラ固定"
+   ],
+   "originalPostedAt": "2026-11-04",
+   "likesAtCuration": 17,
+   "repostsAtCuration": 5,
+   "bookmarksAtCuration": 22,
+   "reactionNote": "収集時点メモ（2026-12-10確認）：いいね 17 / リポスト 5 / ブックマーク 22（ブックマーク条件で掲載）",
+   "guidance": "服装と背景の指定を差し替えると、同じキャラの別コーデ自撮り動画が作れる。"
+  },
+  {
+   "publishedAt": "2026-12-10",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-10",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-288",
+   "enabled": true,
+   "title": "Gemini 3 Proで作るサイバー黄暦Webアプリのプロンプト",
+   "summary": "Google Gemini 3 Proで、若者向けの現代版・黄暦Webアプリを生成した記録。生成に使ったプロンプトを本文に全文公開した投稿。",
+   "author": {
+    "name": "松果先森",
+    "handle": "songguoxiansen"
+   },
+   "parentPostUrl": "https://x.com/songguoxiansen/status/1991315808338014231",
+   "promptPostUrl": "https://x.com/songguoxiansen/status/1991315808338014231",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "video",
+   "videoThumbnail": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/1991194816806547458/img/2y43kqiU39gDRcwd.jpg",
+    "alt": "サイバー黄暦Webアプリ生成デモ動画のサムネイル"
+   },
+   "promptLanguage": "zh",
+   "images": [],
+   "model": "Gemini 3 Pro",
+   "category": "その他・実験",
+   "style": "other",
+   "tags": [
+    "Gemini",
+    "Web生成",
+    "アプリ"
+   ],
+   "originalPostedAt": "2025-11-20",
+   "likesAtCuration": 21,
+   "repostsAtCuration": 3,
+   "bookmarksAtCuration": 21,
+   "reactionNote": "収集時点メモ（2026-12-10確認）：いいね 21 / リポスト 3 / ブックマーク 21（ブックマーク条件で掲載）",
+   "guidance": "テーマと「宜／忌」の中身を差し替えると、別ジャンルの占い・診断系アプリにも応用できる。"
+  },
+  {
+   "publishedAt": "2026-12-10",
+   "weeklyPickup": false,
+   "weeklyIssue": "2026-W50",
+   "embedCheck": {
+    "lastCheckedAt": "2026-12-10",
+    "status": "unchecked",
+    "removalRequested": false
+   },
+   "id": "SEED-289",
+   "enabled": true,
+   "title": "写真から指紋を浮かび上がらせる実験プロンプト",
+   "summary": "自分の写真から指紋を抽出し、黒白の高光反射で見せるよう依頼する短いプロンプトを本文に公開した実験投稿。生成結果に指紋らしき模様が現れた例。",
+   "author": {
+    "name": "露西的百宝箱",
+    "handle": "Lucy_love_AI"
+   },
+   "parentPostUrl": "https://x.com/Lucy_love_AI/status/2115276390832722382",
+   "promptPostUrl": "https://x.com/Lucy_love_AI/status/2115276390832722382",
+   "promptLocationType": "body",
+   "promptLocationNote": "本文内にプロンプト全文あり。",
+   "mediaType": "image",
+   "videoThumbnail": null,
+   "promptLanguage": "zh",
+   "images": [
+    {
+     "url": "https://pbs.twimg.com/media/HVr4qGLbkAAbPC5.jpg?name=orig",
+     "alt": "写真から浮かび上がった指紋らしき模様の作例"
+    }
+   ],
+   "model": "不明（本文に記載なし）",
+   "category": "その他・実験",
+   "style": "real",
+   "tags": [
+    "画像編集",
+    "実験",
+    "一文プロンプト"
+   ],
+   "originalPostedAt": "2026-10-28",
+   "likesAtCuration": 13,
+   "repostsAtCuration": 3,
+   "bookmarksAtCuration": 20,
+   "reactionNote": "収集時点メモ（2026-12-10確認）：いいね 13 / リポスト 3 / ブックマーク 20（ブックマーク条件で掲載）",
+   "guidance": "抽出対象や見せ方（反射・浮き出し等）を変えると、別の質感抽出の実験にも使える。"
   }
  ]
 }
