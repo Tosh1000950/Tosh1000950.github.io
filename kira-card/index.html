@@ -652,11 +652,15 @@
   .card[data-holo="none"] {
     background: linear-gradient(160deg, #232236, #141422 60%, #19192b);
   }
-  .card.position-editing {
+  .card.position-editing,
+  .card[data-template="turntable"].position-editing {
     cursor: grab;
-    touch-action: none;
+    touch-action: none !important;
     transition: none;
     box-shadow: 0 24px 60px rgba(0,0,0,.65), 0 0 0 2px rgba(79,195,247,0.85);
+  }
+  .card.position-editing * {
+    touch-action: none !important;
   }
   .card.position-editing.dragging {
     cursor: grabbing;
@@ -1532,6 +1536,21 @@
     object-fit: cover;
     display: block;
     pointer-events: none;
+  }
+  .imm-l0-media.is-single-art-l0 {
+    inset: auto;
+    max-width: none;
+    max-height: none;
+    object-fit: fill;
+    transform: translate(-50%, -50%);
+    image-rendering: auto;
+  }
+  .card[data-pixel-art="1"] .imm-l0-media.is-single-art-l0 {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+  .card video.imm-l0-media {
+    image-rendering: auto;
   }
   .imm-l1 {
     z-index: 2;
@@ -2653,7 +2672,7 @@
       </div>
       <div id="spriteSizeWarning" class="status-badge warn" style="display:none;"></div>
 
-      <!-- Short Video Controls (shown when art is video) -->
+      <!-- Short Video Controls (shown when art is video; play/pause + seek visible in simple mode too) -->
       <div class="sub-panel" id="videoPanel" style="display:none; border-color:rgba(79,195,247,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">🎬 動画アート再生制御</strong>
@@ -2664,13 +2683,31 @@
           <button type="button" class="btn sm primary kcs-detail-only" id="btnSetPosterFrame">📸 現在フレームをPNGポスターに設定</button>
           <span class="status-badge kcs-detail-only" id="videoPosterStatus">PNG時: 現在再生フレーム</span>
         </div>
-        <div class="field kcs-detail-only">
-          <label><span>ポスターフレーム位置（シーク確認）</span><span id="valVideoPosterTime">0.00s</span></label>
-          <input type="range" id="rngVideoPosterTime" min="0" max="5" step="0.05" value="0" />
+        <div class="field" id="videoSeekField">
+          <label><span>再生・シーク位置（一時停止したシーンをPNG保存可）</span><span id="valVideoPosterTime">0.00s</span></label>
+          <input type="range" id="rngVideoPosterTime" min="0" max="5" step="0.02" value="0" />
         </div>
         <div id="videoStorageNotice" class="status-badge warn kcs-detail-only" style="white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
         <div id="videoHtmlSizeWarn" class="status-badge warn kcs-detail-only" style="display:none; white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
         <div id="videoCompressGuide" class="status-badge kcs-detail-only" style="white-space:normal; line-height:1.45; border-radius:8px; padding:5px 8px;"></div>
+      </div>
+
+      <!-- Animated GIF Controls (shown when art is animated GIF; visible in simple mode too) -->
+      <div class="sub-panel" id="gifPanel" style="display:none; border-color:rgba(167,112,239,0.42);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong style="font-size:11.5px;">🎞 GIFアニメ再生制御</strong>
+          <span class="status-badge ok" id="gifMetaBadge">GIF</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn sm" id="btnGifPlayPause">⏸ 一時停止</button>
+          <button type="button" class="btn sm" id="btnGifPrevFrame" title="前のフレームへ戻る">◀ 1F</button>
+          <button type="button" class="btn sm" id="btnGifNextFrame" title="次のフレームへ進む">1F ▶</button>
+          <span class="status-badge kcs-detail-only" id="gifPngHint">PNG時: 現在表示フレーム</span>
+        </div>
+        <div class="field" id="gifSeekField">
+          <label><span>フレーム／時刻シーク（一時停止中のフレームをPNG保存可）</span><span id="valGifSeek">1 / 1F (0.00s)</span></label>
+          <input type="range" id="rngGifSeek" min="0" max="0" step="1" value="0" />
+        </div>
       </div>
 
       <div class="row">
@@ -2896,18 +2933,32 @@
           <button type="button" class="theme-pill-btn" data-cosmos-theme="sakura"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffe6f2,#ff85b3,#c77dff);"></span>さくらピンク</button>
         </div>
       </div>
+      <div id="cosmosDensityField" class="field kcs-detail-only">
+        <label>
+          <span><span id="lblDensityTitle">ラメ・箔の密度（量）</span> <span class="lvl-tag" id="tagCosmosDensity">Lv2</span></span>
+          <span style="display:inline-flex; align-items:center; gap:5px;">
+            <span class="cap-badge" id="valHoloDensity">100% (標準)</span>
+            <button type="button" class="btn sm" id="btnResetHoloDensity" style="padding:1px 6px; font-size:9.5px;" title="標準のキラキラ密度 (100%) に戻します">標準(100%)に戻す</button>
+          </span>
+        </label>
+        <input type="range" id="rngHoloDensity" min="0" max="200" step="10" value="100" />
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);">
+          <span id="lblDensityMin">少 0%（光沢のみ）</span>
+          <span id="lblDensityMax">多 200%（高密度キラキラ）</span>
+        </div>
+      </div>
       <div id="cosmosGranularityField" class="field kcs-detail-only">
         <label>
-          <span><span id="lblGranularityTitle">コスモス ドット粒度</span> <span class="lvl-tag" id="tagCosmosGranularity">Lv2</span></span>
+          <span><span id="lblGranularityTitle">粒の細かさ（粒度・粒サイズ）</span> <span class="lvl-tag" id="tagCosmosGranularity">Lv2</span></span>
           <span style="display:inline-flex; align-items:center; gap:5px;">
             <span class="cap-badge" id="valHoloDotScale">1.00× (標準)</span>
-            <button type="button" class="btn sm" id="btnResetHoloDotScale" style="padding:1px 6px; font-size:9.5px;" title="テンプレート・アート種別に合った推奨粒度へ戻します">自動粒度に戻す</button>
+            <button type="button" class="btn sm" id="btnResetHoloDotScale" style="padding:1px 6px; font-size:9.5px;" title="テンプレート・アート種別に合った推奨粒サイズへ戻します">自動粒度に戻す</button>
           </span>
         </label>
         <input type="range" id="rngHoloDotScale" min="0.40" max="1.60" step="0.05" value="1.00" />
         <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);">
-          <span id="lblGranularityMin">最細 0.40×（原寸ドット）</span>
-          <span id="lblGranularityMax">粗め 1.60×（ドット絵向き）</span>
+          <span id="lblGranularityMin">極細 0.40×（極小粒）</span>
+          <span id="lblGranularityMax">粗め 1.60×（大粒）</span>
         </div>
       </div>
       <div id="frameStyleField" class="field kcs-detail-only">
@@ -3780,6 +3831,8 @@
     holoFinishManual: false,
     holoDotScale: 1.0,
     holoDotScaleManual: false,
+    holoDensity: 1.0,
+    holoDensityManual: false,
     types: ["ピクセル・レジェンド", "たぬき耳", "しましっぽ"],
     moves: [
       { name: "にくきゅうラッシュ", desc: "ドット絵の連打。相手はかわいさで動けない", dmg: 120 },
@@ -3810,6 +3863,8 @@
     holoFinishManual: false,
     holoDotScale: 0.55,
     holoDotScaleManual: false,
+    holoDensity: 1.0,
+    holoDensityManual: false,
     frameStyle: "metallic",
     frameStyleManual: false,
     types: ["たぬき耳", "機械装甲"],
@@ -5155,26 +5210,27 @@
       scale: s
     };
   }
-  function buildCosmosMotifs(cardId, rarity = "UR", dotScale = 1.0) {
+  function buildCosmosMotifs(cardId, rarity = "UR", density = 1.0) {
     const prof = COSMOS_RARITY_PROFILE[rarity] || COSMOS_RARITY_PROFILE.UR;
-    const s = Math.max(0.40, Math.min(1.60, Number(dotScale) || 1.0));
-    const densityMul = s < 1.0 ? Math.min(2.0, Math.pow(1.0 / s, 0.75)) : 1.0;
-    const rng = cosmosMulberry32(cosmosFnv1a(String(cardId || "kisaragi-001") + ":" + rarity));
-    const motifs = [];
-    const shapeWeights = [0, 1, 1, 2, 3, 4, 5, 6]; // All 7 shapes: speck, disc, ring, diamond, star4, star8, swirl
-    // 3 parallax layers: 0=surface (0px), 1=mid (1.2px), 2=deep (2.4px)
-    for (let layer = 0; layer < 3; layer++) {
-      const baseCount = prof.counts[layer];
-      for (let i = 0; i < baseCount; i++) {
+    const rawD = Number(density);
+    const d = Math.max(0, Math.min(2.0, isFinite(rawD) ? rawD : 1.0));
+    if (d <= 0.001) return [];
+    const baseKey = String(cardId || "kisaragi-001") + ":" + rarity;
+    const cache = buildCosmosMotifs._poolCache || (buildCosmosMotifs._poolCache = {});
+    let pool = cache[baseKey];
+    if (!pool) {
+      const rng = cosmosMulberry32(cosmosFnv1a(baseKey));
+      const shapeWeights = [0, 1, 1, 2, 3, 4, 5, 6];
+      const byLayer = [[], [], []];
+      const edgeList = [];
+      const pushBody = (layer, rMax) => {
         let type = shapeWeights[Math.floor(rng() * shapeWeights.length)];
         if ((rarity === "UR" || rarity === "SR") && type === 0 && rng() > 0.5) {
           type = rng() > 0.5 ? 4 : 5;
         }
-        const r = layer === 0 ? 2 + Math.floor(rng() * 3) : layer === 1 ? 2 + Math.floor(rng() * 3) : 2 + Math.floor(rng() * 2);
+        const r = 2 + Math.floor(rng() * rMax);
         const phase = rng() * Math.PI * 2;
-        const pixels = buildShapePixels(type, r, phase);
-        const flarePixels = (type === 4 || type === 5) ? buildStarFlarePixels(type, r) : null;
-        motifs.push({
+        byLayer[layer].push({
           isEdge: false,
           layer,
           type,
@@ -5186,70 +5242,11 @@
           grooveAngle: rng() * Math.PI,
           flakeTiltX: (rng() - 0.5) * 0.62,
           flakeTiltY: (rng() - 0.5) * 0.62,
-          pixels,
-          flarePixels
+          pixels: buildShapePixels(type, r, phase),
+          flarePixels: (type === 4 || type === 5) ? buildStarFlarePixels(type, r) : null
         });
-      }
-    }
-    // Perimeter-hugging motifs specifically for card frame border glitter (#4)
-    const baseEdgeCount = prof.edgeCount || 36;
-    for (let i = 0; i < baseEdgeCount; i++) {
-      const side = i % 4;
-      let ex = 0, ey = 0;
-      if (side === 0) { ex = Math.floor(rng() * 170); ey = Math.floor(rng() * 3); }
-      else if (side === 1) { ex = Math.floor(rng() * 170); ey = 235 + Math.floor(rng() * 3); }
-      else if (side === 2) { ex = Math.floor(rng() * 3); ey = Math.floor(rng() * 238); }
-      else { ex = 167 + Math.floor(rng() * 3); ey = Math.floor(rng() * 238); }
-      const eTypes = [0, 1, 3, 4, 5];
-      const type = eTypes[Math.floor(rng() * eTypes.length)];
-      const r = 1 + Math.floor(rng() * 2);
-      const phase = rng() * Math.PI * 2;
-      motifs.push({
-        isEdge: true,
-        layer: Math.floor(rng() * 3),
-        type,
-        x: ex,
-        y: ey,
-        r,
-        hueShift: Math.floor(rng() * 12),
-        phase,
-        grooveAngle: rng() * Math.PI,
-        flakeTiltX: (rng() - 0.5) * 0.64,
-        flakeTiltY: (rng() - 0.5) * 0.64,
-        pixels: buildShapePixels(type, r, phase),
-        flarePixels: (type === 4 || type === 5) ? buildStarFlarePixels(type, r) : null
-      });
-    }
-    // Extra fine-mode motifs appended after base RNG sequence so base motif IDs/positions stay identical
-    if (densityMul > 1.0) {
-      for (let layer = 0; layer < 3; layer++) {
-        const extraCount = Math.round(prof.counts[layer] * densityMul) - prof.counts[layer];
-        for (let i = 0; i < extraCount; i++) {
-          let type = shapeWeights[Math.floor(rng() * shapeWeights.length)];
-          if ((rarity === "UR" || rarity === "SR") && type === 0 && rng() > 0.5) {
-            type = rng() > 0.5 ? 4 : 5;
-          }
-          const r = 2 + Math.floor(rng() * 2);
-          const phase = rng() * Math.PI * 2;
-          motifs.push({
-            isEdge: false,
-            layer,
-            type,
-            x: Math.floor(rng() * 170),
-            y: Math.floor(rng() * 238),
-            r,
-            hueShift: Math.floor(rng() * 12),
-            phase,
-            grooveAngle: rng() * Math.PI,
-            flakeTiltX: (rng() - 0.5) * 0.62,
-            flakeTiltY: (rng() - 0.5) * 0.62,
-            pixels: buildShapePixels(type, r, phase),
-            flarePixels: (type === 4 || type === 5) ? buildStarFlarePixels(type, r) : null
-          });
-        }
-      }
-      const extraEdge = Math.round(baseEdgeCount * Math.min(1.8, 1.0 / s)) - baseEdgeCount;
-      for (let i = 0; i < extraEdge; i++) {
+      };
+      const pushEdge = (i) => {
         const side = i % 4;
         let ex = 0, ey = 0;
         if (side === 0) { ex = Math.floor(rng() * 170); ey = Math.floor(rng() * 3); }
@@ -5260,7 +5257,7 @@
         const type = eTypes[Math.floor(rng() * eTypes.length)];
         const r = 1 + Math.floor(rng() * 2);
         const phase = rng() * Math.PI * 2;
-        motifs.push({
+        edgeList.push({
           isEdge: true,
           layer: Math.floor(rng() * 3),
           type,
@@ -5275,8 +5272,30 @@
           pixels: buildShapePixels(type, r, phase),
           flarePixels: (type === 4 || type === 5) ? buildStarFlarePixels(type, r) : null
         });
+      };
+      // Base 1.0x sequence first, then up to 2.0x extras deterministically
+      for (let layer = 0; layer < 3; layer++) {
+        const baseCount = prof.counts[layer];
+        const rMax = layer === 2 ? 2 : 3;
+        for (let i = 0; i < baseCount; i++) pushBody(layer, rMax);
       }
+      const baseEdgeCount = prof.edgeCount || 36;
+      for (let i = 0; i < baseEdgeCount; i++) pushEdge(i);
+      for (let layer = 0; layer < 3; layer++) {
+        const extraMax = prof.counts[layer];
+        for (let i = 0; i < extraMax; i++) pushBody(layer, 2);
+      }
+      for (let i = 0; i < baseEdgeCount; i++) pushEdge(i);
+      pool = { byLayer, edgeList, baseEdgeCount };
+      cache[baseKey] = pool;
     }
+    const motifs = [];
+    for (let layer = 0; layer < 3; layer++) {
+      const targetBody = Math.min(pool.byLayer[layer].length, Math.round(prof.counts[layer] * d));
+      for (let i = 0; i < targetBody; i++) motifs.push(pool.byLayer[layer][i]);
+    }
+    const targetEdge = Math.min(pool.edgeList.length, Math.round(pool.baseEdgeCount * d));
+    for (let i = 0; i < targetEdge; i++) motifs.push(pool.edgeList[i]);
     return motifs;
   }
   function renderCosmosCanvas(canvas, motifs, pxNorm, pyNorm, mode, gridW, gridH, opts = {}) {
@@ -5606,20 +5625,22 @@
   }
 
   function buildSmoothGlitterFlakes(cardId, rarity = "UR") {
-    const key = `${String(cardId || "kisaragi-001")}:${rarity}`;
+    const key = `${String(cardId || "kisaragi-001")}:${rarity}:v2`;
     const cache = buildSmoothGlitterFlakes._cache || (buildSmoothGlitterFlakes._cache = {});
     if (cache[key]) return cache[key];
-    const seed = cosmosFnv1a(key + ":smooth-lame");
+    const seed = cosmosFnv1a(String(cardId || "kisaragi-001") + ":" + rarity + ":smooth-lame");
     const rng = cosmosMulberry32(seed);
-    const count = rarity === "UR" ? 190 : rarity === "SR" ? 140 : rarity === "R" ? 100 : 72;
+    const baseCount = rarity === "UR" ? 190 : rarity === "SR" ? 140 : rarity === "R" ? 100 : 72;
+    const maxCount = baseCount * 2;
     const flakes = [];
     const phi = 0.6180339887498949;
     let hx = rng();
-    for (let i = 0; i < count; i++) {
-      // Low-discrepancy golden-ratio + organic jitter (zero grid periodicity)
+    for (let i = 0; i < maxCount; i++) {
+      // Low-discrepancy golden-ratio sequence so both 0..1x and 1..2x density stay evenly distributed
       hx = (hx + phi) % 1;
       const x = ((hx + (rng() - 0.5) * 0.09) % 1 + 1) % 1;
-      const y = (((i + 0.5) / count + (rng() - 0.5) * 0.07) % 1 + 1) % 1;
+      const yFrac = (((i % baseCount) + (i >= baseCount ? 0.25 : 0.5)) / baseCount);
+      const y = ((yFrac + (rng() - 0.5) * 0.07) % 1 + 1) % 1;
       const isEdge = (i % 6 === 0) && (x < 0.04 || x > 0.96 || y < 0.04 || y > 0.96);
       const isStar = (rarity === "UR" || rarity === "SR") && (i % 9 === 0);
       flakes.push({
@@ -5635,6 +5656,7 @@
         phase: rng() * Math.PI * 2
       });
     }
+    flakes.baseCount = baseCount;
     cache[key] = flakes;
     return flakes;
   }
@@ -5701,8 +5723,9 @@
     const basePalette = themeObj.base;
     const rarity = COSMOS_RARITY_PROFILE[opts.rarity] ? opts.rarity : "UR";
     const dotScale = Math.max(0.40, Math.min(1.60, Number(opts.dotScale ?? 0.55)));
-    // At finest setting (<= 0.42), grainFrac = 0 -> pure continuous foil sheen with ZERO dot grain
-    const grainFrac = Math.max(0, Math.min(1, (dotScale - 0.42) / 1.18));
+    const rawDensity = Number(opts.holoDensity);
+    const density = Math.max(0, Math.min(2.0, isFinite(rawDensity) ? rawDensity : 1.0));
+    const finenessNorm = Math.max(0, Math.min(1, (dotScale - 0.40) / 1.20));
     const peakBoost = !!opts.peakBoost;
     const pngGlareSafe = !!opts.pngGlareSafe;
     const glareIntensity = opts.glareIntensity !== undefined
@@ -5827,13 +5850,14 @@
     }
     ctx.putImageData(img, 0, 0);
 
-    // Pass 2: Smooth feathered lamé/bokeh sparkles ONLY when grainFrac > 0 (dotScale > 0.42)
-    if (grainFrac > 0.001 && (!pngGlareSafe || glareIntensity > 0.02)) {
+    // Pass 2: Smooth feathered lamé/bokeh sparkles — density controls COUNT, dotScale controls PARTICLE SIZE
+    if (density > 0.001 && (!pngGlareSafe || glareIntensity > 0.02)) {
       const flakes = buildSmoothGlitterFlakes(cardId, rarity);
       const stamps = getSmoothFoilStamps(themeName);
-      const activeCount = Math.round(flakes.length * (0.28 + 0.72 * grainFrac));
+      const baseCount = flakes.baseCount || Math.floor(flakes.length / 2);
+      const activeCount = Math.min(flakes.length, Math.max(0, Math.round(baseCount * density)));
       const scaleNorm = W / 340;
-      const radScale = (0.58 + 0.85 * grainFrac) * scaleNorm;
+      const radScale = (0.34 + 1.06 * finenessNorm) * scaleNorm;
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < activeCount; i++) {
@@ -5849,8 +5873,8 @@
         const spark = Math.pow(glint, 2.8);
         if (spark < 0.14 && !peakBoost) continue;
 
-        let alpha = (0.14 + 0.56 * spark) * Math.pow(grainFrac, 0.78);
-        if (peakBoost) alpha = Math.max(alpha, 0.34 * Math.pow(grainFrac, 0.78));
+        let alpha = (0.18 + 0.58 * spark) * (0.76 + 0.24 * finenessNorm);
+        if (peakBoost) alpha = Math.max(alpha, 0.36 * (0.76 + 0.24 * finenessNorm));
         if (isOverlay) {
           alpha *= (1.0 - focusCore * (pngGlareSafe ? 0.66 : 0.45));
           if (f.y > 0.62 || f.y < 0.12) alpha *= 0.74;
@@ -5909,8 +5933,10 @@
       ctx.clip("evenodd");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      const grainFrac = Math.max(0, Math.min(1, ((Number(opts.dotScale ?? 0.55)) - 0.42) / 1.18));
-      if (grainFrac > 0.01) {
+      const rawD = Number(opts.holoDensity);
+      const density = Math.max(0, Math.min(2.0, isFinite(rawD) ? rawD : 1.0));
+      const finenessNorm = Math.max(0, Math.min(1, ((Number(opts.dotScale ?? 0.55)) - 0.40) / 1.20));
+      if (density > 0.001) {
         const stamps = getSmoothFoilStamps("rainbow");
         const edgeMotifs = (motifs || []).filter(m => m.isEdge);
         ctx.globalCompositeOperation = "screen";
@@ -5921,8 +5947,8 @@
           if (energy < 0.25 && !peakBoost) continue;
           const hIdx = (m.hueShift + Math.round(pxNorm * 6) + 12) % 12;
           const mx = (m.x / 170) * W, my = (m.y / 238) * H;
-          const r = (2.6 + grainFrac * 2.8) * (W / 340);
-          ctx.globalAlpha = Math.min(0.75, energy * (0.35 + 0.55 * grainFrac));
+          const r = (1.6 + finenessNorm * 3.4) * (W / 340);
+          ctx.globalAlpha = Math.min(0.78, energy * (0.45 + 0.40 * finenessNorm));
           ctx.drawImage(stamps.bokeh[hIdx], mx - r, my - r, r * 2, r * 2);
         }
       }
@@ -6827,6 +6853,7 @@
     uiMode: loadSavedUiMode(),
     pipCollapsed: loadSavedPipCollapsed(),
     pipEnlarged: false,
+    lastEffectiveTpl: "standard",
     pipDirty: true,
     pipTimer: null,
     pipRenderToken: 0,
@@ -6870,11 +6897,23 @@
     idleFpsSumMs: 0,
     idleFpsFrames: 0,
     idleT: 0,
+    gif: {
+      frames: [],
+      width: 0,
+      height: 0,
+      totalDurationMs: 0,
+      currentIndex: 0,
+      paused: false,
+      timerId: null,
+      displayCanvas: null,
+      liveCanvasEl: null
+    },
     activeRafLoops: 0,
     cosmosMotifs: null,
     cosmosSeedId: null,
     cosmosRarity: null,
     cosmosDotScale: null,
+    cosmosDensity: null,
     lastClampReason: "",
     metrics: {
       videoCreatedCount: 0,
@@ -7094,13 +7133,21 @@
     getCosmosInfo: () => {
       const eff = getEffectiveStyle(state);
       const dotScale = clampNum(Number(state.holoDotScale ?? getDefaultHoloDotScale(eff.tpl, runtime.pixelate?.enabled, eff.holoFinish)), 0.40, 1.60);
+      const rawDens = Number(state.holoDensity);
+      const density = clampNum(isFinite(rawDens) ? rawDens : 1.0, 0, 2.0);
       const b = getCurrentQualityBudget(eff.tpl);
       const gFull = getCosmosGridDimensions(170, 238, dotScale);
       const gArtFull = getCosmosGridDimensions(151, 96, dotScale);
       const grids = resolveCosmosLiveGrids(gFull, gArtFull, dotScale, b, eff.holoFinish);
+      const flakes = buildSmoothGlitterFlakes(state.id, state.rarity || "UR");
+      const smoothBaseCount = flakes.baseCount || Math.floor(flakes.length / 2);
+      const smoothActiveCount = Math.min(flakes.length, Math.max(0, Math.round(smoothBaseCount * density)));
+      const finenessNorm = Math.max(0, Math.min(1, (dotScale - 0.40) / 1.20));
       return {
         dotScale,
         dotScaleManual: !!state.holoDotScaleManual,
+        density,
+        densityManual: !!state.holoDensityManual,
         holoFinish: eff.holoFinish,
         holoFinishManual: !!state.holoFinishManual,
         isPixelArt: eff.isPixelArt,
@@ -7108,9 +7155,21 @@
         gridArt: gArtFull,
         liveGrids: grids,
         liveTotalCanvasPx: runtime.lastLiveTotalCanvasPx,
-        motifCount: runtime.cosmosMotifs ? runtime.cosmosMotifs.length : 0
+        motifCount: ensureCosmosMotifs().motifs.length,
+        smoothBaseCount,
+        smoothActiveCount,
+        smoothRadScale: Number((0.34 + 1.06 * finenessNorm).toFixed(4))
       };
     },
+    getGifState: () => ({
+      artKind: runtime.artKind,
+      frameCount: runtime.gif?.frames?.length || 0,
+      currentIndex: runtime.gif?.currentIndex || 0,
+      paused: !!runtime.gif?.paused,
+      width: runtime.gif?.width || 0,
+      height: runtime.gif?.height || 0,
+      totalDurationMs: runtime.gif?.totalDurationMs || 0
+    }),
     measureCosmosMotifSample: (dotScale = state.holoDotScale) => {
       const s = clampNum(Number(dotScale ?? 1.0), 0.40, 1.60);
       const gridFull = getCosmosGridDimensions(170, 238, s);
@@ -7123,7 +7182,7 @@
         hueShift: 0, phase: 0, grooveAngle: 0.4, flakeTiltX: 0, flakeTiltY: 0,
         pixels: buildShapePixels(1, 3, 0), flarePixels: null
       };
-      const testOpts = { theme: "rainbow", rarity: "UR", dotScale: s, peakBoost: true, glareIntensity: 1.0 };
+      const testOpts = { theme: "rainbow", rarity: "UR", dotScale: s, holoDensity: 1.0, peakBoost: true, glareIntensity: 1.0 };
       renderCosmosCanvas(cvBase, [], 0.5, 0.5, "fullart-overlay", gridFull.w, gridFull.h, testOpts);
       renderCosmosCanvas(cvDisc, [discMotif], 0.5, 0.5, "fullart-overlay", gridFull.w, gridFull.h, testOpts);
       const d0 = cvBase.getContext("2d").getImageData(0, 0, gridFull.w, gridFull.h).data;
@@ -7334,10 +7393,7 @@
     const isImmersiveTpl = (effTpl === "immersive" || effTpl === "worldin");
     const singleArtIsL0 = isImmersiveTpl && !!opts.singleArtIsL0;
 
-    if (singleArtIsL0) {
-      return { x: 50, y: 0, scale: 1.0 };
-    }
-    if (effTpl === "fullart") {
+    if (effTpl === "fullart" || singleArtIsL0) {
       const boxW = 340, boxH = 476;
       const scale = 1.0;
       const pl = resolveSpritePlacement({ x: 50, y: 50, scale }, "fullart", w0, h0, { isPixelArt: false });
@@ -7401,10 +7457,93 @@
     return { x, y, scale };
   }
 
+  const PLACEMENT_TEMPLATE_KEYS = ["standard", "fullart", "immersive", "worldin", "turntable"];
+
+  function normalizePlacementsByTemplate(rawMap) {
+    const out = {};
+    if (!rawMap || typeof rawMap !== "object") return out;
+    for (const k of PLACEMENT_TEMPLATE_KEYS) {
+      const entry = rawMap[k];
+      if (!entry || typeof entry !== "object") continue;
+      if (!entry.manualAdjusted) continue;
+      out[k] = {
+        x: clampNum(Number(entry.x ?? 50), 0, 100),
+        y: clampNum(Number(entry.y ?? 50), 0, 100),
+        scale: clampNum(Number(entry.scale ?? 1.0), MIN_ART_SCALE, MAX_ART_SCALE),
+        manualAdjusted: true
+      };
+    }
+    return out;
+  }
+
+  function ensurePlacementsMap(artObj = state.art) {
+    if (!artObj) return {};
+    if (!artObj.placementsByTemplate || typeof artObj.placementsByTemplate !== "object") {
+      artObj.placementsByTemplate = {};
+    }
+    return artObj.placementsByTemplate;
+  }
+
+  function saveTemplatePlacement(tpl, artObj = state.art) {
+    if (!artObj || !PLACEMENT_TEMPLATE_KEYS.includes(tpl)) return;
+    const map = ensurePlacementsMap(artObj);
+    if (artObj.manualArtAdjusted) {
+      map[tpl] = {
+        x: clampNum(Number(artObj.x ?? 50), 0, 100),
+        y: clampNum(Number(artObj.y ?? 50), 0, 100),
+        scale: clampNum(Number(artObj.scale ?? 1.0), MIN_ART_SCALE, MAX_ART_SCALE),
+        manualAdjusted: true
+      };
+    } else {
+      delete map[tpl];
+    }
+  }
+
+  function markManualArtAdjusted(flag = true, tplOverride = null) {
+    if (!state.art) state.art = { src: "", x: 50, y: 50, scale: 1.0, manualArtAdjusted: false, placementsByTemplate: {} };
+    state.art.manualArtAdjusted = !!flag;
+    const activeTpl = tplOverride || getEffectiveStyle(state).tpl;
+    runtime.lastEffectiveTpl = activeTpl;
+    saveTemplatePlacement(activeTpl, state.art);
+  }
+
+  function restoreOrFitPlacementForTemplate(targetTpl, opts = {}) {
+    if (!state.art) state.art = { src: "", x: 50, y: 50, scale: 1.0, manualArtAdjusted: false, placementsByTemplate: {} };
+    const map = ensurePlacementsMap(state.art);
+    const saved = map[targetTpl];
+    if (saved && saved.manualAdjusted) {
+      state.art.x = clampNum(Number(saved.x ?? 50), 0, 100);
+      state.art.y = clampNum(Number(saved.y ?? 50), 0, 100);
+      state.art.scale = clampNum(Number(saved.scale ?? 1.0), MIN_ART_SCALE, MAX_ART_SCALE);
+      state.art.manualArtAdjusted = true;
+      runtime.lastEffectiveTpl = targetTpl;
+      return false;
+    }
+    state.art.manualArtAdjusted = false;
+    applyAutoArtPlacementIfEligible({ targetTemplate: targetTpl, force: true, ...opts });
+    runtime.lastEffectiveTpl = targetTpl;
+    return true;
+  }
+
+  function switchTemplateWithPlacement(nextTpl) {
+    const prevEffTpl = runtime.lastEffectiveTpl || getEffectiveStyle(state).tpl;
+    saveTemplatePlacement(prevEffTpl, state.art);
+    state.template = nextTpl;
+    const nextEffTpl = getEffectiveStyle(state).tpl;
+    if (prevEffTpl !== nextEffTpl) {
+      restoreOrFitPlacementForTemplate(nextEffTpl);
+    } else {
+      runtime.lastEffectiveTpl = nextEffTpl;
+    }
+  }
+
   function applyAutoArtPlacementIfEligible(opts = {}) {
-    if (state.art?.manualArtAdjusted && !opts.force) return false;
     const eff = getEffectiveStyle(state);
     const tpl = opts.targetTemplate || eff.tpl;
+    const map = ensurePlacementsMap(state.art);
+    if ((state.art?.manualArtAdjusted || map[tpl]?.manualAdjusted) && !opts.force) {
+      return false;
+    }
     const w0 = Math.max(1, runtime.effWidth || 49);
     const h0 = Math.max(1, runtime.effHeight || 68);
     const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
@@ -7414,11 +7553,13 @@
       artKind: runtime.artKind,
       singleArtIsL0
     });
-    if (!state.art) state.art = { src: "", x: 50, y: 50, scale: 1.0, manualArtAdjusted: false };
+    if (!state.art) state.art = { src: "", x: 50, y: 50, scale: 1.0, manualArtAdjusted: false, placementsByTemplate: {} };
     state.art.x = fit.x;
     state.art.y = fit.y;
     state.art.scale = fit.scale;
     state.art.manualArtAdjusted = false;
+    saveTemplatePlacement(tpl, state.art);
+    runtime.lastEffectiveTpl = tpl;
     return true;
   }
 
@@ -7481,7 +7622,7 @@
       state.art.x = clampNum(Math.round((50 + ((cx - plTemp.baseCenterX) / plTemp.panRangeX) * 50) * 2) / 2, 0, 100);
       state.art.y = clampNum(Math.round((50 + ((cy - plTemp.baseCenterY) / plTemp.panRangeY) * 50) * 2) / 2, 0, 100);
     }
-    state.art.manualArtAdjusted = true;
+    markManualArtAdjusted(true, tpl);
 
     syncFormFromState();
     renderPreview();
@@ -7521,7 +7662,7 @@
     state.art.x = 50;
     state.art.y = 50;
     state.art.scale = nextScale;
-    state.art.manualArtAdjusted = true;
+    markManualArtAdjusted(true, tpl);
     syncFormFromState();
     renderPreview();
     if ($("previewHint")) {
@@ -7829,6 +7970,9 @@
     }
     card.holoDotScale = clampNum(Number(card.holoDotScale ?? getDefaultHoloDotScale(eff.tpl, pixOn, eff.holoFinish)), 0.40, 1.60);
     card.holoDotScaleManual = !!card.holoDotScaleManual;
+    const rawCardDens = Number(card.holoDensity);
+    card.holoDensity = clampNum(isFinite(rawCardDens) ? rawCardDens : 1.0, 0, 2.0);
+    card.holoDensityManual = !!card.holoDensityManual;
     const caps = RARITY_CAPS[nextRarity] || RARITY_CAPS.N;
 
     const rawHp = Number(card.hp);
@@ -8128,10 +8272,13 @@
     const floatCls = (!forExport && (!runtime.animFloat || runtime.positionEditMode || effTpl === "fullart" || isImmersiveTpl)) ? "" : " is-floating";
     const spriteStyle = `left:${placement.cx.toFixed(2)}px;top:${placement.cy.toFixed(2)}px;width:${placement.drawW.toFixed(2)}px;height:${placement.drawH.toFixed(2)}px;transform:translate(-50%,-50%);`;
     const isVideo = !!mediaOpts.isVideo;
+    const isGif = !!mediaOpts.isGif;
     const spriteHtml = isVideo
       ? (forExport
           ? `<video class="sprite${floatCls}" src="${imgSrc}" muted autoplay loop playsinline disablepictureinpicture style="${spriteStyle}"></video>`
           : `<div class="video-mount-slot" data-float-cls="${floatCls}" style="${spriteStyle}"></div>`)
+      : isGif && !forExport
+      ? `<div class="gif-mount-slot" data-float-cls="${floatCls}" style="${spriteStyle}"></div>`
       : `<img class="sprite${floatCls}${effTpl === "turntable" ? " turntable-sprite" : ""}" src="${imgSrc}" alt="${escapeHtml(card.name)}" style="${spriteStyle}" />`;
     const safeOverlay = forExport ? "" : `
       <div class="safe-zone-overlay">
@@ -8164,14 +8311,14 @@
               : `<div class="video-mount-slot" data-imm-role="l0"></div>`)
           : `<img class="imm-l0-media" src="${mediaOpts.layerBgSrc}" alt="World Background" />`;
       } else if (singleArtIsL0) {
-        const objPos = `${Number(card.art?.x ?? 50)}% ${Number(card.art?.y ?? 50)}%`;
-        const artScale = Math.max(0.5, Math.min(2.5, Number(card.art?.scale ?? 1.0)));
-        const l0Style = `object-position:${objPos};transform:scale(${artScale.toFixed(3)});`;
-        l0Html = isVideo
+        const mediaHtml = isVideo
           ? (forExport
-              ? `<video class="imm-l0-media is-single-art-l0" src="${imgSrc}" muted autoplay loop playsinline disablepictureinpicture style="${l0Style}"></video>`
-              : `<div class="video-mount-slot" data-imm-role="l0-single" data-l0-style="${l0Style}"></div>`)
-          : `<img class="imm-l0-media is-single-art-l0" src="${imgSrc}" alt="${escapeHtml(card.name)}" style="${l0Style}" />`;
+              ? `<video class="imm-l0-media is-single-art-l0" src="${imgSrc}" muted autoplay loop playsinline disablepictureinpicture style="${spriteStyle}"></video>`
+              : `<div class="video-mount-slot" data-imm-role="l0-single" data-l0-style="${spriteStyle}"></div>`)
+          : isGif && !forExport
+          ? `<div class="gif-mount-slot" data-imm-role="l0-single" data-l0-style="${spriteStyle}"></div>`
+          : `<img class="imm-l0-media is-single-art-l0" src="${imgSrc}" alt="${escapeHtml(card.name)}" style="${spriteStyle}" />`;
+        l0Html = `<div class="imm-l0-backdrop"></div>${mediaHtml}`;
       }
 
       const showParticles = card.layers?.particles !== false;
@@ -8357,13 +8504,16 @@
     const rarity = ["N", "R", "SR", "UR"].includes(state.rarity) ? state.rarity : "UR";
     const { tpl, holoFinish } = getEffectiveStyle(state);
     const dotScale = clampNum(Number(state.holoDotScale ?? getDefaultHoloDotScale(tpl, !!(runtime.pixelate?.enabled), holoFinish)), 0.40, 1.60);
-    if (runtime.cosmosSeedId !== state.id || runtime.cosmosRarity !== rarity || runtime.cosmosDotScale !== dotScale || !runtime.cosmosMotifs) {
+    const rawDens = Number(state.holoDensity);
+    const density = clampNum(isFinite(rawDens) ? rawDens : 1.0, 0, 2.0);
+    if (runtime.cosmosSeedId !== state.id || runtime.cosmosRarity !== rarity || runtime.cosmosDotScale !== dotScale || runtime.cosmosDensity !== density || !runtime.cosmosMotifs) {
       runtime.cosmosSeedId = state.id;
       runtime.cosmosRarity = rarity;
       runtime.cosmosDotScale = dotScale;
-      runtime.cosmosMotifs = buildCosmosMotifs(state.id, rarity, dotScale);
+      runtime.cosmosDensity = density;
+      runtime.cosmosMotifs = buildCosmosMotifs(state.id, rarity, density);
     }
-    return { rarity, dotScale, motifs: runtime.cosmosMotifs };
+    return { rarity, dotScale, density, motifs: runtime.cosmosMotifs };
   }
 
   function getCurrentQualityBudget(effTpl) {
@@ -8426,7 +8576,7 @@
         }
       }
     }
-    const { rarity, dotScale, motifs } = ensureCosmosMotifs();
+    const { rarity, dotScale, density, motifs } = ensureCosmosMotifs();
     const { holoTheme, holoFinish } = getEffectiveStyle(state);
     const isSmooth = holoFinish === "smooth";
     const finest = isFinestHoloGranularity(dotScale);
@@ -8451,7 +8601,7 @@
       if (glitCv && !runtime.worldInActive) {
         const fw = isSmooth ? (budget.mode === "light" ? 170 : 340) : (budget.mode === "light" ? 96 : 170);
         const fh = Math.round(fw * 1.4);
-        renderRainbowFrameGlitter(glitCv, motifs, px, py, { peakBoost: false, width: fw, height: fh, smooth: isSmooth, dotScale });
+        renderRainbowFrameGlitter(glitCv, motifs, px, py, { peakBoost: false, width: fw, height: fh, smooth: isSmooth, dotScale, holoDensity: density });
         totalCanvasPx += fw * fh;
       }
       runtime.lastLiveTotalCanvasPx = totalCanvasPx;
@@ -8471,7 +8621,7 @@
     const focusZone = (effTpl === "fullart" || effTpl === "turntable" || isImmersiveTpl)
       ? computeFullArtFocusZone(state.art, runtime.effWidth, runtime.effHeight, runtime.artBbox)
       : undefined;
-    const cOpts = { theme: holoTheme, rarity, dotScale, peakBoost: false, focusZone, isStandard: effTpl === "standard" };
+    const cOpts = { theme: holoTheme, rarity, dotScale, holoDensity: density, peakBoost: false, focusZone, isStandard: effTpl === "standard" };
     const gFull = getCosmosGridDimensions(170, 238, dotScale);
     const gArtFull = getCosmosGridDimensions(151, 96, dotScale);
     const grids = resolveCosmosLiveGrids(gFull, gArtFull, dotScale, budget, holoFinish);
@@ -8609,19 +8759,15 @@
       runtime.effHeight,
       { isPixelArt, ...((isImmersiveTpl && !singleArtL0) ? { layerRole: "l2-char" } : {}) }
     );
-    const sp = cardEl.querySelector(".sprite");
-    if (sp) {
-      sp.style.left = placement.cx.toFixed(2) + "px";
-      sp.style.top = placement.cy.toFixed(2) + "px";
-      sp.style.width = placement.drawW.toFixed(2) + "px";
-      sp.style.height = placement.drawH.toFixed(2) + "px";
-    }
-    const l0Single = cardEl.querySelector(".imm-l0-media.is-single-art-l0");
-    if (l0Single) {
-      const sc = clampNum(Number(state.art?.scale ?? 1.0), 0.5, 2.5);
-      l0Single.style.objectPosition = `${Number(state.art?.x ?? 50)}% ${Number(state.art?.y ?? 50)}%`;
-      l0Single.style.transform = `scale(${sc.toFixed(3)})`;
-    }
+    const applyRectToEl = (el) => {
+      if (!el) return;
+      el.style.left = placement.cx.toFixed(2) + "px";
+      el.style.top = placement.cy.toFixed(2) + "px";
+      el.style.width = placement.drawW.toFixed(2) + "px";
+      el.style.height = placement.drawH.toFixed(2) + "px";
+    };
+    applyRectToEl(cardEl.querySelector(".sprite"));
+    applyRectToEl(cardEl.querySelector(".imm-l0-media.is-single-art-l0"));
     const rx = Number(state.art.x ?? 50);
     const ry = Number(state.art.y ?? 50);
     const rs = Number(state.art.scale ?? 1.0);
@@ -8638,16 +8784,392 @@
     scheduleSaveDraft();
   }
 
+  // Minimal inline GIF87a/89a decoder (LZW + GCE disposal/transparency + interlacing, zero external dependencies)
+  function decodeAnimatedGifBytes(u8) {
+    if (!(u8 instanceof Uint8Array) || u8.length < 14) return null;
+    const hdr = String.fromCharCode(u8[0], u8[1], u8[2], u8[3], u8[4], u8[5]);
+    if (hdr !== "GIF87a" && hdr !== "GIF89a") return null;
+    let pos = 6;
+    const screenW = u8[pos] | (u8[pos + 1] << 8);
+    const screenH = u8[pos + 2] | (u8[pos + 3] << 8);
+    const lsdPacked = u8[pos + 4];
+    pos += 7;
+    if (screenW <= 0 || screenH <= 0 || screenW * screenH > 16000000) return null;
+    const hasGct = !!(lsdPacked & 0x80);
+    const gctSize = hasGct ? (1 << ((lsdPacked & 0x07) + 1)) : 0;
+    let gct = null;
+    if (hasGct) {
+      if (pos + gctSize * 3 > u8.length) return null;
+      gct = u8.subarray(pos, pos + gctSize * 3);
+      pos += gctSize * 3;
+    }
+    const skipSubBlocks = () => {
+      while (pos < u8.length) {
+        const sz = u8[pos++];
+        if (sz === 0) break;
+        pos += sz;
+      }
+    };
+    const canvasBuf = new Uint8ClampedArray(screenW * screenH * 4);
+    let prevBuf = null;
+    const frames = [];
+    let totalDurationMs = 0;
+    let gce = { disposal: 0, hasTrans: false, delayMs: 100, transIndex: 0 };
+    const prefix = new Int32Array(4096);
+    const suffix = new Uint8Array(4096);
+    const stack = new Uint8Array(4096);
+    const MAX_FRAMES = 600;
+
+    while (pos < u8.length && frames.length < MAX_FRAMES) {
+      const sep = u8[pos++];
+      if (sep === 0x3B) break;
+      if (sep === 0x21) {
+        if (pos >= u8.length) break;
+        const label = u8[pos++];
+        if (label === 0xF9) {
+          const bSize = u8[pos++];
+          if (bSize === 4 && pos + 4 < u8.length) {
+            const p = u8[pos];
+            const delayCs = u8[pos + 1] | (u8[pos + 2] << 8);
+            gce = {
+              disposal: (p >> 2) & 0x07,
+              hasTrans: !!(p & 0x01),
+              delayMs: delayCs <= 1 ? 100 : Math.max(20, delayCs * 10),
+              transIndex: u8[pos + 3]
+            };
+            pos += 4;
+            if (u8[pos] === 0) pos++;
+            else skipSubBlocks();
+          } else {
+            pos += bSize;
+            skipSubBlocks();
+          }
+        } else {
+          skipSubBlocks();
+        }
+        continue;
+      }
+      if (sep !== 0x2C) break;
+      if (pos + 9 > u8.length) break;
+      const ix = u8[pos] | (u8[pos + 1] << 8);
+      const iy = u8[pos + 2] | (u8[pos + 3] << 8);
+      const iw = u8[pos + 4] | (u8[pos + 5] << 8);
+      const ih = u8[pos + 6] | (u8[pos + 7] << 8);
+      const imgPacked = u8[pos + 8];
+      pos += 9;
+      const hasLct = !!(imgPacked & 0x80);
+      const interlaced = !!(imgPacked & 0x40);
+      const lctSize = hasLct ? (1 << ((imgPacked & 0x07) + 1)) : 0;
+      let colorTable = gct;
+      if (hasLct) {
+        if (pos + lctSize * 3 > u8.length) break;
+        colorTable = u8.subarray(pos, pos + lctSize * 3);
+        pos += lctSize * 3;
+      }
+      if (pos >= u8.length) break;
+      const minCodeSize = u8[pos++];
+      if (minCodeSize < 1 || minCodeSize > 8 || !colorTable) break;
+
+      // Collect compressed sub-blocks
+      const chunks = [];
+      let totalBytes = 0;
+      while (pos < u8.length) {
+        const bsz = u8[pos++];
+        if (bsz === 0) break;
+        const end = Math.min(u8.length, pos + bsz);
+        chunks.push(u8.subarray(pos, end));
+        totalBytes += end - pos;
+        pos = end;
+      }
+      const lzwBytes = new Uint8Array(totalBytes);
+      let off = 0;
+      for (let c = 0; c < chunks.length; c++) {
+        lzwBytes.set(chunks[c], off);
+        off += chunks[c].length;
+      }
+
+      // LZW decompress into iw * ih palette indices
+      const expectedPx = iw * ih;
+      const indices = new Uint8Array(expectedPx);
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      let codeSize = minCodeSize + 1;
+      let nextCode = eoiCode + 1;
+      let codeMask = (1 << codeSize) - 1;
+      let bitBuf = 0;
+      let bitCount = 0;
+      let bytePos = 0;
+      let oldCode = -1;
+      let firstChar = 0;
+      let outIdx = 0;
+      for (let i = 0; i < clearCode; i++) {
+        prefix[i] = -1;
+        suffix[i] = i;
+      }
+
+      const readCode = () => {
+        while (bitCount < codeSize && bytePos < lzwBytes.length) {
+          bitBuf |= lzwBytes[bytePos++] << bitCount;
+          bitCount += 8;
+        }
+        if (bitCount < codeSize) return -1;
+        const code = bitBuf & codeMask;
+        bitBuf >>= codeSize;
+        bitCount -= codeSize;
+        return code;
+      };
+
+      while (outIdx < expectedPx) {
+        const code = readCode();
+        if (code < 0 || code === eoiCode) break;
+        if (code === clearCode) {
+          codeSize = minCodeSize + 1;
+          codeMask = (1 << codeSize) - 1;
+          nextCode = eoiCode + 1;
+          oldCode = -1;
+          continue;
+        }
+        if (oldCode < 0) {
+          if (code >= clearCode) break;
+          indices[outIdx++] = suffix[code];
+          firstChar = suffix[code];
+          oldCode = code;
+          continue;
+        }
+        let sp = 0;
+        let cur = code;
+        if (cur === nextCode) {
+          stack[sp++] = firstChar;
+          cur = oldCode;
+        } else if (cur > nextCode) {
+          break;
+        }
+        while (cur >= clearCode && sp < 4096) {
+          stack[sp++] = suffix[cur];
+          cur = prefix[cur];
+          if (cur < 0) break;
+        }
+        if (cur < 0 || sp >= 4096) break;
+        firstChar = suffix[cur];
+        stack[sp++] = firstChar;
+        while (sp > 0 && outIdx < expectedPx) {
+          indices[outIdx++] = stack[--sp];
+        }
+        if (nextCode < 4096) {
+          prefix[nextCode] = oldCode;
+          suffix[nextCode] = firstChar;
+          nextCode++;
+          if (nextCode === (1 << codeSize) && codeSize < 12) {
+            codeSize++;
+            codeMask = (1 << codeSize) - 1;
+          }
+        }
+        oldCode = code;
+      }
+
+      if (gce.disposal === 3) {
+        if (!prevBuf) prevBuf = new Uint8ClampedArray(canvasBuf.length);
+        prevBuf.set(canvasBuf);
+      }
+
+      const passStarts = interlaced ? [0, 4, 2, 1] : [0];
+      const passSteps = interlaced ? [8, 8, 4, 2] : [1];
+      let rowInSrc = 0;
+      for (let p = 0; p < passStarts.length; p++) {
+        for (let ry = passStarts[p]; ry < ih; ry += passSteps[p]) {
+          const dy = iy + ry;
+          const srcRowOff = rowInSrc * iw;
+          rowInSrc++;
+          if (dy < 0 || dy >= screenH) continue;
+          const dstRowOff = dy * screenW;
+          for (let rx = 0; rx < iw; rx++) {
+            const dx = ix + rx;
+            if (dx < 0 || dx >= screenW) continue;
+            const ci = indices[srcRowOff + rx];
+            if (gce.hasTrans && ci === gce.transIndex) continue;
+            const cOff = ci * 3;
+            if (cOff + 2 >= colorTable.length) continue;
+            const dOff = (dstRowOff + dx) * 4;
+            canvasBuf[dOff] = colorTable[cOff];
+            canvasBuf[dOff + 1] = colorTable[cOff + 1];
+            canvasBuf[dOff + 2] = colorTable[cOff + 2];
+            canvasBuf[dOff + 3] = 255;
+          }
+        }
+      }
+
+      const imgData = new ImageData(new Uint8ClampedArray(canvasBuf), screenW, screenH);
+      frames.push({
+        imageData: imgData,
+        delayMs: gce.delayMs,
+        startMs: totalDurationMs
+      });
+      totalDurationMs += gce.delayMs;
+
+      if (gce.disposal === 2) {
+        const y0 = Math.max(0, iy), y1 = Math.min(screenH, iy + ih);
+        const x0 = Math.max(0, ix), x1 = Math.min(screenW, ix + iw);
+        for (let yy = y0; yy < y1; yy++) {
+          let dOff = (yy * screenW + x0) * 4;
+          for (let xx = x0; xx < x1; xx++) {
+            canvasBuf[dOff] = 0;
+            canvasBuf[dOff + 1] = 0;
+            canvasBuf[dOff + 2] = 0;
+            canvasBuf[dOff + 3] = 0;
+            dOff += 4;
+          }
+        }
+      } else if (gce.disposal === 3 && prevBuf) {
+        canvasBuf.set(prevBuf);
+      }
+      gce = { disposal: 0, hasTrans: false, delayMs: 100, transIndex: 0 };
+    }
+
+    if (frames.length === 0) return null;
+    return { width: screenW, height: screenH, frames, totalDurationMs };
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) return null;
+    const comma = dataUrl.indexOf(",");
+    if (comma < 0) return null;
+    const hdr = dataUrl.slice(5, comma);
+    const body = dataUrl.slice(comma + 1);
+    if (/;base64$/i.test(hdr)) {
+      const bin = atob(body);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+    return new TextEncoder().encode(decodeURIComponent(body));
+  }
+
+  function stopGifTimer() {
+    if (runtime.gif && runtime.gif.timerId) {
+      clearTimeout(runtime.gif.timerId);
+      runtime.gif.timerId = null;
+    }
+  }
+
+  function stopAndClearGifState() {
+    stopGifTimer();
+    if (runtime.gif) {
+      if (runtime.gif.liveCanvasEl && runtime.gif.liveCanvasEl.parentNode) {
+        runtime.gif.liveCanvasEl.parentNode.removeChild(runtime.gif.liveCanvasEl);
+      }
+      runtime.gif.frames = [];
+      runtime.gif.width = 0;
+      runtime.gif.height = 0;
+      runtime.gif.totalDurationMs = 0;
+      runtime.gif.currentIndex = 0;
+      runtime.gif.paused = false;
+      runtime.gif.displayCanvas = null;
+      runtime.gif.liveCanvasEl = null;
+    }
+    if ($("gifPanel")) $("gifPanel").style.display = "none";
+  }
+
+  function updateGifUiPanel() {
+    const panel = $("gifPanel");
+    if (!panel) return;
+    const isAnimGif = runtime.artKind === "gif" && runtime.gif?.frames?.length >= 2;
+    if (!isAnimGif) {
+      panel.style.display = "none";
+      return;
+    }
+    panel.style.display = "flex";
+    const g = runtime.gif;
+    const count = g.frames.length;
+    const idx = clampNum(g.currentIndex || 0, 0, count - 1);
+    const curFrame = g.frames[idx];
+    const curSec = (curFrame?.startMs || 0) / 1000;
+    const totSec = (g.totalDurationMs || 0) / 1000;
+    if ($("gifMetaBadge")) {
+      $("gifMetaBadge").textContent = `${g.width}×${g.height} / ${count}フレーム / ${totSec.toFixed(2)}s`;
+    }
+    if ($("btnGifPlayPause")) {
+      $("btnGifPlayPause").textContent = g.paused ? "▶ 再生" : "⏸ 一時停止";
+    }
+    if ($("valGifSeek")) {
+      $("valGifSeek").textContent = `${idx + 1} / ${count}F (${curSec.toFixed(2)}s / ${totSec.toFixed(2)}s)`;
+    }
+    const rng = $("rngGifSeek");
+    if (rng && document.activeElement !== rng) {
+      rng.max = String(Math.max(0, count - 1));
+      rng.value = String(idx);
+    }
+  }
+
+  function paintGifFrame(index, opts = {}) {
+    const g = runtime.gif;
+    if (!g || !g.frames || g.frames.length === 0) return;
+    const count = g.frames.length;
+    const idx = ((Math.round(index) % count) + count) % count;
+    g.currentIndex = idx;
+    const fr = g.frames[idx];
+    if (g.displayCanvas) {
+      const dctx = g.displayCanvas.getContext("2d");
+      dctx.putImageData(fr.imageData, 0, 0);
+      runtime.effectiveCanvas = g.displayCanvas;
+    }
+    if (g.liveCanvasEl && g.liveCanvasEl.isConnected) {
+      const lctx = g.liveCanvasEl.getContext("2d");
+      lctx.putImageData(fr.imageData, 0, 0);
+    }
+    updateGifUiPanel();
+    if (opts.refreshSecondary) {
+      schedulePngAnglePreviewStrip(40);
+      scheduleMiniPreviewUpdate(40);
+    }
+  }
+
+  function scheduleNextGifTick() {
+    stopGifTimer();
+    const g = runtime.gif;
+    const vis = !document.hidden && (runtime.worldInActive || runtime.isCardInViewport);
+    if (runtime.artKind !== "gif" || !g || g.frames.length < 2 || g.paused || !vis) return;
+    const fr = g.frames[g.currentIndex] || g.frames[0];
+    const delay = Math.max(20, Number(fr?.delayMs) || 100);
+    g.timerId = setTimeout(() => {
+      g.timerId = null;
+      if (runtime.artKind !== "gif" || g.paused) return;
+      paintGifFrame(g.currentIndex + 1);
+      scheduleNextGifTick();
+    }, delay);
+  }
+
+  function ensureActiveGifCanvasElement(floatCls, spriteStyle, opts = {}) {
+    const g = runtime.gif;
+    const role = opts.role || "sprite";
+    const clsName = role === "l0-single" ? "imm-l0-media is-single-art-l0" : `sprite${floatCls}`;
+    const cssText = role === "l0-single" ? (opts.l0Style || spriteStyle) : spriteStyle;
+    let cnv = g.liveCanvasEl;
+    if (!cnv) {
+      cnv = document.createElement("canvas");
+      g.liveCanvasEl = cnv;
+    }
+    if (cnv.width !== g.width) cnv.width = g.width;
+    if (cnv.height !== g.height) cnv.height = g.height;
+    cnv.className = clsName;
+    cnv.style.cssText = cssText;
+    const fr = g.frames[g.currentIndex] || g.frames[0];
+    if (fr) cnv.getContext("2d").putImageData(fr.imageData, 0, 0);
+    return cnv;
+  }
+
   // One-way sync: video playback -> slider display only (never triggers seek)
   function syncPosterSliderDisplayOnly(timeSec) {
     const t = Math.max(0, Number(timeSec) || 0);
-    if ($("valVideoPosterTime")) $("valVideoPosterTime").textContent = `${t.toFixed(2)}s`;
+    const dur = Math.max(0, Number(runtime.videoDuration) || 0);
+    if ($("valVideoPosterTime")) {
+      $("valVideoPosterTime").textContent = dur > 0 ? `${t.toFixed(2)}s / ${dur.toFixed(2)}s` : `${t.toFixed(2)}s`;
+    }
     const rng = $("rngVideoPosterTime");
     if (!rng) return;
     if (runtime.videoUserScrubbing || document.activeElement === rng) return;
     runtime.isSyncingSliderFromVideo = true;
     try {
-      if (runtime.videoDuration > 0) rng.max = String(runtime.videoDuration.toFixed(2));
+      if (dur > 0) rng.max = String(dur.toFixed(2));
       rng.value = String(t.toFixed(2));
       runtime.metrics.sliderProgrammaticSyncCount++;
     } finally {
@@ -8661,6 +9183,8 @@
     runtime.pendingSeekTarget = null;
     if (Math.abs((vid.currentTime || 0) - target) < 0.005) {
       runtime.videoSeeking = false;
+      schedulePngAnglePreviewStrip(40);
+      scheduleMiniPreviewUpdate(40);
       return;
     }
     runtime.videoSeeking = true;
@@ -8678,12 +9202,15 @@
     const maxDur = (vid && vid.duration && isFinite(vid.duration)) ? vid.duration : (runtime.videoDuration || 0);
     const clamped = clampNum(Number(targetSec) || 0, 0, Math.max(0, maxDur || 9999));
     runtime.videoLastTime = clamped;
-    if ($("valVideoPosterTime")) $("valVideoPosterTime").textContent = `${clamped.toFixed(2)}s`;
+    runtime.videoPosterCanvas = null;
+    runtime.videoPosterTime = null;
+    const durStr = maxDur > 0 ? ` / ${maxDur.toFixed(2)}s` : "";
+    if ($("valVideoPosterTime")) $("valVideoPosterTime").textContent = `${clamped.toFixed(2)}s${durStr}`;
     if (!vid) return;
     if (!runtime.videoPaused) {
       runtime.videoPaused = true;
       try { vid.pause(); } catch (_) {}
-      $("btnVideoPlayPause").textContent = "▶ 再生";
+      updateVideoUiPanel();
     }
     if (runtime.videoSeeking || vid.seeking) {
       runtime.pendingSeekTarget = clamped;
@@ -8798,6 +9325,8 @@
       }
       runtime.videoLastTime = vid.currentTime || 0;
       if (!runtime.videoUserScrubbing) syncPosterSliderDisplayOnly(runtime.videoLastTime);
+      schedulePngAnglePreviewStrip(40);
+      scheduleMiniPreviewUpdate(40);
     }, { signal: ac.signal });
 
     vid.src = srcUrl;
@@ -8840,12 +9369,17 @@
     if (!hasAnyVideo) {
       panel.style.display = "none";
       if (exportGuide) exportGuide.classList.remove("open");
-      $("chromaPanel").style.opacity = "1";
-      $("pixelizerPanel").style.opacity = "1";
-      $("btnOneClickBgRemove").disabled = false;
-      $("btnOpenChromaBrush").disabled = false;
-      $("chkChromaEnabled").disabled = false;
-      $("chkPixelate").disabled = false;
+      const isAnimGif = runtime.artKind === "gif";
+      $("chromaPanel").style.opacity = isAnimGif ? "0.55" : "1";
+      $("pixelizerPanel").style.opacity = isAnimGif ? "0.55" : "1";
+      $("btnOneClickBgRemove").disabled = isAnimGif;
+      $("btnOpenChromaBrush").disabled = isAnimGif;
+      $("chkChromaEnabled").disabled = isAnimGif;
+      $("chkPixelate").disabled = isAnimGif;
+      if (isAnimGif && $("chromaStatusBadge")) {
+        $("chromaStatusBadge").className = "status-badge";
+        $("chromaStatusBadge").textContent = "GIFアニメ入力中（対象外）";
+      }
       return;
     }
     panel.style.display = "flex";
@@ -9091,6 +9625,7 @@
     const layerBgIsVideo = isImmersiveTpl && runtime.layerBgKind === "video" && !!runtime.layerBgVideoObjectUrl;
     const layerBgIsImg = isImmersiveTpl && runtime.layerBgKind === "image" && !!runtime.layerBgDataUrl;
     const artIsVideo = runtime.artKind === "video" && !!runtime.videoObjectUrl;
+    const artIsGif = runtime.artKind === "gif" && (runtime.gif?.frames?.length >= 2);
     const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
 
     // Exactly one <video> element at any time
@@ -9120,6 +9655,7 @@
     const renderCardObj = applySimpleModeCardMask(state);
     cardEl.innerHTML = buildCardInnerHtml(renderCardObj, tpl, holo, mediaSrc, placement, false, {
       isVideo: artIsVideo && !layerBgIsVideo,
+      isGif: artIsGif,
       layerBgSrc,
       layerBgIsVideo,
       layerFgSrc,
@@ -9134,6 +9670,14 @@
       const vid = ensureActiveVideoElement(activeVideoSrc, floatCls, spriteStyle, { role, l0Style });
       if (slot && vid) {
         slot.replaceWith(vid);
+      }
+    } else if (artIsGif) {
+      const gSlot = cardEl.querySelector(".gif-mount-slot");
+      if (gSlot) {
+        const gRole = gSlot.dataset.immRole || "sprite";
+        const gStyle = gSlot.dataset.l0Style || spriteStyle;
+        const gCnv = ensureActiveGifCanvasElement(floatCls, spriteStyle, { role: gRole, l0Style: gStyle });
+        gSlot.replaceWith(gCnv);
       }
     }
 
@@ -9177,7 +9721,7 @@
     }
     $("spriteMetaBadge").textContent = artIsVideo
       ? `🎬 ${runtime.effWidth}×${runtime.effHeight} px`
-      : `${runtime.effWidth}×${runtime.effHeight} px`;
+      : (artIsGif ? `🎞 ${runtime.effWidth}×${runtime.effHeight} px (${runtime.gif.frames.length}F)` : `${runtime.effWidth}×${runtime.effHeight} px`);
 
     const holoNote = $("holoNoteLine");
     if (smallSpriteBlocked) {
@@ -9200,8 +9744,8 @@
       holoNote.style.display = "inline-flex";
       holoNote.className = "status-badge ok";
       holoNote.textContent = holoFinish === "smooth"
-        ? `滑らかラメ箔ライン / ${themeObj.label} / 粒度${dotScale.toFixed(2)}×(${dotScale <= 0.42 ? "連続箔・粒感ゼロ" : "微細ラメ"} / ${dispGrid.w}×${dispGrid.h})・${maskNote}`
-        : `ドットコスモス種ID="${state.id}" / ${themeObj.label} / ${state.rarity}(${motifCount}図形)・粒度${dotScale.toFixed(2)}×(${dispGrid.w}×${dispGrid.h})・${maskNote}`;
+        ? `滑らかラメ箔ライン / ${themeObj.label} / 密度${Math.round((ensureCosmosMotifs().density ?? 1) * 100)}%・粒サイズ${dotScale.toFixed(2)}× (${dispGrid.w}×${dispGrid.h})・${maskNote}`
+        : `ドットコスモス種ID="${state.id}" / ${themeObj.label} / ${state.rarity}(${motifCount}図形・密度${Math.round((ensureCosmosMotifs().density ?? 1) * 100)}%)・粒度${dotScale.toFixed(2)}×(${dispGrid.w}×${dispGrid.h})・${maskNote}`;
     } else if (state.template !== tpl || state.holo !== holo) {
       holoNote.style.display = "inline-flex";
       holoNote.className = "status-badge warn";
@@ -9225,6 +9769,7 @@
 
     syncFormFromState();
     updateVideoUiPanel();
+    updateGifUiPanel();
     updateOptionButtonsUI();
     syncPngGlareUi();
     if (!ruleOpts.skipStripSchedule) {
@@ -9291,6 +9836,8 @@
     let spriteDrawable = null;
     if (runtime.artKind === "video") {
       spriteDrawable = runtime.videoPosterCanvas || grabPassiveVideoSnapshot(runtime.activeVideoEl || $("previewCard")?.querySelector("video"));
+    } else if (runtime.artKind === "gif" && runtime.gif?.displayCanvas) {
+      spriteDrawable = runtime.gif.displayCanvas;
     } else if (tpl === "turntable") {
       const srcUrl = getActiveTurntableAngles()[runtime.turntable.activeIdx] || runtime.effectiveDataUrl;
       spriteDrawable = await loadImgAsync(srcUrl);
@@ -9886,7 +10433,7 @@
     const hasThemes = PackUnlockManager.isUnlocked(FEATURE_GATES.cosmosThemes);
     $("tagCosmosTheme").textContent = hasThemes ? "Lv2 OK" : "Lv2 🔒";
     $("tagCosmosTheme").className = "lvl-tag " + (hasThemes ? "free" : "locked");
-    $("cosmosThemeField").style.display = (state.holo === "cosmos" || hasThemes) ? "flex" : "none";
+    $("cosmosThemeField").style.display = (state.holo === "cosmos" || state.holo === "rainbow" || hasThemes) ? "flex" : "none";
     const curTheme = state.holoTheme || "rainbow";
     document.querySelectorAll("#cosmosThemeRow .theme-pill-btn").forEach(btn => {
       const th = btn.dataset.cosmosTheme;
@@ -9914,25 +10461,50 @@
     }
 
     const dotScale = clampNum(Number(state.holoDotScale ?? getDefaultHoloDotScale(effStyleNow.tpl, !!(runtime.pixelate?.enabled), curFinish)), 0.40, 1.60);
+    const rawDensUi = Number(state.holoDensity);
+    const density = clampNum(isFinite(rawDensUi) ? rawDensUi : 1.0, 0, 2.0);
+    const densPct = Math.round(density * 100);
+    if ($("tagCosmosDensity")) {
+      $("tagCosmosDensity").textContent = hasCosmos ? "Lv2 OK" : "Lv2 🔒";
+      $("tagCosmosDensity").className = "lvl-tag " + (hasCosmos ? "free" : "locked");
+    }
+    if ($("cosmosDensityField")) {
+      $("cosmosDensityField").style.display = (state.holo === "cosmos" || state.holo === "rainbow" || hasCosmos) ? "flex" : "none";
+    }
+    if ($("lblDensityTitle")) {
+      $("lblDensityTitle").textContent = curFinish === "smooth" ? "ラメ・箔の密度（量）" : "ドット箔の密度（量）";
+    }
+    if ($("rngHoloDensity")) {
+      $("rngHoloDensity").disabled = !hasCosmos;
+      $("rngHoloDensity").value = String(densPct);
+    }
+    if ($("btnResetHoloDensity")) {
+      $("btnResetHoloDensity").disabled = !hasCosmos;
+    }
+    if ($("valHoloDensity")) {
+      const dDesc = densPct === 0 ? "粒なし・光沢のみ" : densPct < 70 ? "控えめ" : densPct > 130 ? "高密度" : "標準";
+      $("valHoloDensity").textContent = `${densPct}% (${dDesc})`;
+    }
+
     if ($("tagCosmosGranularity")) {
       $("tagCosmosGranularity").textContent = hasCosmos ? "Lv2 OK" : "Lv2 🔒";
       $("tagCosmosGranularity").className = "lvl-tag " + (hasCosmos ? "free" : "locked");
     }
     if ($("cosmosGranularityField")) {
-      $("cosmosGranularityField").style.display = (state.holo === "cosmos" || hasCosmos) ? "flex" : "none";
+      $("cosmosGranularityField").style.display = (state.holo === "cosmos" || state.holo === "rainbow" || hasCosmos) ? "flex" : "none";
     }
     if ($("lblGranularityTitle")) {
-      $("lblGranularityTitle").textContent = curFinish === "smooth" ? "ラメ・箔の細かさ" : "コスモス ドット粒度";
+      $("lblGranularityTitle").textContent = curFinish === "smooth" ? "ラメ粒の細かさ（粒サイズ）" : "コスモス ドット粒度（粒サイズ・解像度）";
     }
     if ($("lblGranularityMin")) {
       $("lblGranularityMin").textContent = curFinish === "smooth"
-        ? "最細 0.40×（粒感なし・連続箔）"
-        : "最細 0.40×（425×595原寸ドット）";
+        ? "極細 0.40×（極小粉ラメ）"
+        : "極細 0.40×（425×595高精細ドット）";
     }
     if ($("lblGranularityMax")) {
       $("lblGranularityMax").textContent = curFinish === "smooth"
-        ? "粗め 1.60×（華やかラメ粒子）"
-        : "粗め 1.60×（大粒ドット絵向き）";
+        ? "粗め 1.60×（大粒グリッター）"
+        : "粗め 1.60×（大粒ドット）";
     }
     if ($("rngHoloDotScale")) {
       $("rngHoloDotScale").disabled = !hasCosmos;
@@ -9943,8 +10515,8 @@
     }
     if ($("valHoloDotScale")) {
       const desc = curFinish === "smooth"
-        ? (dotScale <= 0.42 ? "連続箔・粒感ゼロ" : dotScale <= 0.70 ? "微細ラメ箔" : "華やかラメ箔")
-        : (dotScale <= 0.45 ? "最細原寸ドット" : dotScale <= 0.65 ? "細めドット" : dotScale >= 1.15 ? "粗めドット向き" : "標準ドット向き");
+        ? (dotScale <= 0.45 ? "極小粒ラメ" : dotScale <= 0.70 ? "微細ラメ" : dotScale >= 1.15 ? "大粒ラメ" : "標準ラメ")
+        : (dotScale <= 0.45 ? "極細高精細ドット" : dotScale <= 0.65 ? "細めドット" : dotScale >= 1.15 ? "大粒ドット" : "標準ドット");
       $("valHoloDotScale").textContent = `${dotScale.toFixed(2)}× (${desc})`;
     }
 
@@ -10207,6 +10779,7 @@
 
   function setSourceDataUrl(dataUrl, callback, opts = {}) {
     if (runtime.activeVideoEl) disposeVideoElement(runtime.activeVideoEl);
+    stopAndClearGifState();
     runtime.artKind = "image";
     runtime.videoMissingSession = !!opts.keepMissingBanner;
     if (!opts.keepMissingBanner) runtime.videoMissingInfo = null;
@@ -10220,6 +10793,43 @@
     runtime.chroma.baseWorkCanvas = null;
     runtime.chroma.workResultCanvas = null;
     runtime.chroma.lastRemovedPx = 0;
+
+    if (typeof dataUrl === "string" && dataUrl.startsWith("data:image/gif")) {
+      const bytes = dataUrlToUint8Array(dataUrl);
+      const decoded = bytes ? decodeAnimatedGifBytes(bytes) : null;
+      if (decoded && decoded.frames.length >= 2) {
+        runtime.artKind = "gif";
+        runtime.pixelate.enabled = false;
+        if ($("chkPixelate")) $("chkPixelate").checked = false;
+        runtime.origWidth = runtime.effWidth = decoded.width;
+        runtime.origHeight = runtime.effHeight = decoded.height;
+        const disp = document.createElement("canvas");
+        disp.width = decoded.width;
+        disp.height = decoded.height;
+        disp.getContext("2d").putImageData(decoded.frames[0].imageData, 0, 0);
+        runtime.gif.frames = decoded.frames;
+        runtime.gif.width = decoded.width;
+        runtime.gif.height = decoded.height;
+        runtime.gif.totalDurationMs = decoded.totalDurationMs;
+        runtime.gif.currentIndex = 0;
+        runtime.gif.paused = false;
+        runtime.gif.displayCanvas = disp;
+        runtime.gif.liveCanvasEl = null;
+        runtime.rawFullCanvas = disp;
+        runtime.rawWorkCanvas = disp;
+        runtime.effectiveCanvas = disp;
+        updateChromaUiControls();
+        updateArtBoundingBox();
+        if (!state.art?.manualArtAdjusted) {
+          applyAutoArtPlacementIfEligible();
+        }
+        renderPreview();
+        scheduleNextGifTick();
+        if (callback) callback();
+        return;
+      }
+    }
+
     renderPreview();
     const img = new Image();
     img.onload = () => {
@@ -10243,7 +10853,7 @@
     const fastPreview = typeof opts === "boolean" ? opts : !!opts.fastPreview;
     const callback = typeof opts === "function" ? opts : opts.callback;
 
-    if (runtime.artKind === "video") {
+    if (runtime.artKind === "video" || runtime.artKind === "gif") {
       updateChromaUiControls();
       renderPreview();
       if (callback) callback();
@@ -10325,6 +10935,7 @@
 
   function loadVideoFile(file, opts = {}) {
     if (!file) return;
+    stopAndClearGifState();
     if (runtime.activeVideoEl) disposeVideoElement(runtime.activeVideoEl);
     if (runtime.videoObjectUrl) {
       try { URL.revokeObjectURL(runtime.videoObjectUrl); } catch (_) {}
@@ -10372,6 +10983,8 @@
       state.art.y = 50;
       state.art.scale = 1.0;
       state.art.manualArtAdjusted = false;
+      state.art.placementsByTemplate = {};
+      runtime.lastEffectiveTpl = getEffectiveStyle(state).tpl;
       state.holoFinishManual = false;
       state.holoDotScaleManual = false;
     }
@@ -10558,6 +11171,8 @@
       state.art.y = 50;
       state.art.scale = 1.0;
       state.art.manualArtAdjusted = false;
+      state.art.placementsByTemplate = {};
+      runtime.lastEffectiveTpl = getEffectiveStyle(state).tpl;
       state.holoFinishManual = false;
       state.holoDotScaleManual = false;
     }
@@ -12065,6 +12680,8 @@
     const effHoloFinish = (opts.holoFinish === "dot" || opts.holoFinish === "smooth") ? opts.holoFinish : effStyle.holoFinish;
     const isSmoothHolo = effHoloFinish === "smooth";
     const dotScale = clampNum(Number(safeCard.holoDotScale ?? getDefaultHoloDotScale(effTpl, pixelateFlag, effHoloFinish)), 0.40, 1.60);
+    const rawPngDens = Number(safeCard.holoDensity);
+    const holoDensity = clampNum(isFinite(rawPngDens) ? rawPngDens : 1.0, 0, 2.0);
     const foilScaleMul = isThumb ? Math.max(0.36, SCALE) : Math.min(2, SCALE);
     const gFull = isSmoothHolo
       ? { w: Math.max(96, Math.round(340 * foilScaleMul)), h: Math.max(134, Math.round(476 * foilScaleMul)), scale: dotScale }
@@ -12074,7 +12691,7 @@
       : (isThumb ? scaleGridForBudget(getCosmosGridDimensions(151, 96, dotScale), 151) : getCosmosGridDimensions(151, 96, dotScale));
     const hideToolCredit = !!(safeCard.hideToolCredit && PackUnlockManager.isUnlocked(FEATURE_GATES.removeToolCredit));
     const holoTheme = COSMOS_THEMES[opts.holoTheme || safeCard.holoTheme] ? (opts.holoTheme || safeCard.holoTheme) : "rainbow";
-    const motifs = (effHolo === "cosmos" || effHolo === "rainbow") ? buildCosmosMotifs(safeCard.id, rarity, dotScale) : null;
+    const motifs = (effHolo === "cosmos" || effHolo === "rainbow") ? buildCosmosMotifs(safeCard.id, rarity, holoDensity) : null;
 
     const basePx = staticHoloBoost ? 0.28 : 0.35;
     const basePy = staticHoloBoost ? 0.28 : 0.25;
@@ -12092,6 +12709,7 @@
       theme: holoTheme,
       rarity,
       dotScale,
+      holoDensity,
       peakBoost: staticHoloBoost,
       pngGlareSafe: true,
       glareIntensity,
@@ -12358,8 +12976,15 @@
       if (layerBgDrawable) {
         drawCoverCentered(layerBgDrawable, 1.15, 50, 50, true);
       } else if (singleArtIsL0 && spriteImg) {
-        const sc = clampNum(Number(safeCard.art?.scale ?? 1.0), 0.5, 2.5);
-        drawCoverCentered(spriteImg, 1.15 * sc, safeCard.art?.x ?? 50, safeCard.art?.y ?? 50, !isPixelArtL0);
+        drawNebulaAndTwinkles(0, 0, W, H, effHolo !== "none");
+        const pl = resolveSpritePlacement(safeCard.art, effTpl, sw, sh, { isPixelArt: isPixelArtL0 });
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.5);
+        ctx.scale(1.15, 1.15);
+        ctx.translate(-W * 0.5, -H * 0.5);
+        ctx.imageSmoothingEnabled = !isPixelArtL0;
+        ctx.drawImage(spriteImg, pl.cx - pl.drawW / 2, pl.cy - pl.drawH / 2, pl.drawW, pl.drawH);
+        ctx.restore();
       } else {
         drawNebulaAndTwinkles(0, 0, W, H, effHolo !== "none");
       }
@@ -12637,6 +13262,7 @@
         peakBoost: staticHoloBoost,
         smooth: isSmoothHolo,
         dotScale,
+        holoDensity,
         width: isSmoothHolo ? Math.max(96, Math.round(340 * foilScaleMul)) : (isThumb ? 120 : 170),
         height: isSmoothHolo ? Math.max(134, Math.round(476 * foilScaleMul)) : (isThumb ? 168 : 238)
       });
@@ -12794,12 +13420,26 @@
     const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
     const singleArtIsL0 = isImmersiveSingleArtL0(state, tpl);
 
+    const waitForVideoSeekSettled = (vid, maxMs = 1200) => new Promise((resolve) => {
+      if (!vid || (!runtime.videoSeeking && !vid.seeking)) return resolve();
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        vid.removeEventListener("seeked", finish);
+        resolve();
+      };
+      vid.addEventListener("seeked", finish, { once: true });
+      setTimeout(finish, maxMs);
+    });
+
     const finalizeCanvas = async (drawable) => {
       let layerBgDrawable = null;
       let layerFgDrawable = null;
       if (isImmersiveTpl) {
         if (runtime.layerBgKind === "video" && runtime.layerBgVideoObjectUrl) {
           const vid = runtime.activeVideoEl || $("previewCard")?.querySelector("video.imm-l0-media");
+          await waitForVideoSeekSettled(vid);
           layerBgDrawable = runtime.videoPosterCanvas || captureVideoFrameCanvas(vid);
         } else {
           const bgUrl = runtime.layerBgDataUrl || (typeof state.layers?.bg === "string" ? state.layers.bg : null);
@@ -12845,7 +13485,8 @@
         $("pngModalDownload").href = url;
         $("pngModalDownload").download = fname;
         const hasPosterVideo = (runtime.artKind === "video" || (isImmersiveTpl && runtime.layerBgKind === "video"));
-        const posterTag = hasPosterVideo ? " / 動画ポスターフレーム" : "";
+        const hasAnimGif = (runtime.artKind === "gif" && runtime.gif?.frames?.length >= 2);
+        const posterTag = hasPosterVideo ? " / 動画表示フレーム" : (hasAnimGif ? ` / GIFフレーム${(runtime.gif.currentIndex || 0) + 1}` : "");
         const immTag = isImmersiveTpl ? " / イマーシブ静止合成" : "";
         $("pngModalTitle").textContent = `PNG書き出し完了（1020 × 1428 px / ${staticHoloBoost ? "静止画キラ定着" : "忠実モード"}${posterTag}${immTag}${issuedTag}）`;
         $("pngModalDesc").textContent = `${staticHoloBoost ? "静止画キラ定着" : "忠実モード"}（反射角 ${glareAngleDeg}°, 強さ ${Math.round(glareIntensity * 100)}%, 上限保護ON${issuedTag}）で書き出しました。端末のダウンロードフォルダに保存されています（自動ダウンロードが始まらない環境では上の画像を長押し保存してください）。`;
@@ -12855,12 +13496,17 @@
 
     if (runtime.artKind === "video") {
       const vid = runtime.activeVideoEl || $("previewCard")?.querySelector("video");
+      await waitForVideoSeekSettled(vid);
       const poster = runtime.videoPosterCanvas || captureVideoFrameCanvas(vid);
       if (poster) {
         finalizeCanvas(poster);
       } else {
         alert("動画フレームを取得できませんでした。動画の読み込み完了後に再度お試しください。");
       }
+      return;
+    }
+    if (runtime.artKind === "gif" && runtime.gif?.displayCanvas) {
+      finalizeCanvas(runtime.gif.displayCanvas);
       return;
     }
 
@@ -12891,6 +13537,8 @@
     const isSmoothHolo = holoFinish === "smooth";
     const rarity = ["N", "R", "SR", "UR"].includes(targetCard.rarity) ? targetCard.rarity : "N";
     const dotScale = Math.max(0.40, Math.min(1.60, Number(targetCard.holoDotScale ?? getDefaultHoloDotScale(tpl, pixPre, holoFinish))));
+    const rawStandDens = Number(targetCard.holoDensity);
+    const holoDensity = Math.max(0, Math.min(2.0, isFinite(rawStandDens) ? rawStandDens : 1.0));
     const gFull = getCosmosGridDimensions(170, 238, dotScale);
     const gArt = getCosmosGridDimensions(151, 96, dotScale);
     const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
@@ -12921,7 +13569,7 @@
       effH,
       { isPixelArt, ...((isImmersiveTpl && !singleArtIsL0) ? { layerRole: "l2-char" } : {}) }
     );
-    const mediaEmbedSrc = mediaOverride ? mediaOverride.dataUrl : (artIsVideo ? (runtime.videoDataUrl || runtime.videoObjectUrl) : runtime.effectiveDataUrl);
+    const mediaEmbedSrc = mediaOverride ? mediaOverride.dataUrl : (artIsVideo ? (runtime.videoDataUrl || runtime.videoObjectUrl) : (runtime.artKind === "gif" ? runtime.originalDataUrl : runtime.effectiveDataUrl));
     const ttAnglesExport = tpl === "turntable" ? (mediaOverride?.turntableAngles || getActiveTurntableAngles()) : null;
     const cardInner = buildCardInnerHtml(targetCard, tpl, holo, mediaEmbedSrc, placement, true, {
       isVideo,
@@ -12982,17 +13630,18 @@
       const devProfile = detectDeviceProfile();
       let qualityMode = "auto";
       const dotScale = ${JSON.stringify(dotScale)};
+      const holoDensity = ${JSON.stringify(holoDensity)};
       const holoFinish = ${JSON.stringify(holoFinish)};
       const isSmoothHolo = holoFinish === "smooth";
       const cardIdStr = ${JSON.stringify(targetCard.id || "kisaragi-001-N")};
-      const motifs = buildCosmosMotifs(cardIdStr, ${JSON.stringify(rarity)}, dotScale);
+      const motifs = buildCosmosMotifs(cardIdStr, ${JSON.stringify(rarity)}, holoDensity);
       const frameCv = card.querySelector('.cosmos-frame-canvas');
       const artCv = card.querySelector('.cosmos-art-canvas');
       const overlayCv = card.querySelector('.fullart-foil-canvas');
       const reliefCv = card.querySelector('.fullart-relief-canvas');
       const glitCv = card.querySelector('.rainbow-frame-glitter');
       const pCv = card.querySelector('.imm-particle-canvas');
-      const cOpts = { theme: ${JSON.stringify(holoTheme)}, rarity: ${JSON.stringify(rarity)}, dotScale, peakBoost: false, focusZone: ${JSON.stringify(focusZone || null)}, isStandard: ${JSON.stringify(tpl === "standard")} };
+      const cOpts = { theme: ${JSON.stringify(holoTheme)}, rarity: ${JSON.stringify(rarity)}, dotScale, holoDensity, peakBoost: false, focusZone: ${JSON.stringify(focusZone || null)}, isStandard: ${JSON.stringify(tpl === "standard")} };
       const gFullRaw = ${JSON.stringify(gFull)};
       const gArtRaw = ${JSON.stringify(gArt)};
       let lastCosmosDrawTs = 0;
@@ -13024,7 +13673,7 @@
         }
         if (glitCv && !worldInActive) {
           const fw = isSmoothHolo ? (b.mode === 'light' ? 170 : 340) : (b.mode === 'light' ? 96 : 170);
-          renderRainbowFrameGlitter(glitCv, motifs, px, py, { peakBoost: false, width: fw, height: Math.round(fw * 1.4), smooth: isSmoothHolo, dotScale });
+          renderRainbowFrameGlitter(glitCv, motifs, px, py, { peakBoost: false, width: fw, height: Math.round(fw * 1.4), smooth: isSmoothHolo, dotScale, holoDensity });
         }
         if (${JSON.stringify(holo === "cosmos")}) {
           const grids = resolveCosmosLiveGrids(gFullRaw, gArtRaw, dotScale, b, holoFinish);
@@ -13206,6 +13855,9 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   .card.worldin-active .imm-l0{transform:translate3d(calc(var(--imm-x0,0px) + var(--imm-kb-x,0px)),calc(var(--imm-y0,0px) + var(--imm-kb-y,0px)),0) scale(var(--imm-kb-scale,1.18))}
   .imm-l0-backdrop{position:absolute;inset:0;background:radial-gradient(240px 180px at 26% 24%,rgba(123,241,168,.28),transparent 72%),radial-gradient(280px 210px at 78% 28%,rgba(179,136,255,.38),transparent 72%),radial-gradient(320px 240px at 50% 85%,rgba(79,195,247,.32),transparent 76%),linear-gradient(170deg,#1a1242,#090717 65%,#120d2e)}
   .imm-l0-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .imm-l0-media.is-single-art-l0{inset:auto;max-width:none;max-height:none;object-fit:fill;transform:translate(-50%,-50%);image-rendering:auto}
+  .card[data-pixel-art="1"] .imm-l0-media.is-single-art-l0{image-rendering:crisp-edges;image-rendering:pixelated}
+  .card video.imm-l0-media{image-rendering:auto}
   .imm-l1{z-index:2;transform:translate3d(var(--imm-x1,0px),var(--imm-y1,0px),0) scale(1.06);transform-origin:center center}
   .imm-l1 .cosmos-art-canvas{mix-blend-mode:screen;opacity:.85}
   .imm-particle-layer{z-index:5;transform:translate3d(var(--imm-x1,0px),var(--imm-y1,0px),0) scale(1.06);transform-origin:center center}
@@ -13762,14 +14414,16 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           x: Number(state.art?.x ?? 50),
           y: Number(state.art?.y ?? 50),
           scale: Number(state.art?.scale ?? 1.0),
-          manualArtAdjusted: !!state.art?.manualArtAdjusted
+          manualArtAdjusted: !!state.art?.manualArtAdjusted,
+          placementsByTemplate: normalizePlacementsByTemplate(state.art?.placementsByTemplate)
         }
       : {
           src: state.art && state.art.src ? state.art.src : "neon_tanuki_default.jpg",
           x: Number(state.art?.x ?? 50),
           y: Number(state.art?.y ?? 50),
           scale: Number(state.art?.scale ?? 1.0),
-          manualArtAdjusted: !!state.art?.manualArtAdjusted
+          manualArtAdjusted: !!state.art?.manualArtAdjusted,
+          placementsByTemplate: normalizePlacementsByTemplate(state.art?.placementsByTemplate)
         };
     return {
       id: String(state.id || "card-001-N"),
@@ -13788,6 +14442,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       holoFinishManual: !!state.holoFinishManual,
       holoDotScale: Number(state.holoDotScale ?? getDefaultHoloDotScale(state.template || "standard")),
       holoDotScaleManual: !!state.holoDotScaleManual,
+      holoDensity: clampNum(isFinite(Number(state.holoDensity)) ? Number(state.holoDensity) : 1.0, 0, 2.0),
+      holoDensityManual: !!state.holoDensityManual,
       frameStyle: FRAME_STYLES[state.frameStyle] ? state.frameStyle : (DEFAULT_FRAME_BY_RARITY[state.rarity] || "plain"),
       frameStyleManual: !!state.frameStyleManual,
       types: Array.isArray(state.types) ? state.types.slice(0, 4) : [],
@@ -13870,6 +14526,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       holoFinishManual: obj.holoFinishManual !== undefined ? !!obj.holoFinishManual : (obj.holoFinish === "dot" || obj.holoFinish === "smooth"),
       holoDotScale: hasDotScale ? clampNum(Number(obj.holoDotScale), 0.40, 1.60) : getDefaultHoloDotScale(tpl),
       holoDotScaleManual: obj.holoDotScaleManual !== undefined ? !!obj.holoDotScaleManual : hasDotScale,
+      holoDensity: (obj.holoDensity !== undefined && obj.holoDensity !== null && isFinite(Number(obj.holoDensity))) ? clampNum(Number(obj.holoDensity), 0, 2.0) : 1.0,
+      holoDensityManual: !!obj.holoDensityManual,
       frameStyle: FRAME_STYLES[obj.frameStyle] ? obj.frameStyle : (DEFAULT_FRAME_BY_RARITY[rawRarity] || "plain"),
       frameStyleManual: !!obj.frameStyleManual,
       types: Array.isArray(obj.types) ? obj.types.map(String).slice(0, 4) : [],
@@ -13882,16 +14540,22 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       manualSerial: !!(obj.manualSerial && PackUnlockManager.isUnlocked(FEATURE_GATES.freeSerialEdit)),
       credit: (obj.credit === undefined || obj.credit === null) ? DEFAULT_AUTHOR_CREDIT : String(obj.credit),
       hideToolCredit: !!obj.hideToolCredit,
-      art: {
-        src: obj.art?.src || "neon_tanuki_default.jpg",
-        x: Number(obj.art?.x ?? 50),
-        y: Number(obj.art?.y ?? 50),
-        scale: Number(obj.art?.scale ?? 1.0),
-        manualArtAdjusted: obj.art?.manualArtAdjusted !== undefined
+      art: (() => {
+        const manualFlag = obj.art?.manualArtAdjusted !== undefined
           ? !!obj.art.manualArtAdjusted
-          : !(Number(obj.art?.x ?? 50) === 50 && Number(obj.art?.y ?? 50) === 50 && Number(obj.art?.scale ?? 1.0) === 1.0),
-        ...(isVideoRef ? { type: "video", videoMeta: obj.art?.videoMeta || { filename: obj.art?.src || "video.mp4" } } : {})
-      },
+          : !(Number(obj.art?.x ?? 50) === 50 && Number(obj.art?.y ?? 50) === 50 && Number(obj.art?.scale ?? 1.0) === 1.0);
+        const byTpl = normalizePlacementsByTemplate(obj.art?.placementsByTemplate);
+        const artEntry = {
+          src: obj.art?.src || "neon_tanuki_default.jpg",
+          x: Number(obj.art?.x ?? 50),
+          y: Number(obj.art?.y ?? 50),
+          scale: Number(obj.art?.scale ?? 1.0),
+          manualArtAdjusted: manualFlag,
+          placementsByTemplate: byTpl,
+          ...(isVideoRef ? { type: "video", videoMeta: obj.art?.videoMeta || { filename: obj.art?.src || "video.mp4" } } : {})
+        };
+        return artEntry;
+      })(),
       layers: {
         bg: rawLayers.bg ?? null,
         fg: rawLayers.fg ?? null,
@@ -13948,6 +14612,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       runtime.effWidth = 49; runtime.effHeight = 68;
     }
     enforceCardRules(state, { mode: "import", prevRarity: rawRarity });
+    runtime.lastEffectiveTpl = getEffectiveStyle(state).tpl;
+    if (state.art.manualArtAdjusted) saveTemplatePlacement(runtime.lastEffectiveTpl, state.art);
     syncFormFromState();
 
     if (isVideoRef) {
@@ -13955,6 +14621,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       const sz = obj.art?.videoMeta?.sizeBytes || 0;
       const sessionHit = runtime.sessionVideos[`${fn}:${sz}`] || Object.values(runtime.sessionVideos).find(v => v.name === fn);
       if (sessionHit && sessionHit.objectUrl) {
+        stopAndClearGifState();
         if (runtime.activeVideoEl) disposeVideoElement(runtime.activeVideoEl);
         runtime.videoTarget = "art";
         runtime.artKind = "video";
@@ -15662,8 +16329,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       el.addEventListener("mousedown", beginDrag);
       el.addEventListener("touchstart", beginDrag, { passive: true });
       el.addEventListener("input", e => {
-        state.art.manualArtAdjusted = true;
         applyValFn(Number(e.target.value));
+        markManualArtAdjusted(true);
         applyLiveSpritePositionOnly();
         if (!runtime.artSliderDragging) {
           schedulePngAnglePreviewStrip(380);
@@ -15685,7 +16352,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     $("btnB2AutoFit").addEventListener("click", autoFitSafeZone);
     $("btnResetArtPos").addEventListener("click", () => {
       state.art.x = 50; state.art.y = 50; state.art.scale = 1.0;
-      state.art.manualArtAdjusted = true;
+      markManualArtAdjusted(true);
       syncFormFromState();
       renderPreview();
     });
@@ -15694,16 +16361,71 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       syncSafeZoneVisibility();
     });
 
-    // Short video playback & poster frame controls (one-way sync + explicit user seek + single-confirm capture)
+    // Short video playback & poster frame controls (one-way sync + explicit user seek; paused frame = PNG export frame)
     $("btnVideoPlayPause").addEventListener("click", () => {
       const vid = runtime.activeVideoEl;
       runtime.videoPaused = !runtime.videoPaused;
+      runtime.videoPosterCanvas = null;
+      runtime.videoPosterTime = null;
       if (vid) {
-        if (runtime.videoPaused) vid.pause();
-        else vid.play().catch(() => {});
+        if (runtime.videoPaused) {
+          vid.pause();
+          runtime.videoLastTime = vid.currentTime || 0;
+        } else {
+          vid.play().catch(() => {});
+        }
       }
       updateVideoUiPanel();
+      if (runtime.videoPaused) {
+        schedulePngAnglePreviewStrip(40);
+        scheduleMiniPreviewUpdate(40);
+      }
     });
+
+    // Animated GIF playback & frame/time seek controls
+    if ($("btnGifPlayPause")) {
+      $("btnGifPlayPause").addEventListener("click", () => {
+        if (runtime.artKind !== "gif" || !runtime.gif?.frames?.length) return;
+        runtime.gif.paused = !runtime.gif.paused;
+        if (runtime.gif.paused) {
+          stopGifTimer();
+          paintGifFrame(runtime.gif.currentIndex, { refreshSecondary: true });
+        } else {
+          updateGifUiPanel();
+          scheduleNextGifTick();
+        }
+      });
+    }
+    if ($("btnGifPrevFrame")) {
+      $("btnGifPrevFrame").addEventListener("click", () => {
+        if (runtime.artKind !== "gif" || !runtime.gif?.frames?.length) return;
+        runtime.gif.paused = true;
+        stopGifTimer();
+        paintGifFrame(runtime.gif.currentIndex - 1, { refreshSecondary: true });
+      });
+    }
+    if ($("btnGifNextFrame")) {
+      $("btnGifNextFrame").addEventListener("click", () => {
+        if (runtime.artKind !== "gif" || !runtime.gif?.frames?.length) return;
+        runtime.gif.paused = true;
+        stopGifTimer();
+        paintGifFrame(runtime.gif.currentIndex + 1, { refreshSecondary: true });
+      });
+    }
+    if ($("rngGifSeek")) {
+      $("rngGifSeek").addEventListener("input", e => {
+        if (runtime.artKind !== "gif" || !runtime.gif?.frames?.length) return;
+        runtime.gif.paused = true;
+        stopGifTimer();
+        paintGifFrame(Number(e.target.value) || 0, { refreshSecondary: false });
+      });
+      $("rngGifSeek").addEventListener("change", e => {
+        if (runtime.artKind !== "gif" || !runtime.gif?.frames?.length) return;
+        runtime.gif.paused = true;
+        stopGifTimer();
+        paintGifFrame(Number(e.target.value) || 0, { refreshSecondary: true });
+      });
+    }
     const rngPoster = $("rngVideoPosterTime");
     const beginScrub = () => { runtime.videoUserScrubbing = true; };
     const endScrub = () => { runtime.videoUserScrubbing = false; };
@@ -16405,15 +17127,13 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         const t = btn.dataset.template;
         const req = TEMPLATE_GATES[t] ?? 0;
         if (req > 0 && !PackUnlockManager.isUnlocked(req)) {
-          state.template = t;
-          applyAutoArtPlacementIfEligible();
+          switchTemplateWithPlacement(t);
           renderPreview({ mode: "compositionChange" });
           renderTierTableModal();
           $("unlockModal").classList.add("open");
           return;
         }
-        state.template = t;
-        applyAutoArtPlacementIfEligible();
+        switchTemplateWithPlacement(t);
         renderPreview({ mode: "compositionChange" });
       });
     });
@@ -16504,6 +17224,31 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         if (!state.holoDotScaleManual) {
           state.holoDotScale = getDefaultHoloDotScale(eff.tpl, !!(runtime.pixelate?.enabled), eff.defaultHoloFinish);
         }
+        renderPreview();
+      });
+    }
+    if ($("rngHoloDensity")) {
+      $("rngHoloDensity").addEventListener("input", e => {
+        if (!PackUnlockManager.isUnlocked(FEATURE_GATES.holoCosmos)) {
+          renderTierTableModal();
+          $("unlockModal").classList.add("open");
+          return;
+        }
+        const pct = clampNum(Number(e.target.value), 0, 200);
+        state.holoDensity = pct / 100;
+        state.holoDensityManual = true;
+        renderPreview();
+      });
+    }
+    if ($("btnResetHoloDensity")) {
+      $("btnResetHoloDensity").addEventListener("click", () => {
+        if (!PackUnlockManager.isUnlocked(FEATURE_GATES.holoCosmos)) {
+          renderTierTableModal();
+          $("unlockModal").classList.add("open");
+          return;
+        }
+        state.holoDensity = 1.0;
+        state.holoDensityManual = false;
         renderPreview();
       });
     }
@@ -16767,7 +17512,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           const dPct = deltaPxToArtDelta(p.midX - pinchEditStart.midX, p.midY - pinchEditStart.midY);
           state.art.x = clampNum(Math.round((pinchEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
           state.art.y = clampNum(Math.round((pinchEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
-          state.art.manualArtAdjusted = true;
+          markManualArtAdjusted(true);
           artMovedInDrag = true;
           applyLiveSpritePositionOnly();
           return;
@@ -16776,7 +17521,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           const dPct = deltaPxToArtDelta(e.clientX - dragEditStart.clientX, e.clientY - dragEditStart.clientY);
           state.art.x = clampNum(Math.round((dragEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
           state.art.y = clampNum(Math.round((dragEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
-          state.art.manualArtAdjusted = true;
+          markManualArtAdjusted(true);
           artMovedInDrag = true;
           applyLiveSpritePositionOnly();
         }
@@ -16870,6 +17615,13 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     };
     cardEl.addEventListener("pointerup", endEditPointer);
     cardEl.addEventListener("pointercancel", endEditPointer);
+    cardEl.addEventListener("lostpointercapture", endEditPointer);
+    cardEl.addEventListener("touchstart", e => {
+      if (runtime.positionEditMode) e.preventDefault();
+    }, { passive: false });
+    cardEl.addEventListener("touchmove", e => {
+      if (runtime.positionEditMode) e.preventDefault();
+    }, { passive: false });
     cardEl.addEventListener("pointerleave", () => {
       if (runtime.isPointerTilting) return;
       runtime.isHovering = false;
@@ -16884,7 +17636,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.06 : 0.94;
       state.art.scale = clampNum(Math.round(Number(state.art.scale ?? 1.0) * factor * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
-      state.art.manualArtAdjusted = true;
+      markManualArtAdjusted(true);
       applyLiveSpritePositionOnly();
       schedulePngAnglePreviewStrip(320);
       scheduleMiniPreviewUpdate(320);
@@ -16981,6 +17733,10 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     function syncVisibilityLifecycle() {
       const vis = isCardCurrentlyVisible();
       cardEl.dataset.visibility = vis ? "visible" : "hidden";
+      if (runtime.artKind === "gif") {
+        if (!vis) stopGifTimer();
+        else scheduleNextGifTick();
+      }
       const vid = runtime.activeVideoEl;
       if (vid) {
         if (!vis) {
@@ -17172,6 +17928,10 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
 
     $("btnPositionEdit").addEventListener("click", () => {
       runtime.positionEditMode = !runtime.positionEditMode;
+      pointers.clear();
+      dragEditStart = null;
+      pinchEditStart = null;
+      cardEl.classList.remove("dragging");
       if (runtime.positionEditMode && runtime.worldInActive) setWorldInActive(false);
       $("btnPositionEdit").textContent = `✋ 画像ドラッグ調整: ${runtime.positionEditMode ? "ON" : "OFF"}`;
       $("btnPositionEdit").classList.toggle("active", runtime.positionEditMode);
@@ -17474,6 +18234,14 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     });
 
     PackUnlockManager.onChange(() => {
+      const prevEff = runtime.lastEffectiveTpl;
+      const nextEff = getEffectiveStyle(state).tpl;
+      if (prevEff && prevEff !== nextEff) {
+        saveTemplatePlacement(prevEff, state.art);
+        restoreOrFitPlacementForTemplate(nextEff);
+      } else {
+        runtime.lastEffectiveTpl = nextEff;
+      }
       updateOptionButtonsUI();
       renderTierTableModal();
       syncPackCustomRarityUi();
