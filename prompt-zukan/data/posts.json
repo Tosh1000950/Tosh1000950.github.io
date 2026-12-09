@@ -6596,7 +6596,7 @@
   },
   {
    "id": "SEED-144",
-   "enabled": true,
+   "enabled": false,
    "isTemplate": false,
    "title": "クリエイティブな商品広告写真",
    "summary": "高級感のある商業広告写真を作る、クリエイティブプロダクト撮影プロンプト。",
