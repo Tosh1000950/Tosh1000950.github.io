@@ -631,13 +631,15 @@
      CARD STYLES (Shared with Standalone Export)
      Matches kisaragi_ur_card.html faithfully
      ========================================================= */
-  .scene { perspective: 1100px; position: relative; }
+  .scene { perspective: 1100px; position: relative; width: 340px; height: 476px; flex-shrink: 0; }
   .card {
     position: relative;
     width: 340px;
     height: 476px;
     border-radius: 22px;
     transform-style: preserve-3d;
+    transform-origin: center center;
+    backface-visibility: hidden;
     transition: transform .25s ease;
     touch-action: pan-y;
     background: linear-gradient(160deg, #2a2140, #17122b 60%, #1d1836);
@@ -835,7 +837,8 @@
     mix-blend-mode: soft-light;
     opacity: 0.72;
   }
-  .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas {
+  .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas,
+  .card[data-template="turntable"][data-holo="none"] .fullart-relief-canvas {
     opacity: 0.36;
   }
   .card[data-holo-finish="smooth"] .cosmos-canvas,
@@ -1474,24 +1477,30 @@
   }
   .card[data-template="fullart"].hide-tool-credit .fa-bottom,
   .card[data-template="immersive"].hide-tool-credit .fa-bottom,
-  .card[data-template="worldin"].hide-tool-credit .fa-bottom {
+  .card[data-template="worldin"].hide-tool-credit .fa-bottom,
+  .card[data-template="turntable"].hide-tool-credit .fa-bottom {
     padding-bottom: 7px;
   }
   .card[data-template="fullart"] .fa-bottom .type,
   .card[data-template="immersive"] .fa-bottom .type,
-  .card[data-template="worldin"] .fa-bottom .type { margin: 0; }
+  .card[data-template="worldin"] .fa-bottom .type,
+  .card[data-template="turntable"] .fa-bottom .type { margin: 0; }
   .card[data-template="fullart"] .fa-bottom .moves,
   .card[data-template="immersive"] .fa-bottom .moves,
-  .card[data-template="worldin"] .fa-bottom .moves { margin: 5px 0 0; }
+  .card[data-template="worldin"] .fa-bottom .moves,
+  .card[data-template="turntable"] .fa-bottom .moves { margin: 5px 0 0; }
   .card[data-template="fullart"] .fa-bottom .move,
   .card[data-template="immersive"] .fa-bottom .move,
-  .card[data-template="worldin"] .fa-bottom .move { padding: 4px 2px; }
+  .card[data-template="worldin"] .fa-bottom .move,
+  .card[data-template="turntable"] .fa-bottom .move { padding: 4px 2px; }
   .card[data-template="fullart"] .fa-bottom .flavor,
   .card[data-template="immersive"] .fa-bottom .flavor,
-  .card[data-template="worldin"] .fa-bottom .flavor { margin: 5px 0 0; font-size: 10px; line-height: 1.46; }
+  .card[data-template="worldin"] .fa-bottom .flavor,
+  .card[data-template="turntable"] .fa-bottom .flavor { margin: 5px 0 0; font-size: 10px; line-height: 1.46; }
   .card[data-template="fullart"] .fa-bottom .foot,
   .card[data-template="immersive"] .fa-bottom .foot,
-  .card[data-template="worldin"] .fa-bottom .foot { margin: 5px 0 0; }
+  .card[data-template="worldin"] .fa-bottom .foot,
+  .card[data-template="turntable"] .fa-bottom .foot { margin: 5px 0 0; }
 
   /* =========================================================
      IMMERSIVE LAYER ENGINE (Lv3 Light & Lv4 World-In)
@@ -1708,6 +1717,8 @@
   .scene.worldin-active {
     perspective: none;
     position: static;
+    width: auto;
+    height: auto;
   }
   .card.worldin-active {
     position: fixed;
@@ -2117,6 +2128,27 @@
   body.kcs-tips-hidden .kcs-tip-bar:not(.kcs-tip-always),
   body.kcs-tips-hidden .kcs-tip-inline:not(.kcs-tip-always),
   body.kcs-tips-hidden .kcs-tip-details:not(.kcs-tip-always) { display: none !important; }
+  .kcs-unlocked-note { margin-top: 2px; }
+  .kcs-unlock-explain-panel {
+    border-color: rgba(79, 195, 247, 0.36);
+    background: rgba(79, 195, 247, 0.06);
+    gap: 6px;
+  }
+  .kcs-unlock-explain-item {
+    font-size: 10.8px;
+    line-height: 1.48;
+    color: #dcd4ff;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 7px;
+    padding: 6px 9px;
+  }
+  .kcs-unlock-explain-item strong {
+    color: #90e0ff;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+  }
   .vault-key-row {
     display: flex;
     flex-direction: column;
@@ -2635,7 +2667,7 @@
     </div>
     <button type="button" class="btn sm pip-restore-btn" id="btnToggleMiniPip" style="display:none;" title="閉じたミニプレビュー（静止画）を再表示します">🖼 ミニ確認を再表示</button>
     <button type="button" class="btn sm" id="btnPresetCommon" title="デフォルトのRカード「ネオン街を舞うたぬき耳戦士」で新しくカードを作り直します（Lv0のまま利用可）">✨ 新規カード作成 (R)</button>
-    <button type="button" class="btn sm gold" id="btnPresetKisaragi" title="公式見本カード KISARAGI UR を読み込みます（Lv0でもUR作成可）">🦊 UR見本を読込</button>
+    <button type="button" class="btn sm gold" id="btnPresetKisaragi" title="公式見本カード KISARAGI UR を読み込みます（見本URの表示確認可／新規UR選択はLv1解禁）">🦊 UR見本を読込</button>
     <button type="button" class="btn sm" id="btnOpenDeck" title="このブラウザに保存したカード一覧を開きます">🗂 保存一覧を開く (<span id="deckCountBadge">0</span>)</button>
     <button type="button" class="btn sm primary kcs-detail-only" id="btnOpenPack" title="複数画像をまとめて読み込んで連番パックを一括制作します">📦 パック一括制作 (<span id="packCountBadge">0</span>)</button>
     <button type="button" class="btn sm active kcs-detail-only" id="btnToggleTips" title="各欄の初心者向けガイド・ヒント表示を切り替えます">💡 ヒント表示: ON</button>
@@ -2778,6 +2810,7 @@
           <span>アップロード画像をドット絵化する（Lv0: 〜64px・16色 / Lv2: 全オプション）</span>
         </label>
         <div class="kcs-tip-inline">ONにすると写真やイラストもレトロなドット絵になり、ホロ加工も統一感のある「ドットホロ」へ自動連動します。</div>
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="notePixelizerAdv" data-unlock-note-level="2" style="display:none;">💡 長辺80〜128px・32/64色や4×4ディザを選ぶと、写真やイラストの階調を保った高精細ドット絵を作れます。</div>
         <div class="row3" id="pixelizeControls">
           <div class="field">
             <label>長辺ドット</label>
@@ -2815,7 +2848,7 @@
         <span>2. テンプレート＆ホロ（バッジ階層連動）</span>
         <span class="status-badge" id="activeStyleBadge">通常型 / キラなし</span>
       </div>
-      <div class="kcs-tip-bar">💡 カードの見た目（通常／全面フルアート／視差イマーシブ）と光り方を選びます。Lv0でも虹色ホロのURカードを作れます！</div>
+      <div class="kcs-tip-bar">💡 カードの見た目（通常／全面フルアート／視差イマーシブ）と光り方を選びます。Lv0でも虹色ホロのSRカードまで作れます！</div>
       <div class="field">
         <label>テンプレート（見せ方の型）</label>
         <div class="opt-grid" id="templateGrid">
@@ -2840,14 +2873,15 @@
             <span>ドラッグで角度別スプライト(angle_0〜6)が回転＋専用制作</span>
           </button>
         </div>
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteTemplateFullart" data-unlock-note-level="1" style="display:none;">💡 フルアート型はイラストをカード端まで全面表示し、文字や枠を半透明帯に収めてホロとレリーフを引き立てます。</div>
       </div>
-      <div class="sub-panel kcs-detail-only" id="turntablePanel" style="display:none; border-color:rgba(255,217,77,0.42);">
+      <div class="sub-panel" id="turntablePanel" style="display:none; border-color:rgba(255,217,77,0.42);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">🔄 Lv4+ 回転型ターンテーブル（angle_0〜6）</strong>
           <span class="status-badge ok" id="turntableStatusBadge">angle_0 / 7 (0°) [仮アングル]</span>
         </div>
-        <div style="font-size:10.5px; color:var(--muted); line-height:1.45;">
-          カードを左右ドラッグして角度を回転させます。<b>angle_0〜6</b> の実スプライトを一括読込するか、未読込時は現在の画像から仮7アングルを自動生成します。
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteTurntable" data-unlock-note-level="4" style="display:none;">
+          💡 角度の違う画像7枚を読み込むと、ドラッグでキャラを回して見せられます。多角度の素材用です（未読込時は現在の画像から仮7アングルも生成可）。
         </div>
         <div class="field">
           <label><span>手動アングル確認</span><span id="valTurntableAngle">angle_0 (0°)</span></label>
@@ -2860,13 +2894,16 @@
           <input type="file" id="turntableAnglesInput" class="hidden-file" accept="image/*" multiple />
         </div>
       </div>
-      <div class="sub-panel kcs-detail-only" id="immersiveLayersPanel" style="display:none; border-color:rgba(167,112,239,0.38);">
+      <div class="sub-panel" id="immersiveLayersPanel" style="display:none; border-color:rgba(167,112,239,0.38);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:11.5px;">🌌 イマーシブ多層素材（L0世界 / L1粒子 / L2キャラ / L3前景）</strong>
           <span class="lvl-tag free" id="tagImmersivePanel">Lv2〜3</span>
         </div>
-        <div style="font-size:10.5px; color:var(--muted); line-height:1.45;">
-          セクション1の透過/B2切り抜きキャラを <b>L2手前</b> に浮かせ、背後の世界（画像 or 動画）を <b>L0 (115%オーバースキャン)</b> に設定できます。未設定時は主素材または宇宙背景を使用します。
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteImmersive" data-unlock-note-level="2" style="display:none;">
+          💡 透過キャラをL2手前に浮かせ、下のボタンからL0世界背景（画像/動画）とL3前景PNGを設定して多層視差カードを作れます。
+        </div>
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteWorldin" data-unlock-note-level="3" style="display:none;">
+          💡 ワールドインではカード枠を消去し、L0世界を大きく広げた全画面没入ビューと最小UIで世界観を鑑賞できます。
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn sm primary" id="btnPickLayerBg" title="キャラの奥（L0層）に敷く風景画像やループ動画を選びます">🌄 L0 世界背景を設定 (画像/動画)</button>
@@ -2932,6 +2969,7 @@
           <button type="button" class="theme-pill-btn" data-cosmos-theme="cyber"><span class="theme-swatch" style="background:linear-gradient(135deg,#a5fff8,#00e5ff,#2962ff);"></span>サイバーシアン</button>
           <button type="button" class="theme-pill-btn" data-cosmos-theme="sakura"><span class="theme-swatch" style="background:linear-gradient(135deg,#ffe6f2,#ff85b3,#c77dff);"></span>さくらピンク</button>
         </div>
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteCosmosTheme" data-unlock-note-level="2" style="display:none;">💡 「コスモス / 箔ラメ」ホロと4種の色テーマを組み合わせて、キャラの雰囲気に合う光の反射色を選べます。</div>
       </div>
       <div id="cosmosDensityField" class="field kcs-detail-only">
         <label>
@@ -2946,6 +2984,7 @@
           <span id="lblDensityMin">少 0%（光沢のみ）</span>
           <span id="lblDensityMax">多 200%（高密度キラキラ）</span>
         </div>
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteCosmosDensity" data-unlock-note-level="2" style="display:none;">💡 ホロの光の量（密度）と下のスライダーで粒の細かさを調整し、繊細な微細箔から大粒ラメまで作り分けられます。</div>
       </div>
       <div id="cosmosGranularityField" class="field kcs-detail-only">
         <label>
@@ -2975,6 +3014,7 @@
           <button type="button" class="theme-pill-btn" data-frame-style="gold">ゴールド刻印 <span class="lvl-tag" id="tagFrameGold">Lv2</span></button>
           <button type="button" class="theme-pill-btn" data-frame-style="prismatic">プリズマ光彩 <span class="lvl-tag" id="tagFramePrismatic">Lv2</span></button>
         </div>
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteFrameMetallic" data-unlock-note-level="1" style="display:none;">💡 メタリック枠でカード外周に金属の光沢を加えられます（Lv2以上ならゴールド刻印・プリズマ光彩も選択可）。</div>
       </div>
       <div id="holoNoteLine" class="status-badge" style="display:none;"></div>
     </div>
@@ -2998,13 +3038,14 @@
       </div>
       <div class="row">
         <div class="field">
-          <label><span>レアリティ（構成連動）</span><span class="cap-badge" id="rarityAllowedBadge">許可: N</span></label>
+          <label><span>レアリティ（構成連動）</span><span style="display:inline-flex; align-items:center; gap:4px;"><span class="cap-badge" id="rarityAllowedBadge">許可: N</span><span class="lvl-tag locked" id="tagRarityUr">UR: Lv1 🔒</span></span></label>
           <select id="selRarity">
             <option value="N">N（ノーマル）</option>
             <option value="R">R（レア）</option>
             <option value="SR">SR（スーパーレア）</option>
             <option value="UR" selected>UR（ウルトラレア）</option>
           </select>
+          <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteRarityUr" data-unlock-note-level="1" style="display:none;">💡 URを選ぶとHP最大999・ダメージ最大500の高ステータスと最上位のホロ演出が使えます。</div>
         </div>
         <div class="field">
           <label><span>HP</span><span class="cap-badge" id="hpCapBadge">上限: 120</span></label>
@@ -3020,8 +3061,8 @@
             <span class="lvl-tag" id="tagCustomRarity">Lv4</span>
           </span>
         </div>
-        <div style="font-size:10.5px; color:var(--muted); line-height:1.45;">
-          表示名のみカスタム表記に差し替えます（HP/ダメージ上限・ホロ粒度・解禁判定は実態ランクに連動）。
+        <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteCustomRarity" data-unlock-note-level="4" style="display:none;">
+          💡 HP/ダメ上限やホロ粒度は実態ランクのまま、カード上のレア表記だけを「SSR」「HUR」など好きな表示名に差し替えられます。
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <input type="text" id="inpCustomRarityLabel" maxlength="12" placeholder="このカードの表示名 (例: SSR / HUR)" style="flex:1; min-width:140px;" />
@@ -3141,6 +3182,7 @@
             </label>
             <span class="lvl-tag locked" id="tagFreeSerial">Lv3 🔒</span>
           </div>
+          <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteFreeSerial" data-unlock-note-level="3" style="display:none;">💡 ONにすると自動採番の代わりに、任意の通し番号（例: 001/100）を手入力して刻印できます。</div>
           <div id="serialRuleHint" style="font-size:10px; color:var(--muted); line-height:1.35;">
             採番ルール: PNGまたは単体HTMLを書き出すごとに端末カウンタが +1 され、番号が自動刻印されます。
           </div>
@@ -3162,6 +3204,7 @@
         </label>
         <span class="lvl-tag locked" id="tagToolCredit">Lv3 🔒</span>
       </div>
+      <div class="kcs-tip-bar kcs-tip-always kcs-unlocked-note" id="noteHideToolCredit" data-unlock-note-level="3" style="display:none;">💡 ONにするとカード下端の「KIRA CARD STUDIO」固定表記を隠し、配布や鑑賞用にスッキリ仕上げられます。</div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:4px; border-top:1px solid rgba(255,255,255,0.06);">
         <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; cursor:pointer; color:#dcd4ff;">
           <input type="checkbox" id="chkWebFont" checked />
@@ -3338,7 +3381,7 @@
     </p>
     <div class="kcs-tip-bar kcs-tip-always" id="unlockKeySourceTip">
       <b>💡 鍵（合言葉）はどこで手に入る？</b><br>
-      ・<b>無料（Lv0）のままでも</b>、通常型・虹色ホロ（UR可）・簡易ピクセル化・PNG／単体HTML書き出し・パック一括制作をすべて使えます。<br>
+      ・<b>無料（Lv0）のままでも</b>、通常型・虹色ホロ（SRまで）・簡易ピクセル化・PNG／単体HTML書き出し・パック一括制作をすべて使えます。<br>
       ・<b>Lv1〜Lv5の解禁合言葉</b>は、<b>作者（Tosh1）がバッジ取得者へ毎月 DM で個別にお送りしています</b>。受け取った今月の合言葉を下の入力欄へ貼り付けて「解禁」を押してください（<code>.enc</code> パックがある場合もここから読み込めます）。<br>
       ・<b>毎月の自動切替</b>：合言葉は<b>毎月1日（日本時間 0:00）に自動で切り替わり</b>、前月以前の合言葉では新しく解禁できなくなります（※既に書き出した PNG／単体HTML カードは月が替わっても使い続けられます／端末保持済みの Lv1〜Lv5 は月初7日まで継続猶予）。
     </div>
@@ -3364,6 +3407,7 @@
         <span>この端末では解禁状態を保持する（端末内 localStorage のみ・生パス非保存 / 月替わり後は再入力が必要）</span>
       </label>
       <div id="unlockMsg" style="font-size:11.5px; color:var(--muted);"></div>
+      <div class="sub-panel kcs-unlock-explain-panel" id="unlockExplainPanel" style="display:none;"></div>
       <div id="masterDevModalMount"></div>
       <details class="kcs-tip-details kcs-tip-always" id="ownerVaultDetails" style="margin-top:4px;">
         <summary>🔐 制作者（オーナー）向け：今月の配布キー取得</summary>
@@ -3927,13 +3971,38 @@
   };
 
   const TIER_CONFIG = [
-    { level: 0, publicLabel: "Lv0 無料（誰でも）", title: "通常型 ＋ 虹色ホロ（UR可）＋ ピクセル化（簡易版）", implementedInV1: true, note: "通常型・キラなし／虹色ホロ（R〜UR）・ピクセル化簡易版（〜64px・16色）・PNG/HTML書出・パック制作対応" },
-    { level: 1, publicLabel: "Lv1（バッジ1以上）", title: "フルアート型 ＋ メタリック枠", implementedInV1: true, note: "全面100%ブリードのフルアート型（レリーフ凹凸質感つき）＋ メタリックフレーム" },
+    { level: 0, publicLabel: "Lv0 無料（誰でも）", title: "通常型 ＋ 虹色ホロ（SRまで）＋ ピクセル化（簡易版）", implementedInV1: true, note: "通常型・キラなし／虹色ホロ（R〜SR）・ピクセル化簡易版（〜64px・16色）・PNG/HTML書出・パック制作対応" },
+    { level: 1, publicLabel: "Lv1（バッジ1以上）", title: "URレアリティ解禁 ＋ フルアート型 ＋ メタリック枠", implementedInV1: true, note: "URレアリティ選択解禁（HP最大999・ダメ最大500）＋ 全面100%ブリードのフルアート型（レリーフ凹凸質感つき）＋ メタリックフレーム" },
     { level: 2, publicLabel: "Lv2（バッジ2以上）", title: "イマーシブ（ライト）＋ コスモス／滑らか箔ホロ ＋ ピクセル化（高度版）", implementedInV1: true, engineId: IMMERSIVE_ENGINE_CONFIG.engineId, packGrade: "light", note: "枠内4層視差イマーシブ・コスモス／滑らかラメ箔ホロ（粒度・色テーマ）・ゴールド／プリズマ枠・ピクセル化高度版（〜128px・64色・4×4ディザ）" },
     { level: 3, publicLabel: "Lv3（バッジ3以上）", title: "イマーシブ（ワールドイン完全版）＋ 端クレジット非表示・番号自由編集", implementedInV1: true, engineId: IMMERSIVE_ENGINE_CONFIG.engineId, packGrade: "worldin", note: "枠消去・全画面オーバースキャン没入（自律ドリフト＋最小HUD）＋ カード端固定表記非表示・番号自由編集" },
     { level: 4, publicLabel: "Lv4（バッジ4以上）", title: "全機能解禁：回転型ターンテーブル ＋ カスタムレア度名", implementedInV1: true, note: "Lv0〜4全機能解放：角度別スプライト(angle_0〜6)ドラッグ回転ターンテーブル ＋ カスタムレア度名（SSR / HUR 等）" },
     { level: 5, publicLabel: "Lv5（バッジ5）", title: "全機能解禁 ＋ 一点物・専用制作枠", implementedInV1: true, note: "Lv4までの全機能を制限なく利用可能（最上位バッジ・一点物／専用制作アセット対応枠）" }
   ];
+
+  const FEATURE_UNLOCK_GUIDES = {
+    1: [
+      { title: "UR（ウルトラレア）選択解禁", body: "HP最大999・ダメージ最大500の高ステータスと最上位ホロ演出が使えます。セクション3の「レアリティ」から「UR」を選んでください。" },
+      { title: "フルアート型テンプレート", body: "イラストをカードの端まで全面表示し、文字帯を半透明にしてホロと凹凸レリーフを引き立てます。セクション2の「テンプレート」から選びます。" },
+      { title: "メタリックフレーム", body: "カード外周を金属調のフレームで引き締められます。セクション2（詳細モード）の「カードフレームデザイン」から選択します。" }
+    ],
+    2: [
+      { title: "コスモス／滑らかラメ箔ホロ（色テーマ・密度・粒度）", body: "イラスト向け滑らかラメ箔やドット向け宇宙ホロ、4種の色テーマと光の密度・粒サイズを調整できます。セクション2「ホロ加工」から「コスモス / 箔ラメ」を選びます。" },
+      { title: "イマーシブ（ライト）多層視差", body: "背景(L0)・光粒子(L1)・手前キャラ(L2)・前景(L3)の立体視差カードを作れます。セクション2「イマーシブ（ライト）」を選ぶと専用レイヤー設定が開きます。" },
+      { title: "ピクセル化（高度版：最大128px・64色・4×4ディザ）", body: "より細密なドット数や豊かな発色、滑らかな4×4ディザ変換を使えます。セクション1（詳細モード）の「ピクセル化入力処理」から切り替えます。" },
+      { title: "ゴールド刻印／プリズマ光彩フレーム", body: "豪華な金箔風や虹色にきらめく特殊フレームが使えます。セクション2（詳細モード）の「カードフレームデザイン」から選びます。" }
+    ],
+    3: [
+      { title: "イマーシブ（ワールドイン完全版）", body: "カード枠を消してL0背景世界を大きく広げ、自律ドリフト付きの最小HUDで鑑賞できる没入テンプレートです。セクション2「テンプレート」から選びます。" },
+      { title: "通し番号の自由編集 ＆ 端固定クレジット非表示", body: "任意のシリアル番号の手入力と、カード下端の「KIRA CARD STUDIO」表記の非表示が使えます。セクション4（詳細モード）の各チェックをONにします。" }
+    ],
+    4: [
+      { title: "回転型ターンテーブル（angle_0〜6）", body: "角度の違う画像7枚を読み込むと、ドラッグでキャラを回して見せられます。多角度の素材用です。セクション2「回転型ターンテーブル」を選び、angle_0〜6画像を設定します。" },
+      { title: "カスタムレア度名（SSR・HUR等の改名・追加）", body: "HP/ダメ上限やホロ粒度は実態ランクのまま、カード上のレア表記をSSRやHUR等の好きな名前へ変更できます。セクション3（詳細モード）「カスタムレア名」欄から設定します。" }
+    ],
+    5: [
+      { title: "全機能フル解放（一点物・専用制作枠）", body: "Lv1〜Lv4までのすべてのテンプレート・ホロ加工・フレーム・カスタム表記を制限なく組み合わせて制作・書き出しできます。各パネルに表示された解禁メモも活用してください。" }
+    ]
+  };
 
   const TURNTABLE_ASSET_CONTRACT = {
     version: "kcs-turntable-v1",
@@ -3951,6 +4020,7 @@
     holoRainbow: 0,
     pixelateBasic: 0,
     framePlain: 0,
+    rarityUr: 1,
     templateFullart: 1,
     frameMetallic: 1,
     holoCosmos: 2,
@@ -4925,7 +4995,7 @@
   function getDefaultHoloDotScale(tpl, isPixelized = false, holoFinish = null) {
     if (holoFinish === "smooth") return 0.55;
     if (isPixelized) return 1.00;
-    return (tpl === "fullart" || tpl === "immersive" || tpl === "worldin") ? 0.55 : 1.00;
+    return (tpl === "fullart" || tpl === "immersive" || tpl === "worldin" || tpl === "turntable") ? 0.55 : 1.00;
   }
 
   /* =========================================================
@@ -5567,8 +5637,11 @@
 
         for (let k = 0; k < stampList.length; k++) {
           const spx = stampList[k];
-          const px = ((cx + spx[0]) % W + W) % W;
-          const py = ((cy + spx[1]) % H + H) % H;
+          const rawPx = cx + spx[0];
+          const rawPy = cy + spx[1];
+          if (isFrame && (rawPx < 0 || rawPx >= W || rawPy < 0 || rawPy >= H)) continue;
+          const px = (rawPx % W + W) % W;
+          const py = (rawPy % H + H) % H;
           const bayer = (COSMOS_BAYER4[py & 3][px & 3] + 0.5) / 16;
           const scaled = shapeEnergy * 4.0;
           const floorStep = Math.floor(scaled);
@@ -5944,12 +6017,24 @@
           const m = edgeMotifs[i];
           const nd = Math.max(0, 0.55 + (m.flakeTiltX * frame.N[0] + m.flakeTiltY * frame.N[1]) * 1.4);
           const energy = Math.min(1, Math.pow(nd, 4) * 1.15);
-          if (energy < 0.25 && !peakBoost) continue;
-          const hIdx = (m.hueShift + Math.round(pxNorm * 6) + 12) % 12;
+          const smoothGate = peakBoost ? 1 : Math.max(0, Math.min(1, (energy - 0.12) / 0.22));
+          if (smoothGate <= 0.01) continue;
+          const rawHueShift = pxNorm * 6;
+          const hStep0 = Math.floor(rawHueShift);
+          const hFrac = rawHueShift - hStep0;
+          const hIdx0 = ((m.hueShift + hStep0) % 12 + 12) % 12;
+          const hIdx1 = (hIdx0 + 1) % 12;
+          const baseAlpha = Math.min(0.78, energy * smoothGate * (0.45 + 0.40 * finenessNorm));
           const mx = (m.x / 170) * W, my = (m.y / 238) * H;
           const r = (1.6 + finenessNorm * 3.4) * (W / 340);
-          ctx.globalAlpha = Math.min(0.78, energy * (0.45 + 0.40 * finenessNorm));
-          ctx.drawImage(stamps.bokeh[hIdx], mx - r, my - r, r * 2, r * 2);
+          if (hFrac < 0.99) {
+            ctx.globalAlpha = baseAlpha * (1 - hFrac);
+            ctx.drawImage(stamps.bokeh[hIdx0], mx - r, my - r, r * 2, r * 2);
+          }
+          if (hFrac > 0.01) {
+            ctx.globalAlpha = baseAlpha * hFrac;
+            ctx.drawImage(stamps.bokeh[hIdx1], mx - r, my - r, r * 2, r * 2);
+          }
         }
       }
       ctx.restore();
@@ -5983,13 +6068,26 @@
       const ndoth = Math.max(0, ((m.flakeTiltX / nmLen) * hLx + (m.flakeTiltY / nmLen) * hLy + (1 / nmLen) * hLz) / hLen);
       let energy = Math.pow(ndoth, 12);
       if (peakBoost) energy = Math.max(energy, (i % 3 === 0) ? 0.95 : 0.45);
-      if (energy < 0.35) continue;
-      const rgb = hues12[(m.hueShift + Math.round(pxNorm * 6)) % 12];
-      const pts = (energy > 0.82 && m.flarePixels) ? m.flarePixels : m.pixels;
+      const dotGate = peakBoost ? 1 : Math.max(0, Math.min(1, (energy - 0.18) / 0.24));
+      if (dotGate <= 0.01) continue;
+      const effEnergy = energy * dotGate;
+      const rawHueShift = pxNorm * 6;
+      const hStep0 = Math.floor(rawHueShift);
+      const hFrac = rawHueShift - hStep0;
+      const h0 = ((m.hueShift + hStep0) % 12 + 12) % 12;
+      const h1 = (h0 + 1) % 12;
+      const c0 = hues12[h0], c1 = hues12[h1];
+      const rgb = [
+        Math.round(c0[0] + (c1[0] - c0[0]) * hFrac),
+        Math.round(c0[1] + (c1[1] - c0[1]) * hFrac),
+        Math.round(c0[2] + (c1[2] - c0[2]) * hFrac)
+      ];
+      const pts = (effEnergy > 0.82 && m.flarePixels) ? m.flarePixels : m.pixels;
       const mx = Math.round(m.x * sx), my = Math.round(m.y * sy);
       for (let k = 0; k < pts.length; k++) {
-        const px = ((mx + pts[k][0]) % W + W) % W;
-        const py = ((my + pts[k][1]) % H + H) % H;
+        const px = mx + pts[k][0];
+        const py = my + pts[k][1];
+        if (px < 0 || px >= W || py < 0 || py >= H) continue;
         const idx = (py * W + px) * 4;
         const lift = energy > 0.78 ? 140 : 40;
         data[idx] = Math.min(255, rgb[0] + lift);
@@ -7404,7 +7502,7 @@
         x = clampNum(Math.round((50 + ((cxClamped - boxW * 0.5) / pl.panRangeX) * 50) * 2) / 2, 0, 100);
       }
       const targetTop = hasTrans
-        ? ((state.rarityRowStyle === "off" || runtime.uiMode === "simple") ? 50 : 66)
+        ? (state.rarityRowStyle === "off" ? 50 : 66)
         : 0;
       let rawCy = targetTop - (v0 - 0.5) * pl.drawH;
       if (!hasTrans) {
@@ -7427,7 +7525,7 @@
         x = clampNum(Math.round((50 + ((cxClamped - boxW * 0.5) / pl.panRangeX) * 50) * 2) / 2, 0, 100);
       }
       const targetTop = hasTrans
-        ? ((state.rarityRowStyle === "off" || runtime.uiMode === "simple") ? 50 : 66)
+        ? (state.rarityRowStyle === "off" ? 50 : 66)
         : 0;
       let rawCy = targetTop - (v0 - 0.5) * pl.drawH;
       if (!hasTrans && pl.drawH >= boxH) {
@@ -7929,10 +8027,12 @@
       else if (prevIdx < minIdx) nextRarity = rule.defaultRarity;
       else nextRarity = rule.defaultRarity;
     } else if (mode === "compositionChange") {
-      // Auto-follow upward if the new composition's default rarity exceeds current
+      // Auto-follow upward if the new composition's default rarity exceeds current (cap at SR while Lv0)
+      const hasUrGate = PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr);
+      const targetDef = (!hasUrGate && rule.defaultRarity === "UR") ? "SR" : rule.defaultRarity;
       const curIdx = RARITY_ORDER.indexOf(prevRarity);
-      const defIdx = RARITY_ORDER.indexOf(rule.defaultRarity);
-      if (defIdx > curIdx) nextRarity = rule.defaultRarity;
+      const defIdx = RARITY_ORDER.indexOf(targetDef);
+      if (defIdx > curIdx) nextRarity = targetDef;
     }
 
     card.rarity = nextRarity;
@@ -8267,8 +8367,8 @@
     const cosmosFrame = effHolo === "cosmos" ? `<canvas class="cosmos-canvas cosmos-frame-canvas"></canvas>` : "";
     const rainbowGlitter = effHolo === "rainbow" ? `<canvas class="rainbow-frame-glitter"></canvas>` : "";
     const isImmersiveTpl = (effTpl === "immersive" || effTpl === "worldin");
-    const fullartFoilOverlay = ((effTpl === "fullart" || isImmersiveTpl) && effHolo === "cosmos") ? `<canvas class="fullart-foil-canvas"></canvas>` : "";
-    const fullartRelief = (effTpl === "fullart") ? `<canvas class="fullart-relief-canvas"></canvas>` : "";
+    const fullartFoilOverlay = ((effTpl === "fullart" || isImmersiveTpl || effTpl === "turntable") && effHolo === "cosmos") ? `<canvas class="fullart-foil-canvas"></canvas>` : "";
+    const fullartRelief = (effTpl === "fullart" || effTpl === "turntable") ? `<canvas class="fullart-relief-canvas"></canvas>` : "";
     const floatCls = (!forExport && (!runtime.animFloat || runtime.positionEditMode || effTpl === "fullart" || isImmersiveTpl)) ? "" : " is-floating";
     const spriteStyle = `left:${placement.cx.toFixed(2)}px;top:${placement.cy.toFixed(2)}px;width:${placement.drawW.toFixed(2)}px;height:${placement.drawH.toFixed(2)}px;transform:translate(-50%,-50%);`;
     const isVideo = !!mediaOpts.isVideo;
@@ -8391,7 +8491,6 @@
       const ttPill = (effTpl === "turntable" && ttList)
         ? `<div class="turntable-angle-pill">⟳ angle_${ttIdx}/${ttList.length} · ${ttDeg}°${mediaOpts.turntableIsPlaceholder ?? runtime.turntable.isPlaceholder ? " [仮]" : ""}</div>`
         : "";
-      const ttOverlay = effTpl === "cosmos" ? "" : fullartFoilOverlay;
       const ttSprite = ttList
         ? `<img class="sprite turntable-sprite" src="${ttList[ttIdx] || imgSrc}" alt="${escapeHtml(card.name)}" style="${spriteStyle}" />`
         : spriteHtml;
@@ -8734,16 +8833,6 @@
     if (runtime.artKind === "video") return true;
     const isTrans = !!(runtime.artBbox && runtime.artBbox.hasTransparency) || !!runtime.chroma.enabled;
     return !isTrans;
-  }
-
-  function applySimpleModeCardMask(card) {
-    if (runtime.uiMode !== "simple") return card;
-    const c = cloneCard(card);
-    c.types = [];
-    c.flavor = "";
-    c.rarityRowStyle = "off";
-    c.rarityLabel = "";
-    return c;
   }
 
   function applyLiveSpritePositionOnly() {
@@ -9652,8 +9741,7 @@
       : (layerBgIsImg ? runtime.layerBgDataUrl : (typeof state.layers?.bg === "string" && state.layers.bg ? state.layers.bg : null));
     const layerFgSrc = runtime.layerFgDataUrl || (typeof state.layers?.fg === "string" && state.layers.fg ? state.layers.fg : null);
 
-    const renderCardObj = applySimpleModeCardMask(state);
-    cardEl.innerHTML = buildCardInnerHtml(renderCardObj, tpl, holo, mediaSrc, placement, false, {
+    cardEl.innerHTML = buildCardInnerHtml(state, tpl, holo, mediaSrc, placement, false, {
       isVideo: artIsVideo && !layerBgIsVideo,
       isGif: artIsGif,
       layerBgSrc,
@@ -9969,7 +10057,7 @@
       runtime.metrics.pipSkipCount++;
       return;
     }
-    const pipCardObj = applySimpleModeCardMask(cloneCard(state));
+    const pipCardObj = cloneCard(state);
     enforceCardRules(pipCardObj, { mode: "import", preserveSerial: true });
     renderCardToPngCanvas(pipCardObj, tpl, holo, spriteDrawable, {
       scale: 1.0,
@@ -10136,21 +10224,29 @@
     setIfNotFocused($("inpId"), state.id || "");
     setIfNotFocused($("inpName"), state.name || "");
 
+    const hasUrGate = PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr);
     const rDisp = getEffectiveRarityDisplay(state, rarity);
     const selR = $("selRarity");
     if (selR) {
       Array.from(selR.options).forEach(opt => {
-        const ok = rule.allowed.includes(opt.value);
+        const compOk = rule.allowed.includes(opt.value);
+        const gateOk = opt.value !== "UR" || hasUrGate;
+        const ok = compOk && gateOk;
         opt.disabled = !ok;
         const baseCap = RARITY_CAPS[opt.value];
         if (baseCap) {
           const rn = PackUnlockManager.isUnlocked(FEATURE_GATES.customRarityNames)
             ? String(runtime.customRarityPrefs?.rankRenames?.[opt.value] || "").trim()
             : "";
-          opt.textContent = rn ? `${rn}（実態:${opt.value}）` : baseCap.label;
+          const baseTxt = rn ? `${rn}（実態:${opt.value}）` : baseCap.label;
+          opt.textContent = (opt.value === "UR" && !hasUrGate) ? `${baseTxt}（Lv1 🔒）` : baseTxt;
         }
       });
       selR.value = rarity;
+    }
+    if ($("tagRarityUr")) {
+      $("tagRarityUr").textContent = hasUrGate ? "UR: Lv1 OK" : "UR: Lv1 🔒";
+      $("tagRarityUr").className = "lvl-tag " + (hasUrGate ? "free" : "locked");
     }
 
     const inpHp = $("inpHp");
@@ -10232,11 +10328,11 @@
     });
 
     // Immersive Layers & Turntable UI sync
-    const showImmPanel = (state.template === "immersive" || state.template === "worldin" || eff.tpl === "immersive" || eff.tpl === "worldin");
+    const showImmPanel = (eff.tpl === "immersive" || eff.tpl === "worldin");
     if ($("immersiveLayersPanel")) {
       $("immersiveLayersPanel").style.display = showImmPanel ? "flex" : "none";
     }
-    const showTurntablePanel = (state.template === "turntable" || eff.tpl === "turntable");
+    const showTurntablePanel = (eff.tpl === "turntable");
     if ($("turntablePanel")) {
       $("turntablePanel").style.display = showTurntablePanel ? "flex" : "none";
     }
@@ -10279,14 +10375,23 @@
     }
 
     // Rarity & Cap UI badges
+    const selectableAllowed = rule.allowed.filter(r => r !== "UR" || hasUrGate);
     if ($("rarityRuleBadge")) {
-      const allowedStr = rule.allowed.join(" / ");
-      $("rarityRuleBadge").textContent = rule.allowed.length === 1
-        ? `構成連動: ${allowedStr} 固定`
-        : `構成連動: ${allowedStr} 可`;
+      if (!hasUrGate && rule.allowed.includes("UR")) {
+        $("rarityRuleBadge").textContent = `構成連動: ${selectableAllowed.join(" / ")} 可（URはLv1 🔒）`;
+      } else {
+        const allowedStr = rule.allowed.join(" / ");
+        $("rarityRuleBadge").textContent = rule.allowed.length === 1
+          ? `構成連動: ${allowedStr} 固定`
+          : `構成連動: ${allowedStr} 可`;
+      }
     }
     if ($("rarityAllowedBadge")) {
-      $("rarityAllowedBadge").textContent = `許可: ${rule.allowed.join("/")}`;
+      $("rarityAllowedBadge").textContent = (!hasUrGate && rarity === "UR")
+        ? "UR表示中（選択はLv1 🔒）"
+        : ((!hasUrGate && rule.allowed.includes("UR"))
+          ? `許可: ${selectableAllowed.join("/")}（UR: Lv1 🔒）`
+          : `許可: ${rule.allowed.join("/")}`);
     }
     if ($("hpCapBadge")) $("hpCapBadge").textContent = `上限: ${caps.maxHp} (${rarity})`;
     if ($("move1DmgCapBadge")) $("move1DmgCapBadge").textContent = `上限: ${caps.maxDmg}`;
@@ -10356,6 +10461,14 @@
           </div>
         </div>`;
     }
+  }
+
+  function syncUnlockedFeatureNotes() {
+    document.querySelectorAll("[data-unlock-note-level]").forEach(el => {
+      const reqLvl = Number(el.dataset.unlockNoteLevel || "0");
+      const ok = PackUnlockManager.isUnlocked(reqLvl);
+      el.style.display = ok ? "block" : "none";
+    });
   }
 
   function updateOptionButtonsUI() {
@@ -10592,6 +10705,7 @@
       btn.classList.toggle("selected", state.holo === h);
       btn.classList.toggle("locked", locked);
     });
+    syncUnlockedFeatureNotes();
 
     const effFrame = getEffectiveStyle(state).frameStyle;
     const frameObj = FRAME_STYLES[effFrame] || FRAME_STYLES.plain;
@@ -13448,7 +13562,7 @@
         const fgUrl = runtime.layerFgDataUrl || (typeof state.layers?.fg === "string" ? state.layers.fg : null);
         if (fgUrl) layerFgDrawable = await loadImgAsync(fgUrl);
       }
-      const exportCard = applySimpleModeCardMask(cloneCard(state));
+      const exportCard = cloneCard(state);
       let issuedTag = "";
       if (!isSerialManualActive(state)) {
         const issuedNum = consumeNextEditionNumber();
@@ -13588,7 +13702,7 @@
       ? computeFullArtFocusZone(targetCard.art, effW, effH, effBbox)
       : undefined;
 
-    const needsFoilEngine = (holo === "cosmos" || holo === "rainbow" || tpl === "fullart");
+    const needsFoilEngine = (holo === "cosmos" || holo === "rainbow" || tpl === "fullart" || tpl === "turntable");
     const skipFullartBgCosmos = isFullArtOpaqueCover(tpl);
     const parallaxScale = clampNum(Number(targetCard.layers?.parallaxScale ?? 1.0), 0.50, 1.50);
     const foilEngineBlock = (needsFoilEngine || isImmersiveTpl) ? `
@@ -13715,14 +13829,14 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#101018;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:${getCardFontStack()};padding:24px 12px;gap:14px}
   body.kcs-worldin-open{overflow:hidden}
-  .scene{perspective:1100px}
-  .scene.worldin-active{perspective:none;position:static}
-  .card{position:relative;width:340px;height:476px;border-radius:22px;transform-style:preserve-3d;transition:transform .25s ease;touch-action:pan-y;background:linear-gradient(160deg,#2a2140,#17122b 60%,#1d1836);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;user-select:none}
+  .scene{perspective:1100px;position:relative;width:340px;height:476px;flex-shrink:0}
+  .scene.worldin-active{perspective:none;position:static;width:auto;height:auto}
+  .card{position:relative;width:340px;height:476px;border-radius:22px;transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden;transition:transform .25s ease;touch-action:pan-y;background:linear-gradient(160deg,#2a2140,#17122b 60%,#1d1836);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;user-select:none}
   .card.is-tilting,.card.is-tilting .glare{transition:none!important}
   .card.tilt-locked{touch-action:none}
   .card[data-holo="none"]{background:linear-gradient(160deg,#232236,#141422 60%,#19192b)}
   .frame{position:absolute;inset:0;border-radius:22px;padding:7px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:8;pointer-events:none;overflow:hidden;transition:opacity .52s cubic-bezier(.22,1,.36,1),transform .52s cubic-bezier(.22,1,.36,1)}
-  .card[data-template="fullart"] .frame,.card[data-template="immersive"] .frame,.card[data-template="worldin"] .frame{padding:4px}
+  .card[data-template="fullart"] .frame,.card[data-template="immersive"] .frame,.card[data-template="worldin"] .frame,.card[data-template="turntable"] .frame{padding:4px}
   .card[data-holo="none"] .frame{background:linear-gradient(145deg,#7c859e,#b8c1d9 35%,#535b73 75%,#8f98b2)}
   .card[data-holo="rainbow"] .frame{background:conic-gradient(from var(--a,0deg),#ff5f6d,#ffc371,#f9f871,#7bf1a8,#4fc3f7,#b388ff,#ff5f6d);animation:spin 5s linear infinite}
   .card[data-holo="cosmos"] .frame{background:#141028}
@@ -13750,7 +13864,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   .rainbow-frame-glitter{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen;image-rendering:crisp-edges;image-rendering:pixelated}
   .fullart-foil-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen;image-rendering:crisp-edges;image-rendering:pixelated}
   .fullart-relief-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:soft-light;opacity:.72}
-  .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas{opacity:.36}
+  .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas,.card[data-template="turntable"][data-holo="none"] .fullart-relief-canvas{opacity:.36}
   .card[data-holo-finish="smooth"] .cosmos-canvas,.card[data-holo-finish="smooth"] .rainbow-frame-glitter,.card[data-holo-finish="smooth"] .fullart-foil-canvas{image-rendering:auto}
   .card.hide-frame-ghost .worldin-frame-ghost{display:none}
   .inner{position:absolute;inset:7px;border-radius:16px;overflow:hidden;background:linear-gradient(165deg,#241b3f,#120e24 70%);display:flex;flex-direction:column}
@@ -13843,12 +13957,12 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   .card[data-template="fullart"] .fa-top .rarity-row.style-stars,.card[data-template="immersive"] .fa-top .rarity-row.style-stars,.card[data-template="worldin"] .fa-top .rarity-row.style-stars,.card[data-template="turntable"] .fa-top .rarity-row.style-stars{padding:1px 0 0;min-height:12px}
   .card[data-template="fullart"] .fa-top .rarity-row.style-prism .rr-track,.card[data-template="immersive"] .fa-top .rarity-row.style-prism .rr-track,.card[data-template="worldin"] .fa-top .rarity-row.style-prism .rr-track,.card[data-template="turntable"] .fa-top .rarity-row.style-prism .rr-track{left:0;right:0}
   .card[data-template="fullart"] .fa-bottom,.card[data-template="immersive"] .fa-bottom,.card[data-template="worldin"] .fa-bottom,.card[data-template="turntable"] .fa-bottom{position:relative;z-index:5;margin:auto 7px 7px;padding:7px 10px 14px;border-radius:12px;background:linear-gradient(180deg,rgba(12,10,24,.42),rgba(8,6,18,.82));backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);flex-shrink:0;display:flex;flex-direction:column;transition:opacity .45s ease,transform .45s ease}
-  .card[data-template="fullart"].hide-tool-credit .fa-bottom,.card[data-template="immersive"].hide-tool-credit .fa-bottom,.card[data-template="worldin"].hide-tool-credit .fa-bottom{padding-bottom:7px}
-  .card[data-template="fullart"] .fa-bottom .type,.card[data-template="immersive"] .fa-bottom .type,.card[data-template="worldin"] .fa-bottom .type{margin:0}
-  .card[data-template="fullart"] .fa-bottom .moves,.card[data-template="immersive"] .fa-bottom .moves,.card[data-template="worldin"] .fa-bottom .moves{margin:5px 0 0}
-  .card[data-template="fullart"] .fa-bottom .move,.card[data-template="immersive"] .fa-bottom .move,.card[data-template="worldin"] .fa-bottom .move{padding:4px 2px}
-  .card[data-template="fullart"] .fa-bottom .flavor,.card[data-template="immersive"] .fa-bottom .flavor,.card[data-template="worldin"] .fa-bottom .flavor{margin:5px 0 0;font-size:10px;line-height:1.46}
-  .card[data-template="fullart"] .fa-bottom .foot,.card[data-template="immersive"] .fa-bottom .foot,.card[data-template="worldin"] .fa-bottom .foot{margin:5px 0 0}
+  .card[data-template="fullart"].hide-tool-credit .fa-bottom,.card[data-template="immersive"].hide-tool-credit .fa-bottom,.card[data-template="worldin"].hide-tool-credit .fa-bottom,.card[data-template="turntable"].hide-tool-credit .fa-bottom{padding-bottom:7px}
+  .card[data-template="fullart"] .fa-bottom .type,.card[data-template="immersive"] .fa-bottom .type,.card[data-template="worldin"] .fa-bottom .type,.card[data-template="turntable"] .fa-bottom .type{margin:0}
+  .card[data-template="fullart"] .fa-bottom .moves,.card[data-template="immersive"] .fa-bottom .moves,.card[data-template="worldin"] .fa-bottom .moves,.card[data-template="turntable"] .fa-bottom .moves{margin:5px 0 0}
+  .card[data-template="fullart"] .fa-bottom .move,.card[data-template="immersive"] .fa-bottom .move,.card[data-template="worldin"] .fa-bottom .move,.card[data-template="turntable"] .fa-bottom .move{padding:4px 2px}
+  .card[data-template="fullart"] .fa-bottom .flavor,.card[data-template="immersive"] .fa-bottom .flavor,.card[data-template="worldin"] .fa-bottom .flavor,.card[data-template="turntable"] .fa-bottom .flavor{margin:5px 0 0;font-size:10px;line-height:1.46}
+  .card[data-template="fullart"] .fa-bottom .foot,.card[data-template="immersive"] .fa-bottom .foot,.card[data-template="worldin"] .fa-bottom .foot,.card[data-template="turntable"] .fa-bottom .foot{margin:5px 0 0}
   .imm-stage{position:absolute;inset:0;z-index:1;overflow:hidden;background:#090717;pointer-events:none}
   .imm-layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
   .imm-l0{z-index:1;transform:translate3d(var(--imm-x0,0px),var(--imm-y0,0px),0) scale(1.15);transform-origin:center center}
@@ -14013,6 +14127,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     }
     scheduleDraw();
   }
+  const tiltRefRect = () => (scene ? scene.getBoundingClientRect() : card.getBoundingClientRect());
   card.addEventListener('pointerdown', e => {
     if (worldInActive) return;
     if (e.target && e.target.closest('[data-action], button')) return;
@@ -14022,23 +14137,26 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     isHovering = true;
     card.classList.add('is-tilting');
     card.classList.remove('is-effect-idle');
-    const r = card.getBoundingClientRect();
+    const r = tiltRefRect();
     if (r.width && r.height) {
       tilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, true, { immediateHolo: true });
     }
     if (isImmersiveTpl) startIdle();
   });
-  card.addEventListener('pointerenter', () => {
+  const hoverTarget = scene || card;
+  hoverTarget.addEventListener('pointerenter', () => {
     if (worldInActive) return;
     isHovering = true;
+    card.classList.add('is-tilting');
     card.classList.remove('is-effect-idle');
     if (isImmersiveTpl) startIdle();
   });
-  card.addEventListener('pointermove', e => {
+  hoverTarget.addEventListener('pointermove', e => {
     if (worldInActive) { worldInIgnoredTiltCount++; return; }
     isHovering = true;
+    card.classList.add('is-tilting');
     card.classList.remove('is-effect-idle');
-    const r = card.getBoundingClientRect();
+    const r = tiltRefRect();
     if (!r.width || !r.height) return;
     tilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, true);
     if (isImmersiveTpl) startIdle();
@@ -14048,7 +14166,9 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       try { if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId); } catch (_) {}
       activeTiltPointerId = null;
       isPointerTilting = false;
-      card.classList.remove('is-tilting');
+      if (e.pointerType !== 'mouse' || !isHovering) {
+        card.classList.remove('is-tilting');
+      }
       if (e.pointerType !== 'mouse') {
         isHovering = false;
         wakeUntil = 0;
@@ -14059,16 +14179,17 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   };
   card.addEventListener('pointerup', endPointerTilt);
   card.addEventListener('pointercancel', endPointerTilt);
-  card.addEventListener('pointerleave', () => {
+  hoverTarget.addEventListener('pointerleave', () => {
     if (isPointerTilting) return;
     isHovering = false;
     wakeUntil = 0;
+    card.classList.remove('is-tilting');
     if (!worldInActive) card.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
     syncVisibility();
   });
 
   const isImmersiveTpl = ${JSON.stringify(isImmersiveTpl)};
-  const needsIdle = ${JSON.stringify(holo === "cosmos" || holo === "rainbow" || tpl === "fullart" || isImmersiveTpl)};
+  const needsIdle = ${JSON.stringify(holo === "cosmos" || holo === "rainbow" || tpl === "fullart" || tpl === "turntable" || isImmersiveTpl)};
   let rafId = null, lastTs = 0, lastCosmosTs = 0;
   let inViewport = true, videoAutoPaused = false;
   let gyroEnabled = false, gyroHasReading = false;
@@ -14354,7 +14475,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     if (runtime.layerBgKind === "video" && !runtime.layerBgVideoDataUrl && runtime.layerBgVideoDataUrlPromise) {
       await runtime.layerBgVideoDataUrlPromise;
     }
-    const exportCard = applySimpleModeCardMask(cloneCard(state));
+    const exportCard = cloneCard(state);
     let issuedTag = "";
     if (!isSerialManualActive(state)) {
       const issuedNum = consumeNextEditionNumber();
@@ -14953,13 +15074,14 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   function buildPackRarityOptionsHtml(card) {
     const hasCustomR = PackUnlockManager.isUnlocked(FEATURE_GATES.customRarityNames);
     const customPresets = hasCustomR ? (runtime.customRarityPrefs?.presets || []) : [];
-    const hasLv1 = PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow);
+    const hasRainbow = PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow);
+    const hasUrGate = PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr);
     const baseOpts = RARITY_ORDER.map(r => {
-      const ok = r === "N" || hasLv1;
+      const ok = (r === "N" || hasRainbow) && (r !== "UR" || hasUrGate);
       const rnDisp = getEffectiveRarityDisplay({ rarity: r, rarityLabel: "" }, r);
       const labelTxt = rnDisp.isCustom ? `${rnDisp.badgeText} (${r})` : r;
       const sel = (!card.rarityLabel && card.rarity === r) ? " selected" : "";
-      return `<option value="${r}"${ok ? "" : " disabled"}${sel}>${escapeHtml(labelTxt)}${ok ? "" : " 🔒"}</option>`;
+      return `<option value="${r}"${ok ? "" : " disabled"}${sel}>${escapeHtml(labelTxt)}${ok ? "" : " (Lv1 🔒)"}</option>`;
     }).join("");
     const custOpts = customPresets.map(p => {
       const val = `CUSTOM:${p.rank}:${escapeHtml(p.label)}`;
@@ -15308,7 +15430,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       if (rkRaw !== undefined) {
         const rk = rkRaw.trim().toUpperCase();
         if (RARITY_CAPS[rk]) {
-          const okRank = (rk === "N") || PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow);
+          const okRank = ((rk === "N") || PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow)) && (rk !== "UR" || PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr));
           if (okRank && rk !== it.card.rarity) {
             applyRarityToPackItem(it, rk, it.card.rarityLabel || "");
           }
@@ -15406,11 +15528,12 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     updateStorageStatusBadges();
     if (bulkSel) {
       const curB = bulkSel.value || "N";
+      const hasUrGatePack = PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr);
       bulkSel.innerHTML = RARITY_ORDER.map(r => {
-        const ok = (r === "N") || PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow);
+        const ok = ((r === "N") || PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow)) && (r !== "UR" || hasUrGatePack);
         const disp = getEffectiveRarityDisplay({ rarity: r, rarityLabel: "" }, r);
         const lbl = disp.isCustom ? `${disp.badgeText} (${r})` : r;
-        return `<option value="${r}"${ok ? "" : " disabled"}>すべて ${escapeHtml(lbl)}${ok ? "" : " 🔒"}</option>`;
+        return `<option value="${r}"${ok ? "" : " disabled"}>すべて ${escapeHtml(lbl)}${ok ? "" : " (Lv1 🔒)"}</option>`;
       }).join("") + customPresets.map(p => `<option value="CUSTOM:${p.rank}:${escapeHtml(p.label)}">すべて ${escapeHtml(p.label)} (${p.rank})</option>`).join("");
       if (Array.from(bulkSel.options).some(o => o.value === curB && !o.disabled)) bulkSel.value = curB;
     }
@@ -16023,6 +16146,42 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     $("encPackStatus").textContent = st.pendingCount > 0
       ? `${st.pendingCount}件の.encパック読込済（復号済Lv${st.packLevel}）`
       : "Lv1〜Lv5の合言葉・マスターパスとも直接入力できます（.enc パック追加読込も可）";
+    const explainEl = $("unlockExplainPanel");
+    if (explainEl) {
+      const rng = runtime.lastUnlockRange;
+      if (rng && eff >= rng.toLevel && rng.toLevel >= rng.fromLevel) {
+        const items = [];
+        for (let lv = rng.fromLevel; lv <= rng.toLevel; lv++) {
+          const tierMeta = TIER_CONFIG.find(t => t.level === lv);
+          const guides = FEATURE_UNLOCK_GUIDES[lv] || [];
+          guides.forEach(g => {
+            items.push(`
+              <div class="kcs-unlock-explain-item">
+                <strong>【${escapeHtml(tierMeta ? tierMeta.publicLabel : `Lv${lv}`)}】${escapeHtml(g.title)}</strong>
+                <div>${escapeHtml(g.body)}</div>
+              </div>`);
+          });
+        }
+        if (items.length > 0) {
+          const rangeText = rng.fromLevel === rng.toLevel
+            ? `Lv${rng.toLevel}`
+            : `Lv${rng.fromLevel}〜Lv${rng.toLevel}`;
+          explainEl.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:12px; color:#90e0ff;">✨ ${escapeHtml(rangeText)} が新たに解禁されました（使い方ガイド）</strong>
+              <span class="lvl-tag free">現在 Lv${eff}</span>
+            </div>
+            ${items.join("")}`;
+          explainEl.style.display = "flex";
+        } else {
+          explainEl.innerHTML = "";
+          explainEl.style.display = "none";
+        }
+      } else {
+        explainEl.innerHTML = "";
+        explainEl.style.display = "none";
+      }
+    }
   }
 
   let activeOwnerVaultData = null;
@@ -16161,7 +16320,14 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     bindInput("inpName", v => { state.name = v; });
     $("selRarity").addEventListener("change", e => {
       const prevRarity = state.rarity;
-      state.rarity = e.target.value;
+      const nextVal = e.target.value;
+      if (nextVal === "UR" && !PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr)) {
+        e.target.value = RARITY_CAPS[prevRarity] ? prevRarity : "SR";
+        renderTierTableModal();
+        $("unlockModal").classList.add("open");
+        return;
+      }
+      state.rarity = nextVal;
       renderPreview({ prevRarity });
     });
     document.querySelectorAll("#rarityBadgeStyleRow .theme-pill-btn").forEach(btn => {
@@ -16589,6 +16755,10 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           const parts = val.split(":");
           rk = parts[1] || "SR";
           lbl = parts.slice(2).join(":");
+        } else if (rk === "UR" && !PackUnlockManager.isUnlocked(FEATURE_GATES.rarityUr)) {
+          renderTierTableModal();
+          $("unlockModal").classList.add("open");
+          return;
         }
         const hasCustomR = PackUnlockManager.isUnlocked(FEATURE_GATES.customRarityNames);
         for (let i = 0; i < runtime.pack.items.length; i++) {
@@ -17340,7 +17510,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     $("btnPresetKisaragi").addEventListener("click", () => {
       importCardJsonObject(cloneCard(KISARAGI_UR_DATA));
       $("previewHint").textContent = PackUnlockManager.isUnlocked(FEATURE_GATES.holoRainbow)
-        ? "KISARAGI UR を読み込みました（通常型・虹色ホロ・UR仕様。Lv0のままPNG/HTML書出できます）"
+        ? "KISARAGI UR を読み込みました（通常型・虹色ホロ・UR見本を表示中。新規UR選択はLv1解禁後から可）"
         : "KISARAGI UR を読み込みました（未解禁ティアのため利用可能スタイルで表示中）";
     });
 
@@ -17359,7 +17529,9 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     });
 
     // Pointer tilt, direct manipulation (position edit mode) & idle animation on card
+    const sceneEl = $("previewScene");
     const cardEl = $("previewCard");
+    const tiltRefRect = () => (sceneEl ? sceneEl.getBoundingClientRect() : cardEl.getBoundingClientRect());
     const pointers = new Map();
     let dragEditStart = null;
     let pinchEditStart = null;
@@ -17467,7 +17639,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         runtime.isHovering = true;
         cardEl.classList.add("is-tilting");
         cardEl.classList.remove("is-effect-idle");
-        const r = cardEl.getBoundingClientRect();
+        const r = tiltRefRect();
         if (r.width && r.height) {
           applyCardTilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, { immediateHolo: true });
         }
@@ -17495,38 +17667,16 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         };
       }
     });
-    cardEl.addEventListener("pointerenter", () => {
+    const hoverZoneEl = sceneEl || cardEl;
+    hoverZoneEl.addEventListener("pointerenter", () => {
       if (runtime.positionEditMode || runtime.worldInActive) return;
       runtime.isHovering = true;
+      cardEl.classList.add("is-tilting");
       cardEl.classList.remove("is-effect-idle");
       startIdleLoop();
     });
-    cardEl.addEventListener("pointermove", e => {
-      if (runtime.positionEditMode) {
-        if (!pointers.has(e.pointerId)) return;
-        pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
-        if (pointers.size === 2 && pinchEditStart) {
-          const p = getPinch();
-          const ratio = p.dist / Math.max(10, pinchEditStart.dist);
-          state.art.scale = clampNum(Math.round(pinchEditStart.scale * ratio * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
-          const dPct = deltaPxToArtDelta(p.midX - pinchEditStart.midX, p.midY - pinchEditStart.midY);
-          state.art.x = clampNum(Math.round((pinchEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
-          state.art.y = clampNum(Math.round((pinchEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
-          markManualArtAdjusted(true);
-          artMovedInDrag = true;
-          applyLiveSpritePositionOnly();
-          return;
-        }
-        if (dragEditStart && pointers.size === 1) {
-          const dPct = deltaPxToArtDelta(e.clientX - dragEditStart.clientX, e.clientY - dragEditStart.clientY);
-          state.art.x = clampNum(Math.round((dragEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
-          state.art.y = clampNum(Math.round((dragEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
-          markManualArtAdjusted(true);
-          artMovedInDrag = true;
-          applyLiveSpritePositionOnly();
-        }
-        return;
-      }
+    hoverZoneEl.addEventListener("pointermove", e => {
+      if (runtime.positionEditMode) return;
       if (runtime.worldInActive) {
         runtime.metrics.worldInIgnoredTiltCount++;
         return;
@@ -17536,11 +17686,37 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         setTurntableAngleIndex(turntableDragStart.startIdx + steps);
       }
       runtime.isHovering = true;
+      cardEl.classList.add("is-tilting");
       cardEl.classList.remove("is-effect-idle");
-      const r = cardEl.getBoundingClientRect();
+      const r = tiltRefRect();
       if (!r.width || !r.height) return;
       applyCardTilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
       startIdleLoop();
+    });
+    cardEl.addEventListener("pointermove", e => {
+      if (!runtime.positionEditMode) return;
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+      if (pointers.size === 2 && pinchEditStart) {
+        const p = getPinch();
+        const ratio = p.dist / Math.max(10, pinchEditStart.dist);
+        state.art.scale = clampNum(Math.round(pinchEditStart.scale * ratio * 100) / 100, MIN_ART_SCALE, MAX_ART_SCALE);
+        const dPct = deltaPxToArtDelta(p.midX - pinchEditStart.midX, p.midY - pinchEditStart.midY);
+        state.art.x = clampNum(Math.round((pinchEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
+        state.art.y = clampNum(Math.round((pinchEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
+        markManualArtAdjusted(true);
+        artMovedInDrag = true;
+        applyLiveSpritePositionOnly();
+        return;
+      }
+      if (dragEditStart && pointers.size === 1) {
+        const dPct = deltaPxToArtDelta(e.clientX - dragEditStart.clientX, e.clientY - dragEditStart.clientY);
+        state.art.x = clampNum(Math.round((dragEditStart.x + dPct.dxPct) * 2) / 2, 0, 100);
+        state.art.y = clampNum(Math.round((dragEditStart.y + dPct.dyPct) * 2) / 2, 0, 100);
+        markManualArtAdjusted(true);
+        artMovedInDrag = true;
+        applyLiveSpritePositionOnly();
+      }
     });
     cardEl.addEventListener("click", e => {
       if (runtime.positionEditMode) return;
@@ -17574,7 +17750,9 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
           try { if (cardEl.hasPointerCapture(e.pointerId)) cardEl.releasePointerCapture(e.pointerId); } catch (_) {}
           runtime.activeTiltPointerId = null;
           runtime.isPointerTilting = false;
-          cardEl.classList.remove("is-tilting");
+          if (e.pointerType !== "mouse" || !runtime.isHovering) {
+            cardEl.classList.remove("is-tilting");
+          }
           if (e.pointerType !== "mouse" && !runtime.worldInActive) {
             runtime.isHovering = false;
             runtime.interactionWakeUntil = 0;
@@ -17622,10 +17800,11 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
     cardEl.addEventListener("touchmove", e => {
       if (runtime.positionEditMode) e.preventDefault();
     }, { passive: false });
-    cardEl.addEventListener("pointerleave", () => {
+    hoverZoneEl.addEventListener("pointerleave", () => {
       if (runtime.isPointerTilting) return;
       runtime.isHovering = false;
       runtime.interactionWakeUntil = 0;
+      cardEl.classList.remove("is-tilting");
       if (!runtime.positionEditMode && !runtime.worldInActive) {
         cardEl.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
       }
@@ -17703,7 +17882,7 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       const isImmersiveTpl = (tpl === "immersive" || tpl === "worldin");
       if (runtime.worldInActive) return true;
       if (!runtime.animFloat) return false;
-      const needsFoil = (holo === "cosmos" || holo === "rainbow" || tpl === "fullart" || isImmersiveTpl);
+      const needsFoil = (holo === "cosmos" || holo === "rainbow" || tpl === "fullart" || tpl === "turntable" || isImmersiveTpl);
       if (!needsFoil) return false;
       const now = performance.now();
       if (isImmersiveTpl && runtime.isHovering) return true;
@@ -18233,7 +18412,19 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
       $("pngModalImg").removeAttribute("src");
     });
 
+    runtime.lastObservedUnlockLevel = PackUnlockManager.getEffectiveLevel();
+    runtime.lastUnlockRange = null;
     PackUnlockManager.onChange(() => {
+      const prevObsLvl = Number.isFinite(runtime.lastObservedUnlockLevel) ? runtime.lastObservedUnlockLevel : 0;
+      const nextObsLvl = PackUnlockManager.getEffectiveLevel();
+      if (!runtime.isRestoringPersistedUnlock) {
+        if (nextObsLvl > prevObsLvl) {
+          runtime.lastUnlockRange = { fromLevel: prevObsLvl + 1, toLevel: nextObsLvl };
+        } else if (nextObsLvl < prevObsLvl) {
+          runtime.lastUnlockRange = null;
+        }
+      }
+      runtime.lastObservedUnlockLevel = nextObsLvl;
       const prevEff = runtime.lastEffectiveTpl;
       const nextEff = getEffectiveStyle(state).tpl;
       if (prevEff && prevEff !== nextEff) {
@@ -18274,7 +18465,14 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
         schedulePngAnglePreviewStrip(60);
       }).catch(() => {});
     }
-    await PackUnlockManager.restorePersistedMaster();
+    runtime.isRestoringPersistedUnlock = true;
+    try {
+      await PackUnlockManager.restorePersistedMaster();
+    } finally {
+      runtime.isRestoringPersistedUnlock = false;
+      runtime.lastObservedUnlockLevel = PackUnlockManager.getEffectiveLevel();
+      runtime.lastUnlockRange = null;
+    }
     const rawHash = String(window.location.hash || "");
     if (rawHash.startsWith("#owner=") || rawHash.startsWith("#vault=")) {
       const secretEnc = rawHash.slice(rawHash.indexOf("=") + 1);
