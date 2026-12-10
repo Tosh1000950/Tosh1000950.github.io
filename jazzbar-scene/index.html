@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jazz Bar Ambient Renderer</title>
+<title>Jazz Bar 3D Relighting Renderer v3</title>
 <style>
   :root {
-    --bg: #0e0c0a;
-    --panel: rgba(20, 16, 13, 0.90);
-    --panel-border: rgba(212, 164, 96, 0.22);
-    --text: #ece4d8;
-    --muted: #a69886;
-    --accent: #e09f45;
-    --accent-dim: rgba(224, 159, 69, 0.18);
+    --bg: #0d0b09;
+    --panel: rgba(19, 15, 12, 0.91);
+    --border: rgba(214, 166, 98, 0.24);
+    --text: #eee6da;
+    --muted: #a49684;
+    --accent: #e2a248;
+    --accent-dim: rgba(226, 162, 72, 0.18);
     --danger: #d96b52;
     --ok: #68b87a;
   }
@@ -26,17 +26,16 @@
   #stage-wrap {
     position: fixed; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    background: #070605;
+    background: #060504;
   }
   #gl-canvas {
     max-width: 100vw; max-height: 100vh;
-    width: auto; height: auto;
-    display: block; background: #000;
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
+    width: auto; height: auto; display: block; background: #000;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.72);
   }
   #loading-banner {
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    background: var(--panel); border: 1px solid var(--panel-border);
+    background: var(--panel); border: 1px solid var(--border);
     padding: 16px 24px; border-radius: 10px; z-index: 40;
     text-align: center; backdrop-filter: blur(10px);
   }
@@ -47,95 +46,79 @@
   #ui-toggle-btn {
     position: fixed; top: 14px; right: 14px; z-index: 30;
     background: var(--panel); color: var(--text);
-    border: 1px solid var(--panel-border); border-radius: 8px;
+    border: 1px solid var(--border); border-radius: 8px;
     padding: 7px 12px; cursor: pointer; font-size: 12px;
-    backdrop-filter: blur(8px); transition: background 0.15s;
+    backdrop-filter: blur(8px);
   }
-  #ui-toggle-btn:hover { background: rgba(40, 31, 22, 0.95); }
-  body.ui-hidden #panel { transform: translateX(105%); pointer-events: none; }
+  body.ui-hidden #panel { transform: translateX(106%); pointer-events: none; }
   body.ui-none #panel, body.ui-none #ui-toggle-btn { display: none !important; }
 
 
   #panel {
-    position: fixed; top: 14px; right: 14px; bottom: 14px; width: 350px;
-    background: var(--panel); border: 1px solid var(--panel-border);
+    position: fixed; top: 14px; right: 14px; bottom: 14px; width: 364px;
+    background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; z-index: 25;
     display: flex; flex-direction: column;
-    backdrop-filter: blur(12px);
-    transition: transform 0.2s ease;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px); transition: transform 0.2s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
   }
   .panel-header {
-    padding: 12px 14px 10px;
-    border-bottom: 1px solid var(--panel-border);
-    display: flex; align-items: center; justify-content: space-between;
-    padding-right: 138px;
+    padding: 12px 14px 10px; padding-right: 138px;
+    border-bottom: 1px solid var(--border);
   }
   .panel-title { font-weight: 600; color: var(--accent); letter-spacing: 0.03em; }
   .panel-status { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-
-  .tabs {
-    display: flex; border-bottom: 1px solid var(--panel-border);
-    background: rgba(0,0,0,0.22);
+  .asset-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .badge {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(255,255,255,0.06); color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
   }
+  .badge.ok { color: var(--ok); border-color: rgba(104, 184, 122, 0.4); background: rgba(104, 184, 122, 0.12); }
+
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.24); }
   .tab-btn {
     flex: 1; background: none; border: none; color: var(--muted);
     padding: 9px 4px; cursor: pointer; font-size: 12px;
-    border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s;
+    border-bottom: 2px solid transparent;
   }
   .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 
 
-  .tab-body {
-    flex: 1; overflow-y: auto; padding: 12px 14px;
-    display: none; flex-direction: column; gap: 12px;
-  }
+  .tab-body { flex: 1; overflow-y: auto; padding: 12px 14px; display: none; flex-direction: column; gap: 11px; }
   .tab-body.active { display: flex; }
 
 
   .group {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 8px; padding: 10px 11px;
-    display: flex; flex-direction: column; gap: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px; padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
   }
-  .group-title {
-    font-size: 11px; font-weight: 600; color: var(--accent);
-    letter-spacing: 0.04em; text-transform: uppercase;
-  }
+  .group-title { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .row label { color: var(--text); font-size: 12px; white-space: nowrap; }
-  .val { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11px; min-width: 44px; text-align: right; }
+  .val { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11px; min-width: 48px; text-align: right; }
 
 
   input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
-  input[type="number"], input[type="text"], select, textarea {
+  input[type="text"], select {
     background: rgba(0,0,0,0.45); color: var(--text);
     border: 1px solid rgba(255,255,255,0.16); border-radius: 6px;
     padding: 5px 8px; font-size: 12px; font-family: inherit;
   }
-  select { cursor: pointer; }
-  textarea { width: 100%; min-height: 90px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; resize: vertical; }
 
 
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .btn-col { display: flex; flex-direction: column; gap: 6px; }
   button.act {
     background: var(--accent-dim); color: var(--text);
-    border: 1px solid rgba(224, 159, 69, 0.42); border-radius: 6px;
-    padding: 7px 10px; cursor: pointer; font-size: 12px; text-align: center;
-    transition: background 0.15s;
+    border: 1px solid rgba(226, 162, 72, 0.42); border-radius: 6px;
+    padding: 6px 8px; cursor: pointer; font-size: 12px; text-align: center;
   }
-  button.act:hover { background: rgba(224, 159, 69, 0.32); }
-  button.act.secondary {
-    background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15);
-  }
+  button.act:hover { background: rgba(226, 162, 72, 0.32); }
+  button.act.secondary { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
   button.act.secondary:hover { background: rgba(255,255,255,0.12); }
-  button.act.danger {
-    background: rgba(217, 107, 82, 0.18); border-color: rgba(217, 107, 82, 0.45);
-  }
-  button.act:disabled { opacity: 0.45; cursor: not-allowed; }
 
 
   .pill-group { display: flex; gap: 4px; }
@@ -149,17 +132,15 @@
   .note { font-size: 11px; color: var(--muted); line-height: 1.45; }
   .code-box {
     background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 6px; padding: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    border-radius: 6px; padding: 8px; font-family: ui-monospace, monospace;
     font-size: 11px; color: #d8ceb8; word-break: break-all; user-select: all;
   }
   .log-list {
-    max-height: 160px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace;
     font-size: 11px; background: rgba(0,0,0,0.4); border-radius: 6px; padding: 6px 8px;
     border: 1px solid rgba(255,255,255,0.1);
   }
   .log-item { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); color: #d7ccb8; }
-  .ok-text { color: var(--ok); }
-  .warn-text { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -171,7 +152,7 @@
 
 
 <div id="loading-banner">
-  <div id="loading-text">素材テクスチャと幾何データを読み込み中...</div>
+  <div id="loading-text">晴れ版正本・深度・法線・ライトレイヤーを読み込み中...</div>
   <div id="loading-err" class="err"></div>
 </div>
 
@@ -181,75 +162,106 @@
 
 <aside id="panel">
   <div class="panel-header">
-    <div>
-      <div class="panel-title">Jazz Bar Renderer</div>
-      <div class="panel-status" id="status-line">t = 0.00s / 180s | 待機中</div>
-    </div>
+    <div class="panel-title">Jazz Bar 3D Relighter v3</div>
+    <div class="panel-status" id="status-line">t = 0.00s | 待機中</div>
+    <div class="asset-badges" id="asset-badges"></div>
   </div>
 
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="tab-scene">演出操作</button>
-    <button class="tab-btn" data-tab="tab-auto">自動・履歴</button>
-    <button class="tab-btn" data-tab="tab-export">書出・検証</button>
-    <button class="tab-btn" data-tab="tab-geom">幾何調整</button>
+    <button class="tab-btn active" data-tab="tab-light">太陽・光源</button>
+    <button class="tab-btn" data-tab="tab-weather">天候・盤面</button>
+    <button class="tab-btn" data-tab="tab-auto">自動演出</button>
+    <button class="tab-btn" data-tab="tab-export">検証・書出</button>
   </div>
 
 
-  <!-- TAB 1: 演出操作 -->
-  <div class="tab-body active" id="tab-scene">
+  <!-- TAB 1: 太陽・屋外光源・店内灯り -->
+  <div class="tab-body active" id="tab-light">
     <div class="group">
       <div class="group-title">動作モードと再生</div>
       <div class="pill-group">
-        <button class="pill active" id="btn-mode-manual">手動操作モード</button>
-        <button class="pill" id="btn-mode-auto">自動演出モード</button>
+        <button class="pill active" id="btn-mode-manual">手動操作</button>
+        <button class="pill" id="btn-mode-auto">自動演出</button>
       </div>
       <div class="btn-grid">
-        <button class="act" id="btn-play-pause">再生を一時停止する</button>
-        <button class="act secondary" id="btn-reset-original">元絵状態に戻す (k=1)</button>
-      </div>
-      <div class="row">
-        <label>再生時刻 (秒)</label>
-        <input type="range" id="sl-time" min="0" max="180" step="0.033333" value="0">
-        <span class="val" id="val-time">0.0s</span>
+        <button class="act" id="btn-play-pause">再生を一時停止</button>
+        <button class="act secondary" id="btn-reset-orig">正本そのまま (k=1)</button>
       </div>
     </div>
 
 
     <div class="group">
-      <div class="group-title">灯り（リニア減光 / 可逆Reinhard増光）</div>
-      <div class="btn-grid">
-        <button class="act" id="btn-lamps-on-lag">3灯を点灯（個体ラグ付）</button>
-        <button class="act secondary" id="btn-lamps-all-off">全灯りを消灯 (k=0)</button>
+      <div class="group-title">動く3D太陽（朝→昼→夕→夜）</div>
+      <div class="row">
+        <label>時刻 (0〜24h)</label>
+        <input type="range" id="sl-hour" min="0" max="24" step="0.05" value="21.5">
+        <span class="val" id="val-hour">21:30</span>
+      </div>
+      <div class="btn-grid-4">
+        <button class="act secondary" data-hour="6.5">朝</button>
+        <button class="act secondary" data-hour="13.0">昼</button>
+        <button class="act secondary" data-hour="17.6">夕</button>
+        <button class="act secondary" data-hour="22.0">夜</button>
       </div>
       <div class="row">
-        <label>左ペンダント</label>
-        <input type="range" id="sl-k-left" min="0" max="2" step="0.01" value="1">
-        <span class="val" id="val-k-left">1.00</span>
+        <label>3D再照明の強さ</label>
+        <input type="range" id="sl-relight" min="0" max="1.5" step="0.02" value="1.0">
+        <span class="val" id="val-relight">1.00</span>
       </div>
       <div class="row">
-        <label>中央ペンダント</label>
-        <input type="range" id="sl-k-center" min="0" max="2" step="0.01" value="1">
-        <span class="val" id="val-k-center">1.00</span>
-      </div>
-      <div class="row">
-        <label>右ペンダント</label>
-        <input type="range" id="sl-k-right" min="0" max="2" step="0.01" value="1">
-        <span class="val" id="val-k-right">1.00</span>
-      </div>
-      <div class="row">
-        <label>テーブルランプ</label>
-        <input type="range" id="sl-k-table" min="0" max="2" step="0.01" value="1">
-        <span class="val" id="val-k-table">1.00</span>
-      </div>
-      <div class="row">
-        <label><input type="checkbox" id="chk-incandescent" checked> 白熱電球の赤みシフト（減光時）</label>
+        <label><input type="checkbox" id="chk-invert-depth"> 深度マップを反転（黒＝手前の場合）</label>
       </div>
     </div>
 
 
     <div class="group">
-      <div class="group-title">レコード盤面（楕円UV回転）</div>
+      <div class="group-title">屋外光源（3D点光源＋ビル窓明かり）</div>
+      <div class="row">
+        <label>街灯（ナトリウム灯）</label>
+        <input type="range" id="sl-street" min="0" max="2" step="0.02" value="1.0">
+        <span class="val" id="val-street">1.00</span>
+      </div>
+      <div class="row">
+        <label>向かいビルの窓明かり</label>
+        <input type="range" id="sl-bldg-win" min="0" max="2" step="0.02" value="1.0">
+        <span class="val" id="val-bldg-win">1.00</span>
+      </div>
+    </div>
+
+
+    <div class="group">
+      <div class="group-title">店内灯り（リニア差分＋3D再照明）</div>
+      <div class="btn-grid">
+        <button class="act" id="btn-lamps-on-lag">3灯点灯（個体ラグ）</button>
+        <button class="act secondary" id="btn-lamps-all-off">全灯り消灯 (k=0)</button>
+      </div>
+      <div class="row"><label>左ペンダント</label><input type="range" id="sl-k-left" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-left">1.00</span></div>
+      <div class="row"><label>中央ペンダント</label><input type="range" id="sl-k-center" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-center">1.00</span></div>
+      <div class="row"><label>右ペンダント</label><input type="range" id="sl-k-right" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-right">1.00</span></div>
+      <div class="row"><label>テーブルランプ</label><input type="range" id="sl-k-table" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-table">1.00</span></div>
+      <div class="row">
+        <label><input type="checkbox" id="chk-use-layers" checked> 既存ライトレイヤーを使用</label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="chk-incandescent" checked> 白熱電球の赤みシフト</label>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- TAB 2: 天候・レコード・カメラFX -->
+  <div class="tab-body" id="tab-weather">
+    <div class="group">
+      <div class="group-title">屋外8層 雨・雪（深度遮蔽＋逆光散乱）</div>
+      <div class="row"><label>雨量（8層雨筋＋水滴）</label><input type="range" id="sl-rain" min="0" max="1" step="0.01" value="0.45"><span class="val" id="val-rain">0.45</span></div>
+      <div class="row"><label>雪量（8層降雪）</label><input type="range" id="sl-snow" min="0" max="1" step="0.01" value="0.00"><span class="val" id="val-snow">0.00</span></div>
+      <div class="row"><label>霧（距離減衰）</label><input type="range" id="sl-fog" min="0" max="1" step="0.01" value="0.25"><span class="val" id="val-fog">0.25</span></div>
+    </div>
+
+
+    <div class="group">
+      <div class="group-title">レコード（ラベルUV回転＋溝シマー）</div>
       <div class="row">
         <label><input type="checkbox" id="chk-record" checked> レコードを回転させる</label>
         <span class="val" id="val-rpm-info">33.3 RPM</span>
@@ -257,188 +269,66 @@
       <div class="row">
         <label>目標RPM</label>
         <select id="sel-rpm">
-          <option value="33.3333" selected>33⅓ RPM（ループ整数回転補正）</option>
+          <option value="33.3333" selected>33⅓ RPM（整数回転補正）</option>
           <option value="16.6667">16⅔ RPM（ゆっくり）</option>
           <option value="45">45 RPM（速め）</option>
         </select>
       </div>
-      <div class="row">
-        <label>盤面ハイライト保護</label>
-        <input type="range" id="sl-vinyl-stab" min="0" max="1" step="0.05" value="0.75">
-        <span class="val" id="val-vinyl-stab">0.75</span>
-      </div>
-      <div class="note" id="note-record-sync">180秒ループでちょうど100回転（継ぎ目なし）</div>
-    </div>
-
-
-    <div class="group">
-      <div class="group-title">窓の時間帯・天候（晴れ正本から色調変換）</div>
-      <div class="row">
-        <label>時間帯</label>
-        <select id="sel-time-mode">
-          <option value="night_original">元絵そのまま（窓合成オフ）</option>
-          <option value="night" selected>夜（コード色調変換）</option>
-          <option value="dusk">夕方（マジックアワー）</option>
-          <option value="morning">朝（柔らかい自然光）</option>
-          <option value="sunny">昼・晴れ（正本そのまま）</option>
-        </select>
-      </div>
-      <div class="row">
-        <label>雨量（8層雨筋＋窓水滴）</label>
-        <input type="range" id="sl-rain" min="0" max="1" step="0.01" value="0.55">
-        <span class="val" id="val-rain">0.55</span>
-      </div>
-      <div class="row">
-        <label>雪量（8層降雪）</label>
-        <input type="range" id="sl-snow" min="0" max="1" step="0.01" value="0.00">
-        <span class="val" id="val-snow">0.00</span>
-      </div>
-      <div class="row">
-        <label>店内色温度の連動度</label>
-        <input type="range" id="sl-interior-sync" min="0" max="1" step="0.05" value="0.65">
-        <span class="val" id="val-interior-sync">0.65</span>
-      </div>
+      <div class="row"><label>溝シマー強さ</label><input type="range" id="sl-shimmer" min="0" max="1" step="0.05" value="0.35"><span class="val" id="val-shimmer">0.35</span></div>
     </div>
 
 
     <div class="group">
       <div class="group-title">カメラエフェクト（リニア空間）</div>
-      <div class="row">
-        <label><input type="checkbox" id="chk-fx" checked> カメラエフェクトを有効にする</label>
-      </div>
-      <div class="row">
-        <label>センサーノイズ（ショット＋読出）</label>
-        <input type="range" id="sl-noise" min="0" max="1" step="0.02" value="0.22">
-        <span class="val" id="val-noise">0.22</span>
-      </div>
-      <div class="row">
-        <label>周辺減光（Vignette）</label>
-        <input type="range" id="sl-vignette" min="0" max="1" step="0.02" value="0.28">
-        <span class="val" id="val-vignette">0.28</span>
-      </div>
-      <div class="row">
-        <label>しきい値ブルーム</label>
-        <input type="range" id="sl-bloom" min="0" max="1" step="0.02" value="0.32">
-        <span class="val" id="val-bloom">0.32</span>
-      </div>
+      <div class="row"><label><input type="checkbox" id="chk-fx" checked> カメラエフェクト有効</label></div>
+      <div class="row"><label>ショット＋読出ノイズ</label><input type="range" id="sl-noise" min="0" max="1" step="0.02" value="0.20"><span class="val" id="val-noise">0.20</span></div>
+      <div class="row"><label>周辺減光</label><input type="range" id="sl-vignette" min="0" max="1" step="0.02" value="0.26"><span class="val" id="val-vignette">0.26</span></div>
+      <div class="row"><label>しきい値ブルーム</label><input type="range" id="sl-bloom" min="0" max="1" step="0.02" value="0.30"><span class="val" id="val-bloom">0.30</span></div>
     </div>
   </div>
 
 
-  <!-- TAB 2: 自動演出・タイムライン -->
+  <!-- TAB 3: 自動演出 -->
   <div class="tab-body" id="tab-auto">
     <div class="group">
-      <div class="group-title">シード再現・自動演出設定</div>
+      <div class="group-title">シード再現・自動演出</div>
       <div class="row">
         <label>乱数シード</label>
-        <input type="text" id="inp-seed" value="jazz-2026" style="width: 140px;">
-        <button class="act secondary" id="btn-regen-auto">このシードで再生成</button>
+        <input type="text" id="inp-seed" value="jazz-2026" style="width: 135px;">
+        <button class="act secondary" id="btn-regen-auto">再生成</button>
       </div>
       <div class="row">
         <label>ループ尺（秒）</label>
         <select id="sel-loop-dur">
-          <option value="30">30秒（テスト用）</option>
+          <option value="30">30秒（テスト）</option>
           <option value="60">60秒（1分）</option>
           <option value="180" selected>180秒（3分）</option>
           <option value="300">300秒（5分）</option>
-          <option value="600">600秒（10分）</option>
         </select>
       </div>
-      <div class="note">
-        同じシードとループ尺から常に同一のイベント列を生成します。灯り切替は最小180秒間隔の頻度上限を設け、通常はカウンター3灯同時点灯＋個体ラグ・稀なチラつきで抑制の効いた環境映像にします。
-      </div>
-    </div>
-
-
-    <div class="group">
-      <div class="group-title">演出タイムライン（時刻付きイベント列）</div>
       <div class="log-list" id="timeline-view"></div>
-      <div class="btn-grid">
-        <button class="act secondary" id="btn-export-tl">タイムラインJSONをコピー</button>
-        <button class="act secondary" id="btn-clear-manual-tl">手動記録をクリア</button>
-      </div>
-      <textarea id="txt-tl-json" placeholder="タイムラインJSONを貼り付けて読み込み可能"></textarea>
-      <button class="act" id="btn-import-tl">貼り付けたJSONタイムラインを適用する</button>
     </div>
   </div>
 
 
-  <!-- TAB 3: 書き出し・検証 -->
+  <!-- TAB 4: 検証・書き出し -->
   <div class="tab-body" id="tab-export">
-    <div class="group">
-      <div class="group-title">決定的フレーム動画書き出し（30fps）</div>
-      <div class="row">
-        <label>出力解像度</label>
-        <select id="sel-export-res">
-          <option value="1920x1080" selected>1920 × 1080 (Full HD)</option>
-          <option value="2720x1530">2720 × 1530 (元絵2K)</option>
-          <option value="1280x720">1280 × 720 (軽量確認)</option>
-        </select>
-      </div>
-      <div class="row">
-        <label>FPS / 範囲(秒)</label>
-        <input type="number" id="inp-exp-fps" value="30" min="1" max="60" style="width:58px">
-        <input type="number" id="inp-exp-start" value="0" min="0" step="1" style="width:58px">
-        <span>〜</span>
-        <input type="number" id="inp-exp-end" value="10" min="1" step="1" style="width:58px">
-      </div>
-      <div class="btn-col">
-        <button class="act" id="btn-export-dir">出力フォルダを選んで連番PNGを書き出す</button>
-        <button class="act secondary" id="btn-export-stop" disabled>書き出しを中断する</button>
-        <button class="act secondary" id="btn-save-png">現在フレームを1枚PNG保存する</button>
-      </div>
-      <div class="note" id="export-progress">待機中（リアルタイム録画ではなく固定タイムステップで1フレームずつ決定的に描画します）</div>
-      <div class="code-box" id="ffmpeg-cmd">ffmpeg -framerate 30 -i frame_%06d.png -c:v libx264 -pix_fmt yuv420p -crf 16 jazzbar_out.mp4</div>
-    </div>
-
-
     <div class="group">
       <div class="group-title">ピクセル一致検証（Muse検証用）</div>
       <div class="btn-col">
-        <button class="act" id="btn-verify-k1">全灯りk=1で元絵との画素差を計測する</button>
-        <button class="act secondary" id="btn-verify-k0">全灯りk=0で全部消し画像との差を計測する</button>
+        <button class="act" id="btn-verify-k1">正本一致計測 (k=1, 演出オフ)</button>
+        <button class="act secondary" id="btn-verify-k0">全部消し一致計測 (k=0)</button>
       </div>
       <div class="code-box" id="verify-result">未実行</div>
     </div>
 
 
     <div class="group">
-      <div class="group-title">検証用URL生成（現在の状態を固定）</div>
-      <button class="act secondary" id="btn-copy-debug-url">現在の固定状態URLをコピーする</button>
+      <div class="group-title">決定的1フレーム保存 / MuseヘッドレスAPI</div>
+      <button class="act secondary" id="btn-save-png">現在フレームをPNG保存</button>
+      <div class="note">動画書き出しは Muse 側の Playwright 等から <code>window.__JAZZBAR__.renderFrameAt(t)</code> を 30fps で呼んで連番保存 → ffmpeg を推奨します。</div>
+      <button class="act secondary" id="btn-copy-url">現在の固定状態URLをコピー</button>
       <div class="code-box" id="debug-url-box"></div>
-    </div>
-  </div>
-
-
-  <!-- TAB 4: 幾何微調整 -->
-  <div class="tab-body" id="tab-geom">
-    <div class="group">
-      <div class="group-title">オーバーレイ表示</div>
-      <div class="row">
-        <label><input type="checkbox" id="chk-overlay"> 窓枠・植物マスク・レコード楕円を表示</label>
-      </div>
-      <div class="note">レコードを回転させながら中心(cx, cy)と半径(rx, ry)を微調整すると、ラベルのぐらつきをゼロに追い込めます。</div>
-    </div>
-
-
-    <div class="group">
-      <div class="group-title">レコード楕円座標（正規化 0〜1）</div>
-      <div class="row"><label>中心 X (cx)</label><input type="range" id="g-rec-cx" min="0.65" max="0.85" step="0.0005" value="0.7455"><span class="val" id="gv-rec-cx">0.7455</span></div>
-      <div class="row"><label>中心 Y (cy)</label><input type="range" id="g-rec-cy" min="0.58" max="0.76" step="0.0005" value="0.6600"><span class="val" id="gv-rec-cy">0.6600</span></div>
-      <div class="row"><label>半径 X (rx)</label><input type="range" id="g-rec-rx" min="0.08" max="0.22" step="0.0005" value="0.1434"><span class="val" id="gv-rec-rx">0.1434</span></div>
-      <div class="row"><label>半径 Y (ry)</label><input type="range" id="g-rec-ry" min="0.04" max="0.14" step="0.0005" value="0.0771"><span class="val" id="gv-rec-ry">0.0771</span></div>
-      <div class="row"><label>ラベル比率</label><input type="range" id="g-lbl-ratio" min="0.20" max="0.55" step="0.005" value="0.390"><span class="val" id="gv-lbl-ratio">0.390</span></div>
-      <div class="row"><label>傾き (度)</label><input type="range" id="g-rec-tilt" min="-8" max="8" step="0.1" value="0.0"><span class="val" id="gv-rec-tilt">0.0°</span></div>
-    </div>
-
-
-    <div class="group">
-      <div class="group-title">窓右下の植物前景マスク調整</div>
-      <div class="row"><label>植物中心 X</label><input type="range" id="g-plt-cx" min="0.15" max="0.32" step="0.002" value="0.244"><span class="val" id="gv-plt-cx">0.244</span></div>
-      <div class="row"><label>植物中心 Y</label><input type="range" id="g-plt-cy" min="0.28" max="0.50" step="0.002" value="0.392"><span class="val" id="gv-plt-cy">0.392</span></div>
-      <div class="row"><label>植物半径 X</label><input type="range" id="g-plt-rx" min="0.02" max="0.14" step="0.002" value="0.068"><span class="val" id="gv-plt-rx">0.068</span></div>
-      <div class="row"><label>植物半径 Y</label><input type="range" id="g-plt-ry" min="0.02" max="0.16" step="0.002" value="0.092"><span class="val" id="gv-plt-ry">0.092</span></div>
-      <button class="act secondary" id="btn-copy-geom">調整後のgeometry JSONをコピーする</button>
     </div>
   </div>
 </aside>
@@ -449,16 +339,10 @@
   'use strict';
 
 
-  // =========================================================================
-  // 1. Deterministic PRNG (Mulberry32 + FNV-1a string hash)
-  // =========================================================================
   function hashSeed(str) {
     let h = 2166136261 >>> 0;
     const s = String(str);
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
   function mulberry32(seedUint) {
@@ -470,46 +354,12 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-
-
-  // =========================================================================
-  // 2. Default Geometry & State
-  // =========================================================================
-  const DEFAULT_GEOM = {
-    image_size: [2720, 1530],
-    window_panes_norm: {
-      left_pane:  [0.0,    0.0248, 0.0963, 0.4379],
-      right_pane: [0.1066, 0.0314, 0.2566, 0.4366]
-    },
-    // Initial spindle-aligned center (between geometry.json disc and label centers)
-    record: {
-      cx: 0.7455, cy: 0.6600,
-      rx: 0.1434, ry: 0.0771,
-      labelRatio: 0.390,
-      tiltDeg: 0.0,
-      // Tonearm segment in normalized UV (pivot -> cartridge on groove)
-      armA: [0.955, 0.625],
-      armB: [0.808, 0.708],
-      armRadius: 0.017
-    },
-    plant: {
-      cx: 0.244, cy: 0.392,
-      rx: 0.068, ry: 0.092
-    }
-  };
-
-
-  const TIME_MODES = {
-    night_original: 0,
-    night: 1,
-    dusk: 2,
-    morning: 3,
-    sunny: 4
-  };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1); return t * t * (3 - 2 * t); };
 
 
   const state = {
-    mode: 'manual', // 'manual' | 'auto'
+    mode: 'manual',
     playing: true,
     timeSec: 0,
     loopDuration: 180,
@@ -518,45 +368,45 @@
     renderHeight: 1080,
 
 
-    // Manual base controls
-    k: [1.0, 1.0, 1.0, 1.0], // left, center, right, table
+    hour: 21.5,
+    relightStrength: 1.0,
+    invertDepth: false,
+
+
+    streetLamp: 1.0,
+    bldgWindows: 1.0,
+
+
+    k: [1.0, 1.0, 1.0, 1.0],
+    useLayers: true,
     incandescent: true,
+
+
+    rain: 0.45,
+    snow: 0.0,
+    fog: 0.25,
     recordActive: true,
     targetRpm: 33.3333,
-    vinylStabilize: 0.75,
-
-
-    timeMode: 'night',
-    rain: 0.55,
-    snow: 0.0,
-    interiorSync: 0.65,
+    grooveShimmer: 0.35,
 
 
     fxEnabled: true,
-    noiseAmount: 0.22,
-    vignetteAmount: 0.28,
-    bloomAmount: 0.32,
+    noiseAmount: 0.20,
+    vignetteAmount: 0.26,
+    bloomAmount: 0.30,
     bloomThreshold: 0.82,
 
 
-    showOverlay: false,
+    label: { cx: 0.7475, cy: 0.6625, rx: 0.0535, ry: 0.0255 },
+    disc:  { cx: 0.7475, cy: 0.6680, rx: 0.1420, ry: 0.0720 },
+    toneArm: { a: [0.955, 0.625], b: [0.805, 0.708], radius: 0.020 },
 
 
-    // Timelines
-    manualTimeline: [],
     autoTimeline: [],
-    lampTransitions: [], // scheduled realistic transitions (for manual button presses)
-
-
-    geom: JSON.parse(JSON.stringify(DEFAULT_GEOM)),
-    exporting: false,
-    abortExport: false
+    lampTransitions: []
   };
 
 
-  // =========================================================================
-  // 3. URL Parameters Parsing (Muse Verification & Headless Control)
-  // =========================================================================
   const urlParams = new URLSearchParams(location.search);
   let lockedTimeParam = null;
 
@@ -566,262 +416,106 @@
       const m = urlParams.get('mode');
       if (m === 'auto' || m === 'manual') state.mode = m;
       if (m === 'verify') {
-        state.mode = 'manual';
-        state.playing = false;
-        state.timeSec = 0;
-        state.k = [1, 1, 1, 1];
-        state.timeMode = 'night_original';
-        state.rain = 0;
-        state.snow = 0;
-        state.recordActive = false;
-        state.fxEnabled = false;
+        state.mode = 'manual'; state.playing = false; state.timeSec = 0;
+        state.k = [1, 1, 1, 1]; state.relightStrength = 0;
+        state.rain = 0; state.snow = 0; state.fog = 0;
+        state.recordActive = false; state.fxEnabled = false;
       }
     }
     if (urlParams.has('seed')) state.seed = urlParams.get('seed');
     if (urlParams.has('loop')) state.loopDuration = Math.max(5, parseFloat(urlParams.get('loop')) || 180);
-    if (urlParams.has('t')) {
-      lockedTimeParam = parseFloat(urlParams.get('t')) || 0;
-      state.timeSec = lockedTimeParam;
-      state.playing = false;
-    }
+    if (urlParams.has('t')) { lockedTimeParam = parseFloat(urlParams.get('t')) || 0; state.timeSec = lockedTimeParam; state.playing = false; }
+    if (urlParams.has('hour')) state.hour = clamp(parseFloat(urlParams.get('hour')) || 12, 0, 24);
+    if (urlParams.has('relight')) state.relightStrength = clamp(parseFloat(urlParams.get('relight')) || 0, 0, 2);
+    if (urlParams.has('street')) state.streetLamp = clamp(parseFloat(urlParams.get('street')) || 0, 0, 2);
+    if (urlParams.has('bldg')) state.bldgWindows = clamp(parseFloat(urlParams.get('bldg')) || 0, 0, 2);
     if (urlParams.has('k')) {
       const parts = urlParams.get('k').split(',').map(Number);
       for (let i = 0; i < 4; i++) if (Number.isFinite(parts[i])) state.k[i] = parts[i];
     }
-    ['left', 'center', 'right', 'table'].forEach((name, idx) => {
-      if (urlParams.has('k_' + name)) {
-        const v = parseFloat(urlParams.get('k_' + name));
-        if (Number.isFinite(v)) state.k[idx] = v;
-      }
-    });
-    if (urlParams.has('time')) {
-      const tm = urlParams.get('time');
-      if (tm in TIME_MODES) state.timeMode = tm;
-    }
     if (urlParams.has('rain')) state.rain = clamp(parseFloat(urlParams.get('rain')) || 0, 0, 1);
     if (urlParams.has('snow')) state.snow = clamp(parseFloat(urlParams.get('snow')) || 0, 0, 1);
+    if (urlParams.has('fog')) state.fog = clamp(parseFloat(urlParams.get('fog')) || 0, 0, 1);
     if (urlParams.has('record')) state.recordActive = urlParams.get('record') !== '0';
     if (urlParams.has('fx')) state.fxEnabled = urlParams.get('fx') !== '0';
-    if (urlParams.has('incandescent')) state.incandescent = urlParams.get('incandescent') !== '0';
+    if (urlParams.has('layers')) state.useLayers = urlParams.get('layers') !== '0';
+    if (urlParams.has('invdepth')) state.invertDepth = urlParams.get('invdepth') === '1';
     if (urlParams.has('res')) {
       const [w, h] = urlParams.get('res').split('x').map(Number);
       if (w >= 320 && h >= 180) { state.renderWidth = w; state.renderHeight = h; }
     }
-    if (urlParams.get('ui') === '0') {
-      document.body.classList.add('ui-none');
-    }
+    if (urlParams.get('ui') === '0') document.body.classList.add('ui-none');
   }
 
 
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function smoothstep(e0, e1, x) {
-    const t = clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1);
-    return t * t * (3 - 2 * t);
-  }
-
-
-  // =========================================================================
-  // 4. Deterministic Auto-Director Timeline Generator
-  // =========================================================================
   function generateAutoTimeline(seedStr, loopDur) {
-    const rng = mulberry32(hashSeed(seedStr + '|' + loopDur));
+    const rng = mulberry32(hashSeed(seedStr + '|v3|' + loopDur));
     const events = [];
-
-
-    // Initial state at t=0: restrained cozy jazz bar (all 3 counter lamps + table lamp ON)
-    const baseRain = 0.35 + rng() * 0.35;
-    const isSnowy = rng() < 0.15;
-    const baseSnow = isSnowy ? (0.35 + rng() * 0.35) : 0.0;
-    const rainFinal = isSnowy ? 0.08 : baseRain;
-    const timeChoices = ['night', 'night', 'night', 'dusk', 'morning'];
-    const chosenTime = timeChoices[Math.floor(rng() * timeChoices.length)];
-
-
+    const startHour = [6.2, 16.8, 21.0, 22.0][Math.floor(rng() * 4)];
+    const isSnow = rng() < 0.25;
     events.push({
-      t: 0.0, type: 'init',
-      k: [1.0, 1.0, 1.0, 1.0],
-      timeMode: chosenTime,
-      rain: Number(rainFinal.toFixed(3)),
-      snow: Number(baseSnow.toFixed(3)),
-      recordActive: true,
-      note: '初期状態（3灯＋テーブル点灯）'
+      t: 0, type: 'init',
+      hour: startHour,
+      k: [1, 1, 1, 1],
+      rain: isSnow ? 0.05 : Number((0.3 + rng() * 0.4).toFixed(2)),
+      snow: isSnow ? Number((0.35 + rng() * 0.35).toFixed(2)) : 0,
+      note: `初期状態 (${Math.floor(startHour)}時台, ${isSnow ? '雪' : '雨'})`
     });
-
-
-    // Frequency-capped lamp events: max 1 cycle per 180s (or 1 gentle table-dim if loop >= 120s)
-    const minCooldown = 180;
-    if (loopDur >= 120) {
-      // Optional subtle rare filament flicker on one counter lamp (brief, subtle)
-      const numFlickers = Math.max(1, Math.floor(loopDur / 150));
-      for (let f = 0; f < numFlickers; f++) {
-        const ft = 25 + rng() * (loopDur - 50);
-        const lampIdx = Math.floor(rng() * 3); // counter 3 lamps
-        events.push({
-          t: Number(ft.toFixed(3)),
-          type: 'flicker',
-          lamp: lampIdx,
-          duration: Number((0.18 + rng() * 0.16).toFixed(3)),
-          depth: Number((0.18 + rng() * 0.22).toFixed(3)),
-          seed: Math.floor(rng() * 100000),
-          note: `灯り#${lampIdx + 1} 稀な微チラつき`
-        });
-      }
+    if (loopDur >= 60) {
+      const ft = Number((20 + rng() * (loopDur - 40)).toFixed(2));
+      const li = Math.floor(rng() * 3);
+      events.push({ t: ft, type: 'flicker', lamp: li, dur: 0.24, depth: 0.22, note: `灯り#${li + 1} 稀な微チラつき` });
     }
-
-
-    if (loopDur >= minCooldown) {
-      // One restrained lamp dimming & realistic staggered turn-on cycle well before loop end
-      const dimStart = Number((loopDur * (0.28 + rng() * 0.14)).toFixed(2));
-      const restoreStart = Number((dimStart + Math.min(35, loopDur * 0.22)).toFixed(2));
-      if (restoreStart < loopDur - 12) {
-        // Gently dim counter lamps to 0.25 (warm incandescent glow), then bring back with individual lags
-        events.push({
-          t: dimStart, type: 'lamp_group',
-          lamps: [0, 1, 2], target: 0.22, ramp: 1.8, lags: [0.0, 0.14, 0.28],
-          flicker: false,
-          note: 'カウンター3灯を控えめに減光'
-        });
-        events.push({
-          t: restoreStart, type: 'lamp_group',
-          lamps: [0, 1, 2], target: 1.0, ramp: 0.55,
-          lags: [0.0, Number((0.16 + rng() * 0.12).toFixed(3)), Number((0.34 + rng() * 0.14).toFixed(3))],
-          flicker: true,
-          flickerSeed: Math.floor(rng() * 100000),
-          note: 'カウンター3灯を再点灯（個体ラグ＋稀なチラつき）'
-        });
-      }
-    }
-
-
-    events.sort((a, b) => a.t - b.t);
     return events;
   }
 
 
-  // Evaluate deterministic scene parameters at any timestamp t
   function evaluateSceneAt(tRaw) {
     const T = Math.max(1, state.loopDuration);
     const t = ((tRaw % T) + T) % T;
-
-
-    // Integer revolutions over loop duration T for seamless looping
     const exactRevs = Math.max(1, Math.round((T * state.targetRpm) / 60.0));
-    const actualRpm = (exactRevs * 60.0) / T;
     const recordAngle = state.recordActive ? (t / T) * exactRevs * Math.PI * 2.0 : 0.0;
 
 
+    let hour = state.hour;
     let k = [...state.k];
-    let timeMode = state.timeMode;
     let rain = state.rain;
     let snow = state.snow;
 
 
     if (state.mode === 'auto') {
-      const tl = state.autoTimeline;
-      k = [1.0, 1.0, 1.0, 1.0];
-      let baseRain = 0.5;
-      let baseSnow = 0.0;
-      timeMode = 'night';
-
-
-      for (const ev of tl) {
+      for (const ev of state.autoTimeline) {
         if (ev.type === 'init') {
+          hour = ev.hour + Math.sin((t / T) * Math.PI * 2.0) * 0.35;
           k = [...ev.k];
-          timeMode = ev.timeMode;
-          baseRain = ev.rain;
-          baseSnow = ev.snow;
-        } else if (ev.type === 'lamp_group') {
-          ev.lamps.forEach((lampIdx, i) => {
-            const lag = (ev.lags && ev.lags[i]) || 0;
-            const t0 = ev.t + lag;
-            if (t >= t0) {
-              const u = smoothstep(0, ev.ramp || 0.4, t - t0);
-              let val = k[lampIdx] + (ev.target - k[lampIdx]) * u;
-              // Realistic turn-on subtle flicker right after ignition
-              if (ev.flicker && t < t0 + 0.45) {
-                const fRng = mulberry32((ev.flickerSeed || 1) + lampIdx * 97);
-                if (fRng() < 0.45) {
-                  const local = (t - t0) / 0.45;
-                  const dip = Math.sin(local * Math.PI * 6.0);
-                  if (dip < -0.45) val *= 0.62;
-                }
-              }
-              k[lampIdx] = val;
-            }
-          });
-        } else if (ev.type === 'flicker') {
-          if (t >= ev.t && t <= ev.t + ev.duration) {
-            const u = (t - ev.t) / ev.duration;
-            const pulse = Math.sin(u * Math.PI * 3.0) * Math.sin(u * Math.PI);
-            k[ev.lamp] = clamp(k[ev.lamp] * (1.0 - ev.depth * Math.abs(pulse)), 0, 2);
-          }
+          rain = ev.rain;
+          snow = ev.snow;
+        } else if (ev.type === 'flicker' && t >= ev.t && t <= ev.t + ev.dur) {
+          const u = (t - ev.t) / ev.dur;
+          k[ev.lamp] *= (1.0 - ev.depth * Math.abs(Math.sin(u * Math.PI * 3.0) * Math.sin(u * Math.PI)));
         }
       }
-
-
-      // Periodic seamless ambient weather breathing (identical at t=0 and t=T)
-      const breath = Math.sin((t / T) * Math.PI * 2.0);
-      rain = clamp(baseRain * (1.0 + 0.14 * breath), 0, 1);
-      snow = clamp(baseSnow * (1.0 + 0.14 * breath), 0, 1);
     } else {
-      // Manual mode: apply any scheduled realistic staggered lamp transitions
       for (const tr of state.lampTransitions) {
         const dt = tRaw - tr.startTime;
         if (dt >= 0) {
           const u = smoothstep(0, tr.ramp, dt);
           let val = tr.from + (tr.to - tr.from) * u;
-          if (tr.flicker && dt < 0.42) {
-            const dip = Math.sin((dt / 0.42) * Math.PI * 5.0);
-            if (dip < -0.5) val *= 0.65;
-          }
+          if (tr.flicker && dt < 0.42 && Math.sin((dt / 0.42) * Math.PI * 5.0) < -0.5) val *= 0.65;
           k[tr.lamp] = val;
         }
       }
     }
-
-
-    return {
-      t, T,
-      k,
-      timeMode,
-      timeModeId: TIME_MODES[timeMode] ?? 0,
-      rain,
-      snow,
-      recordAngle,
-      exactRevs,
-      actualRpm
-    };
+    return { t, T, hour, k, rain, snow, recordAngle, exactRevs, actualRpm: (exactRevs * 60.0) / T };
   }
 
 
-  function recordManualEvent(type, detail) {
-    state.manualTimeline.push({
-      t: Number(state.timeSec.toFixed(3)),
-      type,
-      ...detail
-    });
-    refreshTimelineView();
-  }
-
-
-  // =========================================================================
-  // 5. WebGL2 Renderer Setup & Shaders
-  // =========================================================================
   const canvas = document.getElementById('gl-canvas');
   const gl = canvas.getContext('webgl2', {
-    antialias: false,
-    alpha: false,
-    depth: false,
-    stencil: false,
-    preserveDrawingBuffer: true,
-    powerPreference: 'high-performance'
+    antialias: false, alpha: false, depth: false, stencil: false,
+    preserveDrawingBuffer: true, powerPreference: 'high-performance'
   });
-
-
-  if (!gl) {
-    document.getElementById('loading-err').textContent = 'WebGL2が利用できません。対応ブラウザで開いてください。';
-    throw new Error('WebGL2 unavailable');
-  }
+  if (!gl) throw new Error('WebGL2 unavailable');
 
 
   const extFloat = gl.getExtension('EXT_color_buffer_float');
@@ -837,13 +531,12 @@
   out vec2 vFboUv;
   void main() {
     vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-    vImgUv = vec2(p.x, 1.0 - p.y); // top-left (0,0) matching image & geometry.json
-    vFboUv = p;                    // bottom-left (0,0) matching WebGL FBO
+    vImgUv = vec2(p.x, 1.0 - p.y);
+    vFboUv = p;
     gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
   }`;
 
 
-  // Pass 1: Relighting + Record Rotation + Window Grading + 8-Layer Rain/Snow + Glass Drops
   const FS_SCENE = `#version 300 es
   precision highp float;
 
@@ -853,41 +546,53 @@
 
 
   uniform sampler2D uBase;
-  uniform sampler2D uLayer0; // left
-  uniform sampler2D uLayer1; // center
-  uniform sampler2D uLayer2; // right
-  uniform sampler2D uLayer3; // table
-  uniform sampler2D uWindowSunny;
+  uniform sampler2D uDepth;
+  uniform sampler2D uNormal;
+  uniform sampler2D uWinMask;
+  uniform sampler2D uLayer0;
+  uniform sampler2D uLayer1;
+  uniform sampler2D uLayer2;
+  uniform sampler2D uLayer3;
+  uniform sampler2D uLampAllOff;
 
 
-  uniform vec4 uK;                 // k_left, k_center, k_right, k_table
-  uniform float uIncandescent;     // 0 or 1
-  uniform float uTime;             // seconds in [0, uLoopDuration)
-  uniform float uLoopDuration;     // seconds
+  uniform float uHasDepth;
+  uniform float uHasNormal;
+  uniform float uHasWinMask;
+  uniform float uHasLayers;
+  uniform float uHasAllOff;
+  uniform float uUseLayers;
+  uniform float uInvertDepth;
 
 
-  // Record turntable uniforms
+  uniform vec4 uK;
+  uniform float uIncandescent;
+  uniform float uHour;
+  uniform float uRelightStr;
+  uniform float uStreetLamp;
+  uniform float uBldgWindows;
+  uniform float uTime;
+  uniform float uLoopDuration;
+  uniform float uSeedVal;
+
+
+  uniform float uRain;
+  uniform float uSnow;
+  uniform float uFog;
+
+
   uniform float uRecordActive;
   uniform float uRecordAngle;
-  uniform vec4 uRecordEllipse;     // cx, cy, rx, ry
-  uniform float uLabelRatio;
-  uniform float uRecordTilt;       // radians
-  uniform float uVinylStabilize;   // 0..1
-  uniform vec4 uToneArm;           // ax, ay, bx, by
+  uniform vec4 uLabelEllipse;
+  uniform vec4 uDiscEllipse;
+  uniform float uGrooveShimmer;
+  uniform vec4 uToneArm;
   uniform float uToneArmRadius;
 
 
-  // Window & weather uniforms
-  uniform int uTimeMode;           // 0:night_original, 1:night, 2:dusk, 3:morning, 4:sunny
-  uniform vec4 uPaneLeft;          // x0, y0, x1, y1
-  uniform vec4 uPaneRight;         // x0, y0, x1, y1
-  uniform vec4 uPlantMask;         // cx, cy, rx, ry
-  uniform float uRain;             // 0..1
-  uniform float uSnow;             // 0..1
-  uniform float uInteriorSync;     // 0..1
+  const float PI = 3.14159265;
 
 
-  // Exact IEC 61966-2-1 sRGB <-> Linear
   vec3 srgbToLinear(vec3 c) {
     vec3 lo = c / 12.92;
     vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
@@ -895,68 +600,6 @@
   }
 
 
-  // Incandescent dimming shift: exact (1,1,1) at k=1, exact (0,0,0) at k=0
-  vec3 incandescentScale(float k) {
-    if (uIncandescent < 0.5 || k >= 1.0) return vec3(k);
-    float kc = max(k, 0.0);
-    return vec3(pow(kc, 0.80), pow(kc, 1.04), pow(kc, 1.52));
-  }
-
-
-  // KANA Memo exact relighting equation
-  vec3 computeRelight(vec2 uv) {
-    vec3 P = srgbToLinear(texture(uBase, uv).rgb);
-    vec3 L0 = texture(uLayer0, uv).rgb; // Already linear 8bit PNG
-    vec3 L1 = texture(uLayer1, uv).rgb;
-    vec3 L2 = texture(uLayer2, uv).rgb;
-    vec3 L3 = texture(uLayer3, uv).rgb;
-
-
-    vec3 k0 = incandescentScale(uK.x);
-    vec3 k1 = incandescentScale(uK.y);
-    vec3 k2 = incandescentScale(uK.z);
-    vec3 k3 = incandescentScale(uK.w);
-
-
-    // Dimming / turning off strictly in linear SDR space (prevents HDR over-subtraction pitfall)
-    vec3 dimDelta =
-        min(k0 - 1.0, vec3(0.0)) * L0 +
-        min(k1 - 1.0, vec3(0.0)) * L1 +
-        min(k2 - 1.0, vec3(0.0)) * L2 +
-        min(k3 - 1.0, vec3(0.0)) * L3;
-
-
-    vec3 D = max(P + dimDelta, vec3(0.0));
-
-
-    // Brightening ONLY via reversible Reinhard (K = 0.97)
-    vec3 brightDelta =
-        max(vec3(uK.x) - 1.0, vec3(0.0)) * L0 +
-        max(vec3(uK.y) - 1.0, vec3(0.0)) * L1 +
-        max(vec3(uK.z) - 1.0, vec3(0.0)) * L2 +
-        max(vec3(uK.w) - 1.0, vec3(0.0)) * L3;
-
-
-    if (any(greaterThan(brightDelta, vec3(0.0)))) {
-      const float K_R = 0.97;
-      vec3 Dc = min(D, vec3(1.0));
-      vec3 H = Dc / (1.0 - K_R * Dc);
-      vec3 H2 = H + brightDelta;
-      return H2 / (1.0 + K_R * H2);
-    }
-    return D;
-  }
-
-
-  // Distance to line segment (for stationary tonearm mask)
-  float sdSegment(vec2 p, vec2 a, vec2 b) {
-    vec2 pa = p - a, ba = b - a;
-    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
-    return length(pa - ba * h);
-  }
-
-
-  // Deterministic 2D hash
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
@@ -969,406 +612,148 @@
   }
 
 
-  // Henyey-Greenstein phase function (backlit rain/snow scattering)
-  float henyeyGreenstein(float cosTheta, float g) {
+  float sampleDepthM(vec2 uv) {
+    if (uHasDepth > 0.5) {
+      float d = texture(uDepth, uv).r;
+      if (uInvertDepth > 0.5) d = 1.0 - d;
+      return mix(30.0, 1.2, pow(clamp(d, 0.0, 1.0), 0.75));
+    }
+    bool inWin = (uv.x < 0.246 && uv.y > 0.036 && uv.y < 0.435);
+    return inWin ? mix(26.0, 10.0, uv.y / 0.44) : mix(4.5, 1.5, uv.y);
+  }
+
+
+  vec3 reconstruct3D(vec2 uv, float depthM) {
+    const float fx = 0.97;
+    const float fy = 0.97 * (16.0 / 9.0);
+    vec2 ndc = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    return vec3(ndc.x * depthM / fx, ndc.y * depthM / fy, depthM);
+  }
+
+
+  vec3 sampleNormal(vec2 uv) {
+    if (uHasNormal > 0.5) {
+      vec3 n = texture(uNormal, uv).rgb * 2.0 - 1.0;
+      return normalize(n + vec3(0.0, 0.0, 1e-4));
+    }
+    vec2 eps = vec2(1.0 / 1280.0, 1.0 / 720.0);
+    float dC = sampleDepthM(uv);
+    float dX = sampleDepthM(uv + vec2(eps.x, 0.0));
+    float dY = sampleDepthM(uv + vec2(0.0, eps.y));
+    vec3 pC = reconstruct3D(uv, dC);
+    vec3 pX = reconstruct3D(uv + vec2(eps.x, 0.0), dX);
+    vec3 pY = reconstruct3D(uv + vec2(0.0, eps.y), dY);
+    return normalize(cross(pY - pC, pX - pC));
+  }
+
+
+  float sampleWindowMask(vec2 uv, float depthM) {
+    if (uHasWinMask > 0.5) return texture(uWinMask, uv).r;
+    float box = step(0.0, uv.x) * step(uv.x, 0.255) * step(0.030, uv.y) * step(uv.y, 0.440);
+    if (uHasDepth > 0.5) return box * smoothstep(6.0, 9.0, depthM);
+    return box;
+  }
+
+
+  float contactShadow(vec2 uv, vec3 pos3D, vec3 lightDir, float maxDist) {
+    if (uHasDepth < 0.5) return 1.0;
+    float occ = 0.0;
+    for (int i = 1; i <= 18; i++) {
+      float t = (float(i) / 18.0) * maxDist;
+      vec3 sp = pos3D + lightDir * t;
+      if (sp.z <= 0.5) break;
+      vec2 suv = vec2(sp.x * 0.97 / sp.z * 0.5 + 0.5, 0.5 - sp.y * (0.97 * 16.0 / 9.0) / sp.z * 0.5);
+      if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) break;
+      float sceneD = sampleDepthM(suv);
+      float diff = sp.z - sceneD;
+      if (diff > 0.08 && diff < 1.8) {
+        occ = max(occ, smoothstep(0.08, 0.28, diff) * (1.0 - float(i) / 20.0));
+      }
+    }
+    return 1.0 - occ * 0.82;
+  }
+
+
+  vec3 evalBRDF(vec3 albedo, vec3 N, vec3 V, vec3 L, float rough) {
+    float NdotL = max(dot(N, L), 0.0);
+    if (NdotL <= 0.0) return vec3(0.0);
+    vec3 H = normalize(V + L);
+    float NdotH = max(dot(N, H), 0.0);
+    float NdotV = max(dot(N, V), 0.001);
+    float a = rough * rough;
+    float a2 = a * a;
+    float denom = (NdotH * NdotH * (a2 - 1.0) + 1.0);
+    float D = a2 / (PI * denom * denom + 1e-5);
+    float F = 0.04 + 0.96 * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+    float k = (rough + 1.0) * (rough + 1.0) * 0.125;
+    float G = (NdotV / (NdotV * (1.0 - k) + k)) * (NdotL / (NdotL * (1.0 - k) + k));
+    float spec = (D * F * G) / (4.0 * NdotV * NdotL + 1e-4);
+    return (albedo / PI + vec3(spec * 0.35)) * NdotL;
+  }
+
+
+  float henyeyGreenstein(float cosT, float g) {
     float g2 = g * g;
-    float denom = max(1.0 + g2 - 2.0 * g * cosTheta, 0.05);
-    return (1.0 - g2) / (4.0 * 3.14159265 * pow(denom, 1.5));
+    return (1.0 - g2) / (4.0 * PI * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.05), 1.5));
   }
 
 
-  // Soft box mask for a window pane
-  float paneMask(vec2 uv, vec4 rect) {
-    vec2 f = vec2(0.0012, 0.0020);
-    float mx = smoothstep(rect.x, rect.x + f.x, uv.x) * (1.0 - smoothstep(rect.z - f.x, rect.z, uv.x));
-    float my = smoothstep(rect.y, rect.y + f.y, uv.y) * (1.0 - smoothstep(rect.w - f.y, rect.w, uv.y));
-    return mx * my;
+  vec3 incandescentScale(float k) {
+    if (uIncandescent < 0.5 || k >= 1.0) return vec3(k);
+    float kc = max(k, 0.0);
+    return vec3(pow(kc, 0.80), pow(kc, 1.04), pow(kc, 1.52));
   }
 
 
-  // Foreground potted plant mask overlapping lower-right of right_pane
-  float foregroundPlantMask(vec2 uv, vec3 baseLin) {
-    vec2 d = (uv - uPlantMask.xy) / max(uPlantMask.zw, vec2(0.001));
-    // Two overlapping organic blobs approximating foliage crown + pot
-    float foliage = 1.0 - smoothstep(0.72, 1.12, length(d));
-    vec2 dLeafL = (uv - (uPlantMask.xy + vec2(-0.032, 0.018))) / (uPlantMask.zw * vec2(0.65, 0.55));
-    float leafL = 1.0 - smoothstep(0.65, 1.05, length(dLeafL));
-    float geo = clamp(max(foliage, leafL), 0.0, 1.0);
-    if (geo < 0.01) return 0.0;
+  vec3 computeBaseRelight(vec2 uv) {
+    vec3 P = srgbToLinear(texture(uBase, uv).rgb);
+    if (uHasLayers < 0.5 || uUseLayers < 0.5) return P;
 
 
-    // Color/luminance guidance: dark/warm foliage silhouette stays strictly in front of bright window
-    float luma = dot(baseLin, vec3(0.2126, 0.7152, 0.0722));
-    float warmth = (baseLin.r + baseLin.g * 0.85) - baseLin.b * 1.45;
-    float isFoliage = clamp(smoothstep(0.28, 0.04, luma) * 0.85 + smoothstep(0.0, 0.06, warmth) * 0.55, 0.0, 1.0);
-    return clamp(geo * mix(0.65, 1.0, isFoliage), 0.0, 1.0);
-  }
+    vec3 L0 = texture(uLayer0, uv).rgb;
+    vec3 L1 = texture(uLayer1, uv).rgb;
+    vec3 L2 = texture(uLayer2, uv).rgb;
+    vec3 L3 = texture(uLayer3, uv).rgb;
 
 
-  // Window glass raindrops (returns xy = UV refraction offset, z = droplet highlight mask)
-  vec3 windowGlassDrops(vec2 uv, float rainAmt, float t, float loopDur) {
-    if (rainAmt < 0.01) return vec3(0.0);
-    vec2 aspect = vec2(16.0 / 9.0, 1.0);
-    vec2 offset = vec2(0.0);
-    float highlight = 0.0;
+    vec3 k0 = incandescentScale(uK.x);
+    vec3 k1 = incandescentScale(uK.y);
+    vec3 k2 = incandescentScale(uK.z);
+    vec3 k3 = incandescentScale(uK.w);
 
 
-    // Layer A: Static micro-beads on glass
-    vec2 gridA = uv * aspect * 38.0;
-    vec2 idA = floor(gridA);
-    vec2 fA = fract(gridA) - 0.5;
-    vec2 rndA = hash22(idA);
-    if (rndA.x < rainAmt * 0.85) {
-      vec2 pos = (rndA - 0.5) * 0.55;
-      float r = 0.10 + 0.14 * rndA.y;
-      vec2 dv = fA - pos;
-      float d = length(dv);
-      float m = smoothstep(r, r * 0.35, d);
-      offset += dv * m * 0.008;
-      highlight += smoothstep(r * 0.9, r * 0.2, length(dv - vec2(-0.04, -0.04))) * m * 0.35;
-    }
+    vec3 dimDelta =
+        min(k0 - 1.0, vec3(0.0)) * L0 +
+        min(k1 - 1.0, vec3(0.0)) * L1 +
+        min(k2 - 1.0, vec3(0.0)) * L2 +
+        min(k3 - 1.0, vec3(0.0)) * L3;
+    vec3 D = max(P + dimDelta, vec3(0.0));
 
 
-    // Layer B: Slow sliding droplets (periodic over loopDur for seamless loop)
-    vec2 gridB = uv * aspect * vec2(18.0, 7.0);
-    vec2 idB = floor(gridB);
-    vec2 rndB = hash22(idB + 41.7);
-    if (rndB.x < rainAmt * 0.65) {
-      // Integer cycles over loopDur so t=0 and t=loopDur match identically
-      float cycles = floor(1.0 + rndB.y * max(1.0, loopDur / 18.0));
-      float phase = fract(rndB.x + (t / loopDur) * cycles);
-      float xWobble = sin(phase * 18.8495 + rndB.y * 6.283) * 0.12;
-      vec2 dropPos = vec2((rndB.y - 0.5) * 0.45 + xWobble, phase - 0.5);
-      vec2 fB = fract(gridB) - 0.5;
-      vec2 dv = (fB - dropPos) * vec2(1.0, 2.2);
-      float d = length(dv);
-      float m = smoothstep(0.24, 0.08, d);
-      // Wet trail above droplet
-      float trailX = smoothstep(0.11, 0.02, abs(fB.x - dropPos.x));
-      float trailY = smoothstep(dropPos.y - 0.42, dropPos.y, fB.y) * step(fB.y, dropPos.y);
-      float trail = trailX * trailY * 0.35;
-      offset += dv * m * 0.014 + vec2(0.0, -0.003) * trail;
-      highlight += m * 0.45 + trail * 0.12;
-    }
-    return vec3(offset, highlight);
-  }
-
-
-  // 8-layer depth precipitation outside window with Henyey-Greenstein backlighting
-  vec3 outdoorPrecipitation(vec2 uv, float rainAmt, float snowAmt, float t, float loopDur, int timeMode) {
-    if (rainAmt < 0.01 && snowAmt < 0.01) return vec3(0.0);
-
-
-    // Virtual outdoor light positions in window UV space (streetlights / signage)
-    vec2 lightPos0 = vec2(0.048, 0.255);
-    vec2 lightPos1 = vec2(0.185, 0.215);
-    vec3 lightCol0 = (timeMode == 1) ? vec3(0.95, 0.88, 0.78) :
-                     (timeMode == 2) ? vec3(1.10, 0.62, 0.36) :
-                     (timeMode == 3) ? vec3(0.85, 0.92, 1.05) : vec3(1.0, 0.98, 0.95);
-    vec3 lightCol1 = (timeMode == 1) ? vec3(0.45, 0.65, 1.05) : lightCol0;
-
-
-    vec3 accum = vec3(0.0);
-    const float FOCUS_DEPTH = 6.0; // 6m focal plane per KANA memo
-
-
-    for (int i = 0; i < 8; i++) {
-      float fi = float(i);
-      float depthM = mix(1.6, 18.0, fi / 7.0); // 8 depth layers from 1.6m to 18m
-      float coc = abs(depthM - FOCUS_DEPTH) / FOCUS_DEPTH; // out-of-focus blur factor
-      float depthFade = 1.0 / (1.0 + depthM * 0.14);
-
-
-      // Backlight Henyey-Greenstein scattering from outdoor lights
-      float d0 = length((uv - lightPos0) * vec2(1.77, 1.0));
-      float d1 = length((uv - lightPos1) * vec2(1.77, 1.0));
-      float cosT0 = clamp(1.0 - d0 * 2.2, -1.0, 1.0);
-      float cosT1 = clamp(1.0 - d1 * 2.2, -1.0, 1.0);
-      vec3 scatter =
-          lightCol0 * henyeyGreenstein(cosT0, 0.68) * (0.28 / (0.12 + d0 * d0 * 6.0)) +
-          lightCol1 * henyeyGreenstein(cosT1, 0.62) * (0.22 / (0.12 + d1 * d1 * 6.0)) +
-          vec3(0.06, 0.07, 0.09);
-
-
-      if (rainAmt > 0.01) {
-        // Slanted rain streaks (shutter 1/50s equivalent, thicker & softer when defocused)
-        float scale = mix(24.0, 68.0, fi / 7.0);
-        // Periodic vertical speed (integer cycles per loopDur)
-        float fallCycles = floor(mix(48.0, 16.0, fi / 7.0) * (loopDur / 30.0));
-        float vShift = (t / loopDur) * max(1.0, fallCycles);
-        vec2 ruv = vec2(uv.x * 1.77 + uv.y * 0.11, uv.y) * vec2(scale, scale * 0.18);
-        ruv.y -= vShift;
-        vec2 id = floor(ruv);
-        vec2 f = fract(ruv);
-        float rnd = hash12(id + fi * 13.7);
-        if (rnd < rainAmt * 0.58) {
-          float cx = 0.2 + 0.6 * hash12(id + 7.1 + fi);
-          float width = mix(0.032, 0.13, clamp(coc, 0.0, 1.0));
-          float streakX = smoothstep(width, 0.0, abs(f.x - cx));
-          float streakY = smoothstep(0.0, 0.25, f.y) * smoothstep(1.0, 0.55, f.y);
-          float intensity = streakX * streakY * depthFade * mix(1.0, 0.42, clamp(coc, 0.0, 1.0));
-          accum += scatter * intensity * rainAmt * 0.28;
-        }
-      }
-
-
-      if (snowAmt > 0.01) {
-        float scale = mix(16.0, 48.0, fi / 7.0);
-        float fallCycles = floor(mix(8.0, 3.0, fi / 7.0) * (loopDur / 30.0));
-        float vShift = (t / loopDur) * max(1.0, fallCycles);
-        float sway = sin((t / loopDur) * 6.2831853 * 2.0 + fi * 1.7 + uv.y * 8.0) * 0.18;
-        vec2 suv = vec2(uv.x * 1.77 + sway * 0.04, uv.y) * scale;
-        suv.y -= vShift;
-        vec2 id = floor(suv);
-        vec2 f = fract(suv) - 0.5;
-        vec2 rnd = hash22(id + fi * 29.3);
-        if (rnd.x < snowAmt * 0.42) {
-          vec2 pos = (rnd - 0.5) * 0.55;
-          float rad = mix(0.09, 0.26, clamp(coc, 0.0, 1.0));
-          float flake = smoothstep(rad, rad * 0.2, length(f - pos));
-          accum += (scatter * 0.65 + vec3(0.32, 0.35, 0.40)) * flake * depthFade * snowAmt * 0.32;
-        }
-      }
-    }
-    return accum;
-  }
-
-
-  // Grade canonical sunny window image into Night / Dusk / Morning / Sunny
-  vec3 gradeWindowSunny(vec3 linCol, vec2 uv, int mode) {
-    if (mode == 4) { // sunny (canonical)
-      return linCol * 0.92;
-    }
-    float skyGrad = smoothstep(0.42, 0.03, uv.y);
-    float luma = dot(linCol, vec3(0.2126, 0.7152, 0.0722));
-    if (mode == 3) { // morning: crisp cool daylight
-      vec3 c = linCol * vec3(0.76, 0.84, 1.02) * 0.78;
-      c += vec3(0.03, 0.045, 0.075) * skyGrad;
-      return c;
-    }
-    if (mode == 2) { // dusk: warm amber/violet magic hour
-      vec3 c = linCol * vec3(1.08, 0.62, 0.42) * 0.55;
-      c += mix(vec3(0.03, 0.02, 0.05), vec3(0.14, 0.055, 0.025), skyGrad);
-      return c;
-    }
-    // mode == 1: night (deep blue urban night + warm window glow from bright spots)
-    vec3 c = pow(max(linCol, vec3(0.0)), vec3(1.35)) * vec3(0.065, 0.095, 0.19);
-    float brightWindow = smoothstep(0.48, 0.95, luma);
-    c += vec3(0.45, 0.30, 0.16) * brightWindow * 0.38;
-    c += vec3(0.008, 0.014, 0.032) * skyGrad;
-    return c;
-  }
-
-
-  void main() {
-    vec2 uv = vImgUv;
-    vec3 col;
-
-
-    // 1. Record turntable elliptical UV rotation (with stationary tonearm mask)
-    if (uRecordActive > 0.5 && abs(uRecordAngle) > 1e-6) {
-      vec2 rel = uv - uRecordEllipse.xy;
-      float ct = cos(uRecordTilt), st = sin(uRecordTilt);
-      vec2 rotRel = vec2(rel.x * ct - rel.y * st, rel.x * st + rel.y * ct);
-      vec2 e = rotRel / max(uRecordEllipse.zw, vec2(1e-4));
-      float r = length(e);
-
-
-      // Tonearm foreground mask (keeps tonearm completely static over spinning vinyl)
-      float armDist = sdSegment(uv, uToneArm.xy, uToneArm.zw);
-      float armMask = 1.0 - smoothstep(uToneArmRadius * 0.65, uToneArmRadius * 1.15, armDist);
-
-
-      if (r < 1.0 && armMask < 0.99) {
-        float ca = cos(uRecordAngle), sa = sin(uRecordAngle);
-        vec2 eRot = vec2(e.x * ca - e.y * sa, e.x * sa + e.y * ca);
-        vec2 unrot = eRot * uRecordEllipse.zw;
-        vec2 invTilt = vec2(unrot.x * ct + unrot.y * st, -unrot.x * st + unrot.y * ct);
-        vec2 sampleUv = clamp(uRecordEllipse.xy + invTilt, vec2(0.0), vec2(1.0));
-
-
-        vec3 colStatic = computeRelight(uv);
-        vec3 colRot = computeRelight(sampleUv);
-
-
-        // Edge feather
-        float discEdge = 1.0 - smoothstep(0.955, 1.0, r);
-        // Center label rotates 100% directly so pattern visibly spins
-        float labelMask = 1.0 - smoothstep(uLabelRatio * 0.92, uLabelRatio * 1.06, r);
-
-
-        // Outer black vinyl: preserve stationary overhead lamp reflection while rotating groove micro-detail
-        float lumaS = dot(colStatic, vec3(0.2126, 0.7152, 0.0722));
-        float lumaR = dot(colRot, vec3(0.2126, 0.7152, 0.0722));
-        float ratio = clamp(lumaS / max(lumaR, 0.004), 0.35, 2.8);
-        vec3 vinylStabilized = colRot * mix(1.0, ratio, uVinylStabilize);
-        // Subtle procedural rotating groove shimmer
-        float angle = atan(eRot.y, eRot.x);
-        float groove = 0.985 + 0.015 * sin(r * 210.0) * (0.6 + 0.4 * sin(angle * 3.0));
-        vinylStabilized *= groove;
-
-
-        vec3 discCol = mix(vinylStabilized, colRot, labelMask);
-        col = mix(colStatic, discCol, discEdge * (1.0 - armMask));
-      } else {
-        col = computeRelight(uv);
-      }
-    } else {
-      col = computeRelight(uv);
-    }
-
-
-    // 2. Window compositing & interior ambient sync (skipped when uTimeMode == 0 for 0/255 identity)
-    if (uTimeMode > 0) {
-      float wMask = max(paneMask(uv, uPaneLeft), paneMask(uv, uPaneRight));
-      vec3 baseLinOrig = srgbToLinear(texture(uBase, uv).rgb);
-      float plantFg = foregroundPlantMask(uv, baseLinOrig);
-      float finalWinMask = clamp(wMask * (1.0 - plantFg), 0.0, 1.0);
-
-
-      if (finalWinMask > 0.001) {
-        vec3 drops = windowGlassDrops(uv, uRain, uTime, uLoopDuration);
-        vec2 winUv = clamp(uv + drops.xy, vec2(0.0), vec2(1.0));
-        vec3 sunnyLin = srgbToLinear(texture(uWindowSunny, winUv).rgb);
-        vec3 graded = gradeWindowSunny(sunnyLin, uv, uTimeMode);
-
-
-        // 8-layer depth precipitation + backlit Henyey-Greenstein scatter
-        vec3 precip = outdoorPrecipitation(uv, uRain, uSnow, uTime, uLoopDuration, uTimeMode);
-        graded += precip;
-
-
-        // Distance fog + subtle glow in wet weather
-        float fogAmt = clamp((uRain * 0.24 + uSnow * 0.28) * (0.45 + 0.55 * (1.0 - uv.y)), 0.0, 0.45);
-        vec3 fogCol = (uTimeMode == 1) ? vec3(0.025, 0.035, 0.06) :
-                      (uTimeMode == 2) ? vec3(0.14, 0.07, 0.045) :
-                      (uTimeMode == 3) ? vec3(0.16, 0.19, 0.24) : vec3(0.24, 0.26, 0.28);
-        graded = mix(graded, fogCol, fogAmt);
-
-
-        // Droplet rim highlight from interior lamps + outside sky
-        float lampPower = (uK.x + uK.y + uK.z) / 3.0;
-        graded += drops.z * (vec3(0.18, 0.12, 0.06) * lampPower + fogCol * 0.5);
-
-
-        col = mix(col, graded, finalWinMask);
-      }
-
-
-      // Interior color temperature & ambient fill synced to window time-of-day
-      if (uInteriorSync > 0.001 && finalWinMask < 0.999) {
-        float winProximity = smoothstep(0.95, 0.08, uv.x);
-        float sync = uInteriorSync * (0.35 + 0.65 * winProximity) * (1.0 - finalWinMask);
-        if (uTimeMode == 3) { // morning cool fill
-          col = col * mix(vec3(1.0), vec3(0.95, 1.00, 1.12), sync) + vec3(0.006, 0.009, 0.014) * sync;
-        } else if (uTimeMode == 4) { // sunny warm-neutral daylight fill
-          col = col * mix(vec3(1.0), vec3(1.04, 1.04, 1.08), sync) + vec3(0.010, 0.010, 0.012) * sync;
-        } else if (uTimeMode == 2) { // dusk warm amber rim
-          col = col * mix(vec3(1.0), vec3(1.06, 0.96, 0.88), sync) + vec3(0.007, 0.003, 0.001) * sync;
-        } else if (uTimeMode == 1) { // deep night subtle cool shadow
-          col = col * mix(vec3(1.0), vec3(0.96, 0.98, 1.03), sync * 0.45);
-        }
+    if (uHasAllOff > 0.5) {
+      vec3 wAll = clamp(1.0 - k0, 0.0, 1.0) * clamp(1.0 - k1, 0.0, 1.0) *
+                  clamp(1.0 - k2, 0.0, 1.0) * clamp(1.0 - k3, 0.0, 1.0);
+      if (any(greaterThan(wAll, vec3(0.0)))) {
+        vec3 PAllOff = srgbToLinear(texture(uLampAllOff, uv).rgb);
+        vec3 DSumOff = max(P - (L0 + L1 + L2 + L3), vec3(0.0));
+        D = max(D + wAll * (PAllOff - DSumOff), vec3(0.0));
       }
     }
 
 
-    fragColor = vec4(max(col, vec3(0.0)), 1.0);
-  }`;
-
-
-  // Pass 2: Bloom Threshold Extract
-  const FS_BLOOM_EXTRACT = `#version 300 es
-  precision highp float;
-  in vec2 vFboUv;
-  out vec4 fragColor;
-  uniform sampler2D uScene;
-  uniform float uThreshold;
-  void main() {
-    vec3 c = texture(uScene, vFboUv).rgb;
-    float br = max(c.r, max(c.g, c.b));
-    float soft = clamp((br - uThreshold + 0.15) / 0.30, 0.0, 1.0);
-    soft = soft * soft * (3.0 - 2.0 * soft);
-    float contrib = max(br - uThreshold, 0.0) + soft * 0.08;
-    fragColor = vec4(c * (contrib / max(br, 1e-4)), 1.0);
-  }`;
-
-
-  // Pass 3/4: Separable 9-tap Gaussian Blur
-  const FS_BLUR = `#version 300 es
-  precision highp float;
-  in vec2 vFboUv;
-  out vec4 fragColor;
-  uniform sampler2D uTex;
-  uniform vec2 uDir; // (1/w, 0) or (0, 1/h)
-  void main() {
-    const float w0 = 0.2270270270;
-    const float w1 = 0.1945945946;
-    const float w2 = 0.1216216216;
-    const float w3 = 0.0540540541;
-    const float w4 = 0.0162162162;
-    vec3 res = texture(uTex, vFboUv).rgb * w0;
-    res += (texture(uTex, vFboUv + uDir * 1.0).rgb + texture(uTex, vFboUv - uDir * 1.0).rgb) * w1;
-    res += (texture(uTex, vFboUv + uDir * 2.0).rgb + texture(uTex, vFboUv - uDir * 2.0).rgb) * w2;
-    res += (texture(uTex, vFboUv + uDir * 3.0).rgb + texture(uTex, vFboUv - uDir * 3.0).rgb) * w3;
-    res += (texture(uTex, vFboUv + uDir * 4.0).rgb + texture(uTex, vFboUv - uDir * 4.0).rgb) * w4;
-    fragColor = vec4(res, 1.0);
-  }`;
-
-
-  // Pass 5: Final Composite (Bloom + Vignette + Linear Shot/Read Noise + sRGB Encode + Optional Calibration Overlay)
-  const FS_FINAL = `#version 300 es
-  precision highp float;
-  in vec2 vImgUv;
-  in vec2 vFboUv;
-  out vec4 fragColor;
-
-
-  uniform sampler2D uScene;
-  uniform sampler2D uBloom;
-  uniform float uFxEnabled;
-  uniform float uBloomAmount;
-  uniform float uVignetteAmount;
-  uniform float uNoiseAmount;
-  uniform float uFrameSeed;
-
-
-  // Calibration overlay uniforms
-  uniform float uShowOverlay;
-  uniform vec4 uPaneLeft;
-  uniform vec4 uPaneRight;
-  uniform vec4 uPlantMask;
-  uniform vec4 uRecordEllipse;
-  uniform float uLabelRatio;
-  uniform float uRecordTilt;
-  uniform vec4 uToneArm;
-  uniform float uToneArmRadius;
-
-
-  vec3 linearToSrgb(vec3 c) {
-    c = clamp(c, 0.0, 1.0);
-    vec3 lo = c * 12.92;
-    vec3 hi = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
-    return mix(lo, hi, step(vec3(0.0031308), c));
-  }
-
-
-  // Deterministic Gaussian-like noise from pixel coord + frame seed
-  vec3 hash33(vec3 p3) {
-    p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
-    p3 += dot(p3, p3.yxz + 33.33);
-    return fract((p3.xxy + p3.yxx) * p3.zyx);
-  }
-  vec3 approxGaussian(vec2 px, float seed) {
-    vec3 u1 = hash33(vec3(px, seed));
-    vec3 u2 = hash33(vec3(px + 17.3, seed + 53.1));
-    return (u1 + u2 - 1.0); // triangular [-1, 1], zero mean
-  }
-
-
-  float rectOutline(vec2 uv, vec4 r, float thick) {
-    bool inOuter = uv.x >= r.x - thick && uv.x <= r.z + thick && uv.y >= r.y - thick && uv.y <= r.w + thick;
-    bool inInner = uv.x >= r.x + thick && uv.x <= r.z - thick && uv.y >= r.y + thick && uv.y <= r.w - thick;
-    return (inOuter && !inInner) ? 1.0 : 0.0;
+    vec3 brightDelta =
+        max(vec3(uK.x) - 1.0, vec3(0.0)) * L0 +
+        max(vec3(uK.y) - 1.0, vec3(0.0)) * L1 +
+        max(vec3(uK.z) - 1.0, vec3(0.0)) * L2 +
+        max(vec3(uK.w) - 1.0, vec3(0.0)) * L3;
+    if (any(greaterThan(brightDelta, vec3(0.0)))) {
+      const float K_R = 0.97;
+      vec3 Dc = min(D, vec3(1.0));
+      vec3 H = Dc / (1.0 - K_R * Dc);
+      vec3 H2 = H + brightDelta;
+      return H2 / (1.0 + K_R * H2);
+    }
+    return D;
   }
 
 
@@ -1379,91 +764,332 @@
   }
 
 
+  vec3 windowGlassDrops(vec2 uv, float rainAmt, float snowAmt, float t, float loopDur) {
+    float wet = clamp(rainAmt + snowAmt * 0.2, 0.0, 1.0);
+    if (wet < 0.01) return vec3(0.0);
+    vec2 aspect = vec2(16.0 / 9.0, 1.0);
+    vec2 offset = vec2(0.0);
+    float spec = 0.0;
+
+
+    vec2 gA = uv * aspect * 44.0;
+    vec2 idA = floor(gA), fA = fract(gA) - 0.5;
+    vec2 rndA = hash22(idA);
+    if (rndA.x < wet * 0.78) {
+      vec2 dv = fA - (rndA - 0.5) * 0.55;
+      float r = 0.09 + 0.12 * rndA.y;
+      float m = smoothstep(r, r * 0.35, length(dv));
+      offset += dv * m * 0.006;
+      spec += smoothstep(r * 0.85, r * 0.2, length(dv - vec2(-0.03, -0.03))) * m * 0.28;
+    }
+    if (rainAmt > 0.02) {
+      vec2 gB = uv * aspect * vec2(18.0, 7.0);
+      vec2 idB = floor(gB), rndB = hash22(idB + 41.7);
+      if (rndB.x < rainAmt * 0.55) {
+        float cycles = floor(1.0 + rndB.y * max(1.0, loopDur / 18.0));
+        float phase = fract(rndB.x + (t / loopDur) * cycles);
+        vec2 dp = vec2((rndB.y - 0.5) * 0.45 + sin(phase * 18.85 + rndB.y * 6.28) * 0.11, phase - 0.5);
+        vec2 fB = fract(gB) - 0.5;
+        vec2 dv = (fB - dp) * vec2(1.0, 2.2);
+        float m = smoothstep(0.23, 0.07, length(dv));
+        offset += dv * m * 0.012;
+        spec += m * 0.36;
+      }
+    }
+    return vec3(offset, spec);
+  }
+
+
+  vec3 evalBuildingWindows(vec2 uv, float depthM, float nightFactor, float t, float loopDur) {
+    if (uBldgWindows < 0.01 || nightFactor < 0.05) return vec3(0.0);
+    float facadeMask = smoothstep(8.0, 12.0, depthM) * (1.0 - smoothstep(23.0, 27.0, depthM)) * smoothstep(0.07, 0.13, uv.y);
+    if (facadeMask < 0.01) return vec3(0.0);
+
+
+    vec2 grid = uv * vec2(78.0, 44.0);
+    vec2 id = floor(grid);
+    vec2 f = fract(grid);
+    vec2 rnd = hash22(id + uSeedVal);
+
+
+    float activeProb = smoothstep(0.58, 0.96, rnd.x);
+    float cycle = sin((t / loopDur) * 2.0 * PI + rnd.y * 6.2831);
+    float isOn = activeProb * smoothstep(-0.2, 0.3, cycle);
+
+
+    float pane = smoothstep(0.18, 0.26, f.x) * (1.0 - smoothstep(0.74, 0.82, f.x)) *
+                 smoothstep(0.16, 0.24, f.y) * (1.0 - smoothstep(0.76, 0.84, f.y));
+    vec3 winCol = mix(vec3(1.0, 0.68, 0.32), vec3(0.75, 0.85, 1.0), step(0.82, rnd.y));
+    return winCol * pane * isOn * facadeMask * nightFactor * uBldgWindows * 0.42;
+  }
+
+
+  vec3 evalOutdoorPrecip(
+      vec2 winUv, float sceneDepthM, vec3 sunDir, vec3 sunCol,
+      vec3 streetPos, vec3 streetCol, vec3 fogCol, float t, float loopDur) {
+    if (uRain < 0.01 && uSnow < 0.01) return vec3(0.0);
+
+
+    vec3 accum = vec3(0.0);
+    const float FOCUS_M = 6.5;
+    vec3 V = normalize(reconstruct3D(winUv, 10.0));
+
+
+    for (int i = 0; i < 8; i++) {
+      float fi = float(i);
+      float frac = fi / 7.0;
+      float layerDepthM = 2.0 * pow(12.0, frac);
+
+
+      float occ = smoothstep(layerDepthM - 0.8, layerDepthM + 1.2, sceneDepthM);
+      if (occ < 0.01) continue;
+
+
+      vec3 p3D = reconstruct3D(winUv, layerDepthM);
+      float coc = clamp(abs(layerDepthM - FOCUS_M) / (layerDepthM < FOCUS_M ? 3.0 : 13.0), 0.0, 1.0);
+      float atm = exp(-layerDepthM * 0.06);
+
+
+      float hgSun = henyeyGreenstein(dot(-V, sunDir), 0.65);
+      vec3 toStreet = streetPos - p3D;
+      float dSt = length(toStreet);
+      float hgSt = henyeyGreenstein(dot(-V, toStreet / max(dSt, 0.1)), 0.72);
+
+
+      vec3 lightCol = sunCol * hgSun * 0.45 + streetCol * hgSt * (4.5 / (1.0 + dSt * dSt * 0.18)) + fogCol * 0.35;
+      lightCol = mix(fogCol * 0.8, lightCol, atm) * occ;
+
+
+      if (uRain > 0.01) {
+        float scale = mix(18.0, 96.0, frac);
+        float fallCycles = floor(mix(54.0, 12.0, frac) * (loopDur / 30.0));
+        vec2 ruv = vec2(winUv.x * 1.77 + winUv.y * 0.10, winUv.y) * vec2(scale, scale * 0.16);
+        ruv.y -= (t / loopDur) * max(1.0, fallCycles);
+        vec2 id = floor(ruv), f = fract(ruv);
+        if (hash12(id + fi * 13.7) < uRain * mix(0.38, 0.60, frac)) {
+          float cx = 0.2 + 0.6 * hash12(id + 7.1 + fi);
+          float w = mix(0.024, 0.14, coc);
+          float streak = smoothstep(w, 0.0, abs(f.x - cx)) * smoothstep(0.0, 0.25, f.y) * smoothstep(1.0, 0.55, f.y);
+          accum += lightCol * streak * mix(1.0, 0.30, coc) * atm * uRain * 0.38;
+        }
+      }
+
+
+      if (uSnow > 0.01) {
+        float scale = mix(11.0, 78.0, frac);
+        float fallCycles = floor(mix(11.0, 2.0, frac) * (loopDur / 30.0));
+        float phaseT = (t / loopDur) * 2.0 * PI;
+        float sway = sin(phaseT * (2.0 + floor(fi * 0.5)) + fi * 2.1 + winUv.y * 10.0) * mix(0.22, 0.07, frac);
+        vec2 suv = vec2(winUv.x * 1.77, winUv.y) * scale;
+        suv.x -= (t / loopDur) * floor(mix(3.0, 1.0, frac) * (loopDur / 30.0)) * 0.3 + sway;
+        suv.y -= (t / loopDur) * max(1.0, fallCycles);
+        vec2 id = floor(suv), f = fract(suv) - 0.5;
+        vec2 rnd = hash22(id + fi * 29.3);
+        if (rnd.x < uSnow * mix(0.18, 0.42, frac)) {
+          float rad = mix(0.075, 0.28, coc);
+          float fl = smoothstep(rad, rad * 0.08, length(f - (rnd - 0.5) * 0.5));
+          accum += lightCol * (fl * fl) * mix(0.85, 0.22, coc) * atm * uSnow * 0.58;
+        }
+      }
+    }
+    return accum;
+  }
+
+
+  void main() {
+    vec2 uv = vImgUv;
+    vec3 col = computeBaseRelight(uv);
+
+
+    if (uRecordActive > 0.5 && abs(uRecordAngle) > 1e-6) {
+      vec2 eL = (uv - uLabelEllipse.xy) / max(uLabelEllipse.zw, vec2(1e-4));
+      float rL = length(eL);
+      if (rL < 1.0) {
+        float ca = cos(uRecordAngle), sa = sin(uRecordAngle);
+        vec2 sUv = clamp(uLabelEllipse.xy + vec2(eL.x * ca - eL.y * sa, eL.x * sa + eL.y * ca) * uLabelEllipse.zw, 0.0, 1.0);
+        col = mix(col, computeBaseRelight(sUv), 1.0 - smoothstep(0.88, 1.0, rL));
+      } else if (uGrooveShimmer > 0.001) {
+        vec2 eD = (uv - uDiscEllipse.xy) / max(uDiscEllipse.zw, vec2(1e-4));
+        float rD = length(eD);
+        if (rD < 0.98) {
+          float armKeep = smoothstep(uToneArmRadius * 0.75, uToneArmRadius * 1.25, sdSegment(uv, uToneArm.xy, uToneArm.zw));
+          float fade = (1.0 - smoothstep(0.90, 0.98, rD)) * smoothstep(1.02, 1.15, rL) * armKeep;
+          float ang = atan(eD.y, eD.x) - uRecordAngle;
+          float shim = 1.0 + (sin(ang * 7.0 + rD * 42.0) * 0.5 + sin(ang * 13.0 - rD * 28.0) * 0.5) * (sin(rD * 185.0) * 0.5 + 0.5) * 0.045 * uGrooveShimmer * fade;
+          col *= shim;
+        }
+      }
+    }
+
+
+    if (uRelightStr > 0.001) {
+      float depthM = sampleDepthM(uv);
+      float winMask = sampleWindowMask(uv, depthM);
+
+
+      float sunElev = sin((uHour - 6.0) / 12.0 * PI);
+      float sunAzim = (uHour - 12.0) / 6.0 * 1.15;
+      vec3 sunDir = normalize(vec3(sin(sunAzim) * 0.85, max(sunElev, -0.2), -0.45));
+      float dayFactor = smoothstep(-0.08, 0.30, sunElev);
+      float twilight = exp(-pow(sunElev / 0.16, 2.0));
+      float nightFactor = 1.0 - smoothstep(-0.15, 0.12, sunElev);
+
+
+      vec3 sunCol = mix(vec3(1.15, 0.48, 0.18), vec3(1.05, 1.00, 0.94), smoothstep(0.0, 0.45, sunElev)) * dayFactor * 1.35;
+      vec3 skyTint = mix(vec3(0.025, 0.042, 0.095), vec3(0.45, 0.58, 0.85), dayFactor) + vec3(0.24, 0.10, 0.05) * twilight;
+
+
+      vec3 drops = (winMask > 0.01) ? windowGlassDrops(uv, uRain, uSnow, uTime, uLoopDuration) : vec3(0.0);
+      vec2 sampleUv = clamp(uv + drops.xy * winMask, 0.0, 1.0);
+      if (winMask > 0.01 && length(drops.xy) > 1e-5) {
+        col = mix(col, computeBaseRelight(sampleUv), winMask);
+        depthM = sampleDepthM(sampleUv);
+      }
+
+
+      vec3 N = sampleNormal(sampleUv);
+      vec3 pos3D = reconstruct3D(sampleUv, depthM);
+      vec3 V = normalize(-pos3D);
+
+
+      float delightAmt = mix(0.0, 0.88, nightFactor + twilight * 0.55) * uRelightStr;
+      float extWeight = mix(0.22 * smoothstep(0.85, 0.05, uv.x), 1.0, winMask);
+      vec3 albedo = col * mix(vec3(1.0), skyTint * 1.45 + vec3(0.06), delightAmt * extWeight);
+
+
+      float sunSh = (dayFactor > 0.02) ? contactShadow(sampleUv, pos3D, sunDir, 3.5) : 0.0;
+      vec3 lit = albedo + evalBRDF(col, N, V, sunDir, 0.45) * sunCol * sunSh * (0.28 + 0.72 * winMask) * uRelightStr;
+
+
+      vec3 streetPos = reconstruct3D(vec2(0.06, 0.24), 11.0);
+      vec3 streetCol = vec3(1.15, 0.62, 0.24) * uStreetLamp * clamp(nightFactor + twilight * 0.6, 0.0, 1.0);
+      if (length(streetCol) > 0.01 && winMask > 0.01) {
+        vec3 toSt = streetPos - pos3D;
+        float distSt = length(toSt);
+        vec3 Lst = toSt / max(distSt, 0.1);
+        float atten = 18.0 / (1.0 + distSt * distSt * 0.12);
+        lit += evalBRDF(col, N, V, Lst, 0.35) * streetCol * atten * winMask * uRelightStr;
+      }
+
+
+      if (winMask > 0.01) {
+        lit += evalBuildingWindows(sampleUv, depthM, clamp(nightFactor + twilight * 0.5, 0.0, 1.0), uTime, uLoopDuration) * winMask * uRelightStr;
+      }
+
+
+      if (uUseLayers < 0.5 || uHasLayers < 0.5) {
+        vec3 lampPos[4];
+        lampPos[0] = reconstruct3D(vec2(0.28, 0.21), 2.8);
+        lampPos[1] = reconstruct3D(vec2(0.44, 0.18), 2.5);
+        lampPos[2] = reconstruct3D(vec2(0.75, 0.14), 2.1);
+        lampPos[3] = reconstruct3D(vec2(0.53, 0.30), 3.4);
+        float ks[4]; ks[0] = uK.x; ks[1] = uK.y; ks[2] = uK.z; ks[3] = uK.w;
+        for (int i = 0; i < 4; i++) {
+          float delta = ks[i] - 1.0;
+          if (abs(delta) > 0.01 && winMask < 0.5) {
+            vec3 toL = lampPos[i] - pos3D;
+            float dL = length(toL);
+            float att = 2.6 / (0.35 + dL * dL);
+            lit = max(lit + evalBRDF(col, N, V, toL / max(dL, 0.1), 0.32) * vec3(1.0, 0.72, 0.40) * delta * att, vec3(0.0));
+          }
+        }
+      }
+
+
+      if (winMask > 0.01) {
+        vec3 fogCol = mix(vec3(0.02, 0.032, 0.058), vec3(0.32, 0.36, 0.42), dayFactor) + vec3(0.14, 0.07, 0.04) * twilight;
+        vec3 precip = evalOutdoorPrecip(sampleUv, depthM, sunDir, sunCol, streetPos, streetCol, fogCol, uTime, uLoopDuration);
+        lit += precip * winMask;
+
+
+        float fogFactor = clamp((1.0 - exp(-max(depthM - 4.0, 0.0) * (0.045 * uFog + 0.03 * (uRain + uSnow)))), 0.0, 0.65);
+        lit = mix(lit, fogCol, fogFactor * winMask);
+
+
+        float lampPower = (uK.x + uK.y + uK.z) / 3.0;
+        lit += drops.z * (vec3(0.16, 0.11, 0.055) * lampPower + fogCol * 0.4) * winMask;
+      }
+
+
+      col = lit;
+    }
+
+
+    fragColor = vec4(max(col, vec3(0.0)), 1.0);
+  }`;
+
+
+  const FS_BLOOM_EXTRACT = `#version 300 es
+  precision highp float;
+  in vec2 vFboUv; out vec4 fragColor;
+  uniform sampler2D uScene; uniform float uThreshold;
+  void main() {
+    vec3 c = texture(uScene, vFboUv).rgb;
+    float br = max(c.r, max(c.g, c.b));
+    float soft = clamp((br - uThreshold + 0.15) / 0.30, 0.0, 1.0);
+    soft = soft * soft * (3.0 - 2.0 * soft);
+    fragColor = vec4(c * ((max(br - uThreshold, 0.0) + soft * 0.08) / max(br, 1e-4)), 1.0);
+  }`;
+
+
+  const FS_BLUR = `#version 300 es
+  precision highp float;
+  in vec2 vFboUv; out vec4 fragColor;
+  uniform sampler2D uTex; uniform vec2 uDir;
+  void main() {
+    vec3 res = texture(uTex, vFboUv).rgb * 0.2270270270;
+    res += (texture(uTex, vFboUv + uDir * 1.0).rgb + texture(uTex, vFboUv - uDir * 1.0).rgb) * 0.1945945946;
+    res += (texture(uTex, vFboUv + uDir * 2.0).rgb + texture(uTex, vFboUv - uDir * 2.0).rgb) * 0.1216216216;
+    res += (texture(uTex, vFboUv + uDir * 3.0).rgb + texture(uTex, vFboUv - uDir * 3.0).rgb) * 0.0540540541;
+    res += (texture(uTex, vFboUv + uDir * 4.0).rgb + texture(uTex, vFboUv - uDir * 4.0).rgb) * 0.0162162162;
+    fragColor = vec4(res, 1.0);
+  }`;
+
+
+  const FS_FINAL = `#version 300 es
+  precision highp float;
+  in vec2 vImgUv; in vec2 vFboUv; out vec4 fragColor;
+  uniform sampler2D uScene; uniform sampler2D uBloom;
+  uniform float uFxEnabled, uBloomAmount, uVignetteAmount, uNoiseAmount, uFrameSeed;
+
+
+  vec3 linearToSrgb(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+  }
+  vec3 hash33(vec3 p3) {
+    p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yxz + 33.33);
+    return fract((p3.xxy + p3.yxx) * p3.zyx);
+  }
   void main() {
     vec3 col = texture(uScene, vFboUv).rgb;
-
-
     if (uFxEnabled > 0.5) {
-      // Thresholded bloom (linear addition)
-      if (uBloomAmount > 0.001) {
-        col += texture(uBloom, vFboUv).rgb * (uBloomAmount * 0.65);
-      }
-
-
-      // Vignette (linear space)
+      if (uBloomAmount > 0.001) col += texture(uBloom, vFboUv).rgb * (uBloomAmount * 0.65);
       if (uVignetteAmount > 0.001) {
-        vec2 p = vImgUv * 2.0 - 1.0;
-        p.x *= 1.15;
-        float r2 = dot(p, p);
-        float vig = 1.0 - smoothstep(0.55, 2.35, r2) * (uVignetteAmount * 0.58);
-        col *= vig;
+        vec2 p = vImgUv * 2.0 - 1.0; p.x *= 1.15;
+        col *= 1.0 - smoothstep(0.55, 2.35, dot(p, p)) * (uVignetteAmount * 0.58);
       }
-
-
-      // Linear-space sensor noise: shot noise (sqrt(signal)) + read noise
       if (uNoiseAmount > 0.001) {
-        vec3 n = approxGaussian(gl_FragCoord.xy, uFrameSeed);
-        vec3 shotSigma = sqrt(max(col, vec3(0.0))) * (0.016 * uNoiseAmount);
-        vec3 readSigma = vec3(0.0022 * uNoiseAmount);
-        col = max(col + n * (shotSigma + readSigma), vec3(0.0));
+        vec3 n = (hash33(vec3(gl_FragCoord.xy, uFrameSeed)) + hash33(vec3(gl_FragCoord.xy + 17.3, uFrameSeed + 53.1)) - 1.0);
+        col = max(col + n * (sqrt(max(col, vec3(0.0))) * (0.016 * uNoiseAmount) + vec3(0.0022 * uNoiseAmount)), vec3(0.0));
       }
     }
-
-
-    vec3 outSrgb = linearToSrgb(col);
-
-
-    // Optional calibration overlay (never active during clean export)
-    if (uShowOverlay > 0.5) {
-      vec2 uv = vImgUv;
-      if (rectOutline(uv, uPaneLeft, 0.0015) > 0.5 || rectOutline(uv, uPaneRight, 0.0015) > 0.5) {
-        outSrgb = mix(outSrgb, vec3(0.2, 0.9, 1.0), 0.85);
-      }
-      // Plant ellipse outline
-      float pd = length((uv - uPlantMask.xy) / max(uPlantMask.zw, vec2(1e-4)));
-      if (abs(pd - 1.0) < 0.03) outSrgb = mix(outSrgb, vec3(0.3, 1.0, 0.4), 0.85);
-
-
-      // Record disc & label ellipse outlines
-      vec2 rel = uv - uRecordEllipse.xy;
-      float ct = cos(uRecordTilt), st = sin(uRecordTilt);
-      vec2 rotRel = vec2(rel.x * ct - rel.y * st, rel.x * st + rel.y * ct);
-      float rd = length(rotRel / max(uRecordEllipse.zw, vec2(1e-4)));
-      if (abs(rd - 1.0) < 0.015 || abs(rd - uLabelRatio) < 0.015) {
-        outSrgb = mix(outSrgb, vec3(1.0, 0.78, 0.2), 0.9);
-      }
-      if (length((uv - uRecordEllipse.xy) * vec2(1.77, 1.0)) < 0.006) {
-        outSrgb = vec3(1.0, 0.2, 0.2);
-      }
-      // Tonearm mask outline
-      float ad = sdSegment(uv, uToneArm.xy, uToneArm.zw);
-      if (abs(ad - uToneArmRadius) < 0.0018) {
-        outSrgb = mix(outSrgb, vec3(1.0, 0.35, 0.85), 0.85);
-      }
-    }
-
-
-    fragColor = vec4(outSrgb, 1.0);
+    fragColor = vec4(linearToSrgb(col), 1.0);
   }`;
 
 
   function compileShader(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(s));
-    }
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   }
-  function createProgram(vsSrc, fsSrc) {
+  function createProgram(vs, fs) {
     const p = gl.createProgram();
-    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
-    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(p));
-    }
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
   }
 
@@ -1475,68 +1101,42 @@
   const emptyVao = gl.createVertexArray();
 
 
-  // FBO management
-  let fboScene = null, texScene = null;
-  let fboBloomA = null, texBloomA = null;
-  let fboBloomB = null, texBloomB = null;
-  let bloomW = 0, bloomH = 0;
-
-
+  let fboScene, texScene, fboBloomA, texBloomA, fboBloomB, texBloomB, bloomW = 0, bloomH = 0;
   function makeFbo(w, h) {
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, fboInternalFormat, w, h, 0, gl.RGBA, fboType, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, fboFilter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, fboFilter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-
-    const fbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return { fbo, tex };
   }
-
-
-  function resizeRenderTargets(w, h) {
+  function resizeTargets(w, h) {
     if (canvas.width === w && canvas.height === h && fboScene) return;
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = w; canvas.height = h;
     [fboScene, fboBloomA, fboBloomB].forEach(f => f && gl.deleteFramebuffer(f));
     [texScene, texBloomA, texBloomB].forEach(t => t && gl.deleteTexture(t));
-
-
     ({ fbo: fboScene, tex: texScene } = makeFbo(w, h));
-    bloomW = Math.max(64, Math.floor(w / 4));
-    bloomH = Math.max(36, Math.floor(h / 4));
+    bloomW = Math.max(64, Math.floor(w / 4)); bloomH = Math.max(36, Math.floor(h / 4));
     ({ fbo: fboBloomA, tex: texBloomA } = makeFbo(bloomW, bloomH));
     ({ fbo: fboBloomB, tex: texBloomB } = makeFbo(bloomW, bloomH));
   }
 
 
-  // =========================================================================
-  // 6. Texture & Asset Loading
-  // =========================================================================
-  const textures = {};
-  const loadedImages = {};
-
-
+  const textures = {}, loadedImages = {};
   function loadImage(src, optional = false) {
     return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
+      const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => resolve(img);
-      img.onerror = () => optional ? resolve(null) : reject(new Error(`画像読み込み失敗: ${src}`));
+      img.onerror = () => optional ? resolve(null) : reject(new Error(`必須素材の読み込み失敗: ${src}`));
       img.src = src;
     });
   }
-
-
-  function uploadTexture(img) {
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
+  function uploadTex(img) {
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -1548,794 +1148,314 @@
 
 
   async function loadAllAssets() {
-    // Load geometry.json if present
-    try {
-      const res = await fetch('./geometry.json');
-      if (res.ok) {
-        const g = await res.json();
-        if (g.window_panes_norm) {
-          state.geom.window_panes_norm.left_pane = g.window_panes_norm.left_pane;
-          state.geom.window_panes_norm.right_pane = g.window_panes_norm.right_pane;
-        }
-        if (g.record_disc_norm) {
-          state.geom.record.rx = g.record_disc_norm.rx;
-          state.geom.record.ry = g.record_disc_norm.ry;
-          // Use label center as spindle center if available to avoid label wobble
-          if (g.record_label_norm) {
-            state.geom.record.cx = g.record_label_norm.cx;
-            state.geom.record.cy = g.record_label_norm.cy;
-            state.geom.record.labelRatio = g.record_label_norm.rx / Math.max(g.record_disc_norm.rx, 1e-4);
-          } else {
-            state.geom.record.cx = g.record_disc_norm.cx;
-            state.geom.record.cy = g.record_disc_norm.cy;
-          }
-        }
-      }
-    } catch (_) { /* Fallback to built-in DEFAULT_GEOM */ }
+    const baseImg = await loadImage('./window_sunny_fixed_test.jpg', false);
+    loadedImages.base = baseImg; textures.base = uploadTex(baseImg);
 
 
-    const requiredFiles = {
-      base: './base_original_2720.jpg',
+    const opt = {
+      depth: './depth_map.png',
+      normal: './normal_map.png',
+      winMask: './window_glass_mask.png',
       layerLeft: './layer_left.png',
       layerCenter: './layer_center.png',
       layerRight: './layer_right.png',
       layerTable: './layer_table.png',
-      windowSunny: './window_sunny_fixed_test.jpg'
+      lampAllOff: './lamp_all_off.jpg'
     };
-    const optionalFiles = {
-      lampAllOff: './lamp_all_off.jpg',
-      layerAll: './layer_all.png'
-    };
-
-
-    const entries = await Promise.all([
-      ...Object.entries(requiredFiles).map(async ([k, p]) => [k, await loadImage(p, false)]),
-      ...Object.entries(optionalFiles).map(async ([k, p]) => [k, await loadImage(p, true)])
-    ]);
-
-
-    for (const [k, img] of entries) {
-      if (img) {
-        loadedImages[k] = img;
-        textures[k] = uploadTexture(img);
-      }
+    const res = await Promise.all(Object.entries(opt).map(async ([k, p]) => [k, await loadImage(p, true)]));
+    for (const [k, img] of res) {
+      if (img) { loadedImages[k] = img; textures[k] = uploadTex(img); }
     }
+
+
+    const badges = [
+      ['晴れ正本', !!textures.base],
+      ['Depth', !!textures.depth],
+      ['Normal', !!textures.normal],
+      ['WinMask', !!textures.winMask],
+      ['店内4灯Layer', !!(textures.layerLeft && textures.layerCenter && textures.layerRight && textures.layerTable)]
+    ];
+    document.getElementById('asset-badges').innerHTML = badges
+      .map(([name, ok]) => `<span class="badge ${ok ? 'ok' : ''}">${name}: ${ok ? 'OK' : 'Fallback'}</span>`).join('');
   }
 
 
-  // =========================================================================
-  // 7. Render Function (Pure & Deterministic for any timestamp t)
-  // =========================================================================
-  function bindTex(unit, tex, prog, uniformName) {
+  function bindTex(unit, tex, prog, name) {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.uniform1i(gl.getUniformLocation(prog, uniformName), unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex || textures.base);
+    gl.uniform1i(gl.getUniformLocation(prog, name), unit);
   }
 
 
-  function renderAt(timeSec, overrideOpts = null) {
-    const w = (overrideOpts && overrideOpts.width) || state.renderWidth;
-    const h = (overrideOpts && overrideOpts.height) || state.renderHeight;
-    resizeRenderTargets(w, h);
+  function renderAt(timeSec, opts = null) {
+    const w = (opts && opts.width) || state.renderWidth;
+    const h = (opts && opts.height) || state.renderHeight;
+    resizeTargets(w, h);
 
 
     const ev = evaluateSceneAt(timeSec);
-    const k = (overrideOpts && overrideOpts.k) || ev.k;
-    const timeModeId = (overrideOpts && overrideOpts.timeModeId !== undefined) ? overrideOpts.timeModeId : ev.timeModeId;
-    const rain = (overrideOpts && overrideOpts.rain !== undefined) ? overrideOpts.rain : ev.rain;
-    const snow = (overrideOpts && overrideOpts.snow !== undefined) ? overrideOpts.snow : ev.snow;
-    const fxEnabled = (overrideOpts && overrideOpts.fxEnabled !== undefined) ? overrideOpts.fxEnabled : state.fxEnabled;
-    const showOverlay = (overrideOpts && overrideOpts.showOverlay !== undefined) ? overrideOpts.showOverlay : state.showOverlay;
-    const recordActive = (overrideOpts && overrideOpts.recordActive !== undefined) ? overrideOpts.recordActive : state.recordActive;
+    const k = (opts && opts.k) || ev.k;
+    const relightStr = (opts && opts.relightStr !== undefined) ? opts.relightStr : state.relightStrength;
+    const fxEnabled = (opts && opts.fxEnabled !== undefined) ? opts.fxEnabled : state.fxEnabled;
+    const recordActive = (opts && opts.recordActive !== undefined) ? opts.recordActive : state.recordActive;
+    const hasLayers = !!(textures.layerLeft && textures.layerCenter && textures.layerRight && textures.layerTable);
 
 
     gl.bindVertexArray(emptyVao);
-
-
-    // --- PASS 1: Scene (Linear) -> fboScene ---
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene);
     gl.viewport(0, 0, w, h);
     gl.useProgram(progScene);
 
 
     bindTex(0, textures.base, progScene, 'uBase');
-    bindTex(1, textures.layerLeft, progScene, 'uLayer0');
-    bindTex(2, textures.layerCenter, progScene, 'uLayer1');
-    bindTex(3, textures.layerRight, progScene, 'uLayer2');
-    bindTex(4, textures.layerTable, progScene, 'uLayer3');
-    bindTex(5, textures.windowSunny, progScene, 'uWindowSunny');
+    bindTex(1, textures.depth, progScene, 'uDepth');
+    bindTex(2, textures.normal, progScene, 'uNormal');
+    bindTex(3, textures.winMask, progScene, 'uWinMask');
+    bindTex(4, textures.layerLeft, progScene, 'uLayer0');
+    bindTex(5, textures.layerCenter, progScene, 'uLayer1');
+    bindTex(6, textures.layerRight, progScene, 'uLayer2');
+    bindTex(7, textures.layerTable, progScene, 'uLayer3');
+    bindTex(8, textures.lampAllOff, progScene, 'uLampAllOff');
+
+
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uHasDepth'), textures.depth ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uHasNormal'), textures.normal ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uHasWinMask'), textures.winMask ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uHasLayers'), hasLayers ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uHasAllOff'), textures.lampAllOff ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uUseLayers'), state.useLayers ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uInvertDepth'), state.invertDepth ? 1.0 : 0.0);
 
 
     gl.uniform4f(gl.getUniformLocation(progScene, 'uK'), k[0], k[1], k[2], k[3]);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uIncandescent'), state.incandescent ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uHour'), ev.hour);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uRelightStr'), relightStr);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uStreetLamp'), state.streetLamp);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uBldgWindows'), state.bldgWindows);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uTime'), ev.t);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uLoopDuration'), ev.T);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uSeedVal'), (hashSeed(state.seed) % 1000) * 0.137);
 
 
-    const rec = state.geom.record;
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uRain'), (opts && opts.rain !== undefined) ? opts.rain : ev.rain);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uSnow'), (opts && opts.snow !== undefined) ? opts.snow : ev.snow);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uFog'), state.fog);
+
+
+    const lbl = state.label, dsc = state.disc, arm = state.toneArm;
     gl.uniform1f(gl.getUniformLocation(progScene, 'uRecordActive'), recordActive ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uRecordAngle'), ev.recordAngle);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uRecordEllipse'), rec.cx, rec.cy, rec.rx, rec.ry);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uLabelRatio'), rec.labelRatio);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uRecordTilt'), rec.tiltDeg * Math.PI / 180.0);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uVinylStabilize'), state.vinylStabilize);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uToneArm'), rec.armA[0], rec.armA[1], rec.armB[0], rec.armB[1]);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uToneArmRadius'), rec.armRadius);
-
-
-    const lp = state.geom.window_panes_norm.left_pane;
-    const rp = state.geom.window_panes_norm.right_pane;
-    const pl = state.geom.plant;
-    gl.uniform1i(gl.getUniformLocation(progScene, 'uTimeMode'), timeModeId);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uPaneLeft'), lp[0], lp[1], lp[2], lp[3]);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uPaneRight'), rp[0], rp[1], rp[2], rp[3]);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uPlantMask'), pl.cx, pl.cy, pl.rx, pl.ry);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uRain'), rain);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uSnow'), snow);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uInteriorSync'), state.interiorSync);
+    gl.uniform4f(gl.getUniformLocation(progScene, 'uLabelEllipse'), lbl.cx, lbl.cy, lbl.rx, lbl.ry);
+    gl.uniform4f(gl.getUniformLocation(progScene, 'uDiscEllipse'), dsc.cx, dsc.cy, dsc.rx, dsc.ry);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uGrooveShimmer'), state.grooveShimmer);
+    gl.uniform4f(gl.getUniformLocation(progScene, 'uToneArm'), arm.a[0], arm.a[1], arm.b[0], arm.b[1]);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uToneArmRadius'), arm.radius);
 
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 
-    // --- PASS 2-4: Bloom (Threshold + 2-iteration Separable Gaussian) ---
     if (fxEnabled && state.bloomAmount > 0.001) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA);
-      gl.viewport(0, 0, bloomW, bloomH);
-      gl.useProgram(progExtract);
-      bindTex(0, texScene, progExtract, 'uScene');
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA); gl.viewport(0, 0, bloomW, bloomH);
+      gl.useProgram(progExtract); bindTex(0, texScene, progExtract, 'uScene');
       gl.uniform1f(gl.getUniformLocation(progExtract, 'uThreshold'), state.bloomThreshold);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-
       gl.useProgram(progBlur);
-      for (let iter = 0; iter < 2; iter++) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB);
-        bindTex(0, texBloomA, progBlur, 'uTex');
-        gl.uniform2f(gl.getUniformLocation(progBlur, 'uDir'), (1.0 + iter * 0.75) / bloomW, 0.0);
+      for (let it = 0; it < 2; it++) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB); bindTex(0, texBloomA, progBlur, 'uTex');
+        gl.uniform2f(gl.getUniformLocation(progBlur, 'uDir'), (1.0 + it * 0.75) / bloomW, 0.0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA);
-        bindTex(0, texBloomB, progBlur, 'uTex');
-        gl.uniform2f(gl.getUniformLocation(progBlur, 'uDir'), 0.0, (1.0 + iter * 0.75) / bloomH);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA); bindTex(0, texBloomB, progBlur, 'uTex');
+        gl.uniform2f(gl.getUniformLocation(progBlur, 'uDir'), 0.0, (1.0 + it * 0.75) / bloomH);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
     }
 
 
-    // --- PASS 5: Final Composite -> Screen ---
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
     gl.useProgram(progFinal);
-
-
     bindTex(0, texScene, progFinal, 'uScene');
     bindTex(1, texBloomA, progFinal, 'uBloom');
     gl.uniform1f(gl.getUniformLocation(progFinal, 'uFxEnabled'), fxEnabled ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progFinal, 'uBloomAmount'), state.bloomAmount);
     gl.uniform1f(gl.getUniformLocation(progFinal, 'uVignetteAmount'), state.vignetteAmount);
     gl.uniform1f(gl.getUniformLocation(progFinal, 'uNoiseAmount'), state.noiseAmount);
-
-
-    // Deterministic per-frame noise seed
-    const frameIndex = Math.floor(ev.t * 30.0);
-    const frameSeed = ((hashSeed(state.seed) % 997) + frameIndex * 1.6180339) % 1000.0;
-    gl.uniform1f(gl.getUniformLocation(progFinal, 'uFrameSeed'), frameSeed);
-
-
-    gl.uniform1f(gl.getUniformLocation(progFinal, 'uShowOverlay'), showOverlay ? 1.0 : 0.0);
-    gl.uniform4f(gl.getUniformLocation(progFinal, 'uPaneLeft'), lp[0], lp[1], lp[2], lp[3]);
-    gl.uniform4f(gl.getUniformLocation(progFinal, 'uPaneRight'), rp[0], rp[1], rp[2], rp[3]);
-    gl.uniform4f(gl.getUniformLocation(progFinal, 'uPlantMask'), pl.cx, pl.cy, pl.rx, pl.ry);
-    gl.uniform4f(gl.getUniformLocation(progFinal, 'uRecordEllipse'), rec.cx, rec.cy, rec.rx, rec.ry);
-    gl.uniform1f(gl.getUniformLocation(progFinal, 'uLabelRatio'), rec.labelRatio);
-    gl.uniform1f(gl.getUniformLocation(progFinal, 'uRecordTilt'), rec.tiltDeg * Math.PI / 180.0);
-    gl.uniform4f(gl.getUniformLocation(progFinal, 'uToneArm'), rec.armA[0], rec.armA[1], rec.armB[0], rec.armB[1]);
-    gl.uniform1f(gl.getUniformLocation(progFinal, 'uToneArmRadius'), rec.armRadius);
-
-
+    const fIdx = Math.floor(ev.t * 30.0);
+    gl.uniform1f(gl.getUniformLocation(progFinal, 'uFrameSeed'), ((hashSeed(state.seed) % 997) + fIdx * 1.6180339) % 1000.0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return ev;
   }
 
 
-  // =========================================================================
-  // 8. Pixel Verification Helper (0/255 & ±1/255 Check)
-  // =========================================================================
   function verifyAgainstImage(targetKey, kVec) {
     const refImg = loadedImages[targetKey];
-    if (!refImg) return { ok: false, error: `${targetKey} が読み込まれていません。` };
-
-
-    const w = refImg.naturalWidth;
-    const h = refImg.naturalHeight;
+    if (!refImg) return { ok: false, error: `${targetKey} が読み込まれていません` };
+    const w = refImg.naturalWidth, h = refImg.naturalHeight;
     const prevW = state.renderWidth, prevH = state.renderHeight;
-
-
-    renderAt(0, {
-      width: w, height: h,
-      k: kVec,
-      timeModeId: 0,
-      rain: 0, snow: 0,
-      recordActive: false,
-      fxEnabled: false,
-      showOverlay: false
-    });
+    renderAt(0, { width: w, height: h, k: kVec, relightStr: 0, rain: 0, snow: 0, recordActive: false, fxEnabled: false });
     gl.finish();
-
-
     const glPx = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, glPx);
-
-
-    const refCanvas = document.createElement('canvas');
-    refCanvas.width = w; refCanvas.height = h;
-    const ctx = refCanvas.getContext('2d');
-    ctx.drawImage(refImg, 0, 0);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.drawImage(refImg, 0, 0);
     const refPx = ctx.getImageData(0, 0, w, h).data;
-
-
-    let maxDiff = 0;
-    let sumDiff = 0;
-    let exactCount = 0;
-    const totalChannels = w * h * 3;
-
-
+    let maxDiff = 0, sumDiff = 0, exact = 0; const total = w * h * 3;
     for (let y = 0; y < h; y++) {
-      const glRow = (h - 1 - y) * w * 4;
-      const refRow = y * w * 4;
+      const gr = (h - 1 - y) * w * 4, rr = y * w * 4;
       for (let x = 0; x < w; x++) {
-        const gi = glRow + x * 4;
-        const ri = refRow + x * 4;
-        for (let c = 0; c < 3; c++) {
-          const d = Math.abs(glPx[gi + c] - refPx[ri + c]);
-          if (d > maxDiff) maxDiff = d;
-          sumDiff += d;
-          if (d === 0) exactCount++;
+        for (let ch = 0; ch < 3; ch++) {
+          const d = Math.abs(glPx[gr + x * 4 + ch] - refPx[rr + x * 4 + ch]);
+          if (d > maxDiff) maxDiff = d; sumDiff += d; if (d === 0) exact++;
         }
       }
     }
-
-
-    // Restore viewport resolution
-    state.renderWidth = prevW;
-    state.renderHeight = prevH;
-    renderAt(state.timeSec);
-
-
-    return {
-      ok: true,
-      target: targetKey,
-      resolution: `${w}x${h}`,
-      maxDiff255: maxDiff,
-      meanDiff255: Number((sumDiff / totalChannels).toFixed(5)),
-      exactPercent: Number(((exactCount / totalChannels) * 100).toFixed(3))
-    };
+    state.renderWidth = prevW; state.renderHeight = prevH; renderAt(state.timeSec);
+    return { ok: true, target: targetKey, maxDiff255: maxDiff, meanDiff255: Number((sumDiff / total).toFixed(5)), exactPercent: Number((exact / total * 100).toFixed(3)) };
   }
 
 
-  // =========================================================================
-  // 9. Deterministic Frame-by-Frame Video Export (PNG Sequence -> ffmpeg)
-  // =========================================================================
-  async function exportPngSequence() {
-    if (!window.showDirectoryPicker) {
-      alert('このブラウザはフォルダ書き出し（File System Access API）非対応です。Chrome / Edge を使用するか、Headless自動化API（window.__JAZZBAR__）をご利用ください。');
-      return;
-    }
-    const [w, h] = document.getElementById('sel-export-res').value.split('x').map(Number);
-    const fps = Math.max(1, parseInt(document.getElementById('inp-exp-fps').value, 10) || 30);
-    const tStart = Math.max(0, parseFloat(document.getElementById('inp-exp-start').value) || 0);
-    const tEnd = Math.max(tStart + 1 / fps, parseFloat(document.getElementById('inp-exp-end').value) || 10);
-    const totalFrames = Math.round((tEnd - tStart) * fps);
-
-
-    let dirHandle;
-    try {
-      dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-    } catch (_) { return; }
-
-
-    state.exporting = true;
-    state.abortExport = false;
-    const wasPlaying = state.playing;
-    state.playing = false;
-
-
-    const btnExp = document.getElementById('btn-export-dir');
-    const btnStop = document.getElementById('btn-export-stop');
-    const progEl = document.getElementById('export-progress');
-    btnExp.disabled = true;
-    btnStop.disabled = false;
-
-
-    document.getElementById('ffmpeg-cmd').textContent =
-      `ffmpeg -framerate ${fps} -i frame_%06d.png -c:v libx264 -pix_fmt yuv420p -crf 16 jazzbar_${w}x${h}_${fps}fps.mp4`;
-
-
-    const prevW = state.renderWidth, prevH = state.renderHeight;
-    try {
-      for (let f = 0; f < totalFrames; f++) {
-        if (state.abortExport) break;
-        const t = tStart + f / fps;
-        renderAt(t, { width: w, height: h, showOverlay: false });
-        gl.finish();
-
-
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        const fname = `frame_${String(f).padStart(6, '0')}.png`;
-        const fh = await dirHandle.getFileHandle(fname, { create: true });
-        const writable = await fh.createWritable();
-        await writable.write(blob);
-        await writable.close();
-
-
-        progEl.textContent = `書き出し中: ${f + 1} / ${totalFrames} フレーム (${((f + 1) / totalFrames * 100).toFixed(1)}%)`;
-        if (f % 5 === 0) await new Promise(r => setTimeout(r, 0));
-      }
-      progEl.textContent = state.abortExport
-        ? '書き出しを中断しました。'
-        : `完了: ${totalFrames} フレーム (${w}×${h}, ${fps}fps) を保存しました。下のffmpegコマンドで動画化できます。`;
-    } finally {
-      state.renderWidth = prevW;
-      state.renderHeight = prevH;
-      state.exporting = false;
-      state.playing = wasPlaying;
-      btnExp.disabled = false;
-      btnStop.disabled = true;
-      renderAt(state.timeSec);
-    }
-  }
-
-
-  // =========================================================================
-  // 10. UI Wiring & Sync
-  // =========================================================================
   const $ = id => document.getElementById(id);
+  const fmtHour = h => { const hh = Math.floor(h) % 24; const mm = Math.floor((h - Math.floor(h)) * 60); return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`; };
 
 
-  function syncUiFromState() {
+  function syncUi() {
     $('btn-mode-manual').classList.toggle('active', state.mode === 'manual');
     $('btn-mode-auto').classList.toggle('active', state.mode === 'auto');
-    $('btn-play-pause').textContent = state.playing ? '再生を一時停止する' : '再生を再開する';
-
-
-    $('sl-time').max = state.loopDuration;
-    $('sl-time').value = state.timeSec;
-    $('val-time').textContent = state.timeSec.toFixed(1) + 's';
-
-
-    const kIds = ['left', 'center', 'right', 'table'];
-    kIds.forEach((n, i) => {
-      $('sl-k-' + n).value = state.k[i];
-      $('val-k-' + n).textContent = state.k[i].toFixed(2);
-    });
-    $('chk-incandescent').checked = state.incandescent;
+    $('btn-play-pause').textContent = state.playing ? '再生を一時停止' : '再生を再開';
+    $('sl-hour').value = state.hour; $('val-hour').textContent = fmtHour(state.hour);
+    $('sl-relight').value = state.relightStrength; $('val-relight').textContent = state.relightStrength.toFixed(2);
+    $('chk-invert-depth').checked = state.invertDepth;
+    $('sl-street').value = state.streetLamp; $('val-street').textContent = state.streetLamp.toFixed(2);
+    $('sl-bldg-win').value = state.bldgWindows; $('val-bldg-win').textContent = state.bldgWindows.toFixed(2);
+    ['left', 'center', 'right', 'table'].forEach((n, i) => { $('sl-k-' + n).value = state.k[i]; $('val-k-' + n).textContent = state.k[i].toFixed(2); });
+    $('chk-use-layers').checked = state.useLayers; $('chk-incandescent').checked = state.incandescent;
+    $('sl-rain').value = state.rain; $('val-rain').textContent = state.rain.toFixed(2);
+    $('sl-snow').value = state.snow; $('val-snow').textContent = state.snow.toFixed(2);
+    $('sl-fog').value = state.fog; $('val-fog').textContent = state.fog.toFixed(2);
     $('chk-record').checked = state.recordActive;
-    $('sl-vinyl-stab').value = state.vinylStabilize;
-    $('val-vinyl-stab').textContent = state.vinylStabilize.toFixed(2);
-
-
-    $('sel-time-mode').value = state.timeMode;
-    $('sl-rain').value = state.rain;
-    $('val-rain').textContent = state.rain.toFixed(2);
-    $('sl-snow').value = state.snow;
-    $('val-snow').textContent = state.snow.toFixed(2);
-    $('sl-interior-sync').value = state.interiorSync;
-    $('val-interior-sync').textContent = state.interiorSync.toFixed(2);
-
-
+    $('sl-shimmer').value = state.grooveShimmer; $('val-shimmer').textContent = state.grooveShimmer.toFixed(2);
     $('chk-fx').checked = state.fxEnabled;
-    $('sl-noise').value = state.noiseAmount;
-    $('val-noise').textContent = state.noiseAmount.toFixed(2);
-    $('sl-vignette').value = state.vignetteAmount;
-    $('val-vignette').textContent = state.vignetteAmount.toFixed(2);
-    $('sl-bloom').value = state.bloomAmount;
-    $('val-bloom').textContent = state.bloomAmount.toFixed(2);
-
-
-    $('inp-seed').value = state.seed;
-    $('sel-loop-dur').value = String(state.loopDuration);
-    $('chk-overlay').checked = state.showOverlay;
-
-
-    // Geometry sliders
-    const rec = state.geom.record;
-    const pl = state.geom.plant;
-    $('g-rec-cx').value = rec.cx; $('gv-rec-cx').textContent = rec.cx.toFixed(4);
-    $('g-rec-cy').value = rec.cy; $('gv-rec-cy').textContent = rec.cy.toFixed(4);
-    $('g-rec-rx').value = rec.rx; $('gv-rec-rx').textContent = rec.rx.toFixed(4);
-    $('g-rec-ry').value = rec.ry; $('gv-rec-ry').textContent = rec.ry.toFixed(4);
-    $('g-lbl-ratio').value = rec.labelRatio; $('gv-lbl-ratio').textContent = rec.labelRatio.toFixed(3);
-    $('g-rec-tilt').value = rec.tiltDeg; $('gv-rec-tilt').textContent = rec.tiltDeg.toFixed(1) + '°';
-    $('g-plt-cx').value = pl.cx; $('gv-plt-cx').textContent = pl.cx.toFixed(3);
-    $('g-plt-cy').value = pl.cy; $('gv-plt-cy').textContent = pl.cy.toFixed(3);
-    $('g-plt-rx').value = pl.rx; $('gv-plt-rx').textContent = pl.rx.toFixed(3);
-    $('g-plt-ry').value = pl.ry; $('gv-plt-ry').textContent = pl.ry.toFixed(3);
-
-
-    updateRecordSyncNote();
-    refreshTimelineView();
-    updateDebugUrlBox();
+    $('sl-noise').value = state.noiseAmount; $('val-noise').textContent = state.noiseAmount.toFixed(2);
+    $('sl-vignette').value = state.vignetteAmount; $('val-vignette').textContent = state.vignetteAmount.toFixed(2);
+    $('sl-bloom').value = state.bloomAmount; $('val-bloom').textContent = state.bloomAmount.toFixed(2);
+    $('inp-seed').value = state.seed; $('sel-loop-dur').value = String(state.loopDuration);
+    $('timeline-view').innerHTML = state.autoTimeline.map(e => `<div class="log-item">[${e.t.toFixed(1)}s] ${e.note}</div>`).join('');
+    updateDebugUrl();
   }
 
 
-  function updateRecordSyncNote() {
-    const T = state.loopDuration;
-    const revs = Math.max(1, Math.round((T * state.targetRpm) / 60.0));
-    const rpm = (revs * 60.0) / T;
-    $('val-rpm-info').textContent = rpm.toFixed(2) + ' RPM';
-    $('note-record-sync').textContent = `${T}秒ループでちょうど ${revs} 回転（実効 ${rpm.toFixed(2)} RPM・継ぎ目なし）`;
+  function updateDebugUrl() {
+    const p = new URLSearchParams({
+      mode: state.mode, seed: state.seed, loop: state.loopDuration, t: state.timeSec.toFixed(2),
+      hour: state.hour.toFixed(2), relight: state.relightStrength.toFixed(2),
+      street: state.streetLamp.toFixed(2), bldg: state.bldgWindows.toFixed(2),
+      k: state.k.map(v => v.toFixed(2)).join(','), rain: state.rain.toFixed(2), snow: state.snow.toFixed(2),
+      record: state.recordActive ? '1' : '0', fx: state.fxEnabled ? '1' : '0', ui: '0'
+    });
+    $('debug-url-box').textContent = `${location.origin}${location.pathname}?${p.toString()}`;
   }
 
 
-  function refreshTimelineView() {
-    const tl = state.mode === 'auto' ? state.autoTimeline : state.manualTimeline;
-    const el = $('timeline-view');
-    if (!tl.length) {
-      el.innerHTML = '<div class="log-item" style="color:#888">（まだイベントがありません）</div>';
-      return;
-    }
-    el.innerHTML = tl.map(e => {
-      const desc = e.note || `${e.type} ${JSON.stringify(e).slice(0, 52)}`;
-      return `<div class="log-item">[${e.t.toFixed(2)}s] ${desc}</div>`;
-    }).join('');
-  }
+  function bindUi() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-body').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+    }));
+    const tog = () => { const h = document.body.classList.toggle('ui-hidden'); $('ui-toggle-btn').textContent = h ? '操作パネルを表示' : '操作パネルを隠す'; };
+    $('ui-toggle-btn').addEventListener('click', tog);
+    window.addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) tog(); });
 
 
-  function buildDebugUrl() {
-    const p = new URLSearchParams();
-    p.set('mode', state.mode);
-    p.set('seed', state.seed);
-    p.set('loop', String(state.loopDuration));
-    p.set('t', state.timeSec.toFixed(3));
-    p.set('k', state.k.map(v => v.toFixed(3)).join(','));
-    p.set('time', state.timeMode);
-    p.set('rain', state.rain.toFixed(2));
-    p.set('snow', state.snow.toFixed(2));
-    p.set('record', state.recordActive ? '1' : '0');
-    p.set('fx', state.fxEnabled ? '1' : '0');
-    p.set('incandescent', state.incandescent ? '1' : '0');
-    p.set('ui', '0');
-    return `${location.origin}${location.pathname}?${p.toString()}`;
-  }
-  function updateDebugUrlBox() {
-    $('debug-url-box').textContent = buildDebugUrl();
-  }
-
-
-  function bindUiEvents() {
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-body').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        $(btn.dataset.tab).classList.add('active');
-      });
+    $('btn-mode-manual').addEventListener('click', () => { state.mode = 'manual'; syncUi(); });
+    $('btn-mode-auto').addEventListener('click', () => { state.mode = 'auto'; state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration); syncUi(); });
+    $('btn-play-pause').addEventListener('click', () => { state.playing = !state.playing; syncUi(); });
+    $('btn-reset-orig').addEventListener('click', () => {
+      state.mode = 'manual'; state.k = [1,1,1,1]; state.relightStrength = 0; state.rain = 0; state.snow = 0;
+      state.recordActive = false; state.fxEnabled = false; syncUi(); renderAt(state.timeSec);
     });
 
 
-    // Panel hide/show
-    const toggleUi = () => {
-      const hidden = document.body.classList.toggle('ui-hidden');
-      $('ui-toggle-btn').textContent = hidden ? '操作パネルを表示' : '操作パネルを隠す';
-    };
-    $('ui-toggle-btn').addEventListener('click', toggleUi);
-    window.addEventListener('keydown', e => {
-      if ((e.key === 'h' || e.key === 'H') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
-        toggleUi();
-      }
-    });
+    $('sl-hour').addEventListener('input', e => { state.mode = 'manual'; state.hour = parseFloat(e.target.value); $('val-hour').textContent = fmtHour(state.hour); updateDebugUrl(); renderAt(state.timeSec); });
+    document.querySelectorAll('[data-hour]').forEach(b => b.addEventListener('click', () => { state.mode = 'manual'; state.hour = parseFloat(b.dataset.hour); state.relightStrength = 1.0; syncUi(); renderAt(state.timeSec); }));
+    $('sl-relight').addEventListener('input', e => { state.relightStrength = parseFloat(e.target.value); $('val-relight').textContent = state.relightStrength.toFixed(2); renderAt(state.timeSec); });
+    $('chk-invert-depth').addEventListener('change', e => { state.invertDepth = e.target.checked; renderAt(state.timeSec); });
+    $('sl-street').addEventListener('input', e => { state.streetLamp = parseFloat(e.target.value); $('val-street').textContent = state.streetLamp.toFixed(2); renderAt(state.timeSec); });
+    $('sl-bldg-win').addEventListener('input', e => { state.bldgWindows = parseFloat(e.target.value); $('val-bldg-win').textContent = state.bldgWindows.toFixed(2); renderAt(state.timeSec); });
 
 
-    // Mode & playback
-    $('btn-mode-manual').addEventListener('click', () => {
-      state.mode = 'manual';
-      syncUiFromState();
-    });
-    $('btn-mode-auto').addEventListener('click', () => {
-      state.mode = 'auto';
-      state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration);
-      syncUiFromState();
-    });
-    $('btn-play-pause').addEventListener('click', () => {
-      state.playing = !state.playing;
-      $('btn-play-pause').textContent = state.playing ? '再生を一時停止する' : '再生を再開する';
-    });
-    $('btn-reset-original').addEventListener('click', () => {
-      state.mode = 'manual';
-      state.lampTransitions = [];
-      state.k = [1, 1, 1, 1];
-      state.timeMode = 'night_original';
-      state.rain = 0; state.snow = 0;
-      state.recordActive = false;
-      state.fxEnabled = false;
-      recordManualEvent('reset_original', { note: '元絵状態(k=1・演出オフ)へリセット' });
-      syncUiFromState();
-      renderAt(state.timeSec);
-    });
-
-
-    $('sl-time').addEventListener('input', e => {
-      state.timeSec = parseFloat(e.target.value);
-      $('val-time').textContent = state.timeSec.toFixed(1) + 's';
-      updateDebugUrlBox();
-      renderAt(state.timeSec);
-    });
-
-
-    // Lamps
-    ['left', 'center', 'right', 'table'].forEach((n, idx) => {
-      $('sl-k-' + n).addEventListener('input', e => {
-        state.mode = 'manual';
-        state.lampTransitions = state.lampTransitions.filter(tr => tr.lamp !== idx);
-        state.k[idx] = parseFloat(e.target.value);
-        $('val-k-' + n).textContent = state.k[idx].toFixed(2);
-        updateDebugUrlBox();
-        renderAt(state.timeSec);
-      });
-      $('sl-k-' + n).addEventListener('change', () => {
-        recordManualEvent('lamp', { lamp: n, k: state.k[idx], note: `灯り(${n}) k=${state.k[idx].toFixed(2)}` });
-      });
-    });
-
-
+    ['left','center','right','table'].forEach((n, idx) => $('sl-k-' + n).addEventListener('input', e => {
+      state.mode = 'manual'; state.k[idx] = parseFloat(e.target.value); $('val-k-' + n).textContent = state.k[idx].toFixed(2); renderAt(state.timeSec);
+    }));
     $('btn-lamps-on-lag').addEventListener('click', () => {
-      state.mode = 'manual';
-      const now = state.timeSec;
-      const lags = [0.0, 0.19, 0.36];
-      state.lampTransitions = [0, 1, 2].map((lamp, i) => ({
-        lamp, from: state.k[lamp], to: 1.0,
-        startTime: now + lags[i], ramp: 0.48,
-        flicker: i === 1 // subtle ignition flicker on center bulb
-      }));
-      state.k[0] = 1; state.k[1] = 1; state.k[2] = 1;
-      recordManualEvent('lamps_3_on_lag', { note: 'カウンター3灯を個体ラグ付きで点灯' });
-      syncUiFromState();
+      state.mode = 'manual'; const now = state.timeSec;
+      state.lampTransitions = [0,1,2].map((l, i) => ({ lamp: l, from: state.k[l], to: 1.0, startTime: now + [0, 0.19, 0.36][i], ramp: 0.48, flicker: i === 1 }));
+      state.k[0]=1; state.k[1]=1; state.k[2]=1; syncUi();
     });
+    $('btn-lamps-all-off').addEventListener('click', () => { state.mode = 'manual'; state.lampTransitions = []; state.k = [0,0,0,0]; syncUi(); renderAt(state.timeSec); });
+    $('chk-use-layers').addEventListener('change', e => { state.useLayers = e.target.checked; renderAt(state.timeSec); });
+    $('chk-incandescent').addEventListener('change', e => { state.incandescent = e.target.checked; renderAt(state.timeSec); });
 
 
-    $('btn-lamps-all-off').addEventListener('click', () => {
-      state.mode = 'manual';
-      state.lampTransitions = [];
-      state.k = [0, 0, 0, 0];
-      recordManualEvent('lamps_all_off', { note: '全灯りを消灯 (k=0)' });
-      syncUiFromState();
-      renderAt(state.timeSec);
-    });
+    $('sl-rain').addEventListener('input', e => { state.rain = parseFloat(e.target.value); $('val-rain').textContent = state.rain.toFixed(2); renderAt(state.timeSec); });
+    $('sl-snow').addEventListener('input', e => { state.snow = parseFloat(e.target.value); $('val-snow').textContent = state.snow.toFixed(2); renderAt(state.timeSec); });
+    $('sl-fog').addEventListener('input', e => { state.fog = parseFloat(e.target.value); $('val-fog').textContent = state.fog.toFixed(2); renderAt(state.timeSec); });
+    $('chk-record').addEventListener('change', e => { state.recordActive = e.target.checked; renderAt(state.timeSec); });
+    $('sel-rpm').addEventListener('change', e => { state.targetRpm = parseFloat(e.target.value); });
+    $('sl-shimmer').addEventListener('input', e => { state.grooveShimmer = parseFloat(e.target.value); $('val-shimmer').textContent = state.grooveShimmer.toFixed(2); renderAt(state.timeSec); });
 
 
-    $('chk-incandescent').addEventListener('change', e => {
-      state.incandescent = e.target.checked;
-      renderAt(state.timeSec);
-    });
-
-
-    // Record
-    $('chk-record').addEventListener('change', e => {
-      state.recordActive = e.target.checked;
-      recordManualEvent('record', { active: state.recordActive, note: `レコード${state.recordActive ? '回転開始' : '停止'}` });
-      updateDebugUrlBox();
-      renderAt(state.timeSec);
-    });
-    $('sel-rpm').addEventListener('change', e => {
-      state.targetRpm = parseFloat(e.target.value);
-      updateRecordSyncNote();
-    });
-    $('sl-vinyl-stab').addEventListener('input', e => {
-      state.vinylStabilize = parseFloat(e.target.value);
-      $('val-vinyl-stab').textContent = state.vinylStabilize.toFixed(2);
-      renderAt(state.timeSec);
-    });
-
-
-    // Window & weather
-    $('sel-time-mode').addEventListener('change', e => {
-      state.mode = 'manual';
-      state.timeMode = e.target.value;
-      recordManualEvent('time_mode', { timeMode: state.timeMode, note: `時間帯: ${state.timeMode}` });
-      updateDebugUrlBox();
-      renderAt(state.timeSec);
-    });
-    $('sl-rain').addEventListener('input', e => {
-      state.mode = 'manual';
-      state.rain = parseFloat(e.target.value);
-      $('val-rain').textContent = state.rain.toFixed(2);
-      updateDebugUrlBox();
-      renderAt(state.timeSec);
-    });
-    $('sl-rain').addEventListener('change', () => recordManualEvent('rain', { rain: state.rain, note: `雨量 ${state.rain.toFixed(2)}` }));
-    $('sl-snow').addEventListener('input', e => {
-      state.mode = 'manual';
-      state.snow = parseFloat(e.target.value);
-      $('val-snow').textContent = state.snow.toFixed(2);
-      updateDebugUrlBox();
-      renderAt(state.timeSec);
-    });
-    $('sl-snow').addEventListener('change', () => recordManualEvent('snow', { snow: state.snow, note: `雪量 ${state.snow.toFixed(2)}` }));
-    $('sl-interior-sync').addEventListener('input', e => {
-      state.interiorSync = parseFloat(e.target.value);
-      $('val-interior-sync').textContent = state.interiorSync.toFixed(2);
-      renderAt(state.timeSec);
-    });
-
-
-    // Camera FX
-    $('chk-fx').addEventListener('change', e => { state.fxEnabled = e.target.checked; updateDebugUrlBox(); renderAt(state.timeSec); });
+    $('chk-fx').addEventListener('change', e => { state.fxEnabled = e.target.checked; renderAt(state.timeSec); });
     $('sl-noise').addEventListener('input', e => { state.noiseAmount = parseFloat(e.target.value); $('val-noise').textContent = state.noiseAmount.toFixed(2); renderAt(state.timeSec); });
     $('sl-vignette').addEventListener('input', e => { state.vignetteAmount = parseFloat(e.target.value); $('val-vignette').textContent = state.vignetteAmount.toFixed(2); renderAt(state.timeSec); });
     $('sl-bloom').addEventListener('input', e => { state.bloomAmount = parseFloat(e.target.value); $('val-bloom').textContent = state.bloomAmount.toFixed(2); renderAt(state.timeSec); });
 
 
-    // Auto & timeline
-    $('btn-regen-auto').addEventListener('click', () => {
-      state.seed = $('inp-seed').value.trim() || 'jazz-2026';
-      state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration);
-      state.mode = 'auto';
-      syncUiFromState();
-      renderAt(state.timeSec);
-    });
-    $('sel-loop-dur').addEventListener('change', e => {
-      state.loopDuration = parseInt(e.target.value, 10);
-      state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration);
-      syncUiFromState();
-    });
-    $('btn-export-tl').addEventListener('click', () => {
-      const tl = state.mode === 'auto' ? state.autoTimeline : state.manualTimeline;
-      const json = JSON.stringify({ seed: state.seed, loopDuration: state.loopDuration, events: tl }, null, 2);
-      $('txt-tl-json').value = json;
-      navigator.clipboard?.writeText(json);
-    });
-    $('btn-clear-manual-tl').addEventListener('click', () => {
-      state.manualTimeline = [];
-      refreshTimelineView();
-    });
-    $('btn-import-tl').addEventListener('click', () => {
-      try {
-        const obj = JSON.parse($('txt-tl-json').value);
-        if (Array.isArray(obj.events)) {
-          state.autoTimeline = obj.events;
-          if (obj.loopDuration) state.loopDuration = obj.loopDuration;
-          state.mode = 'auto';
-          syncUiFromState();
-          renderAt(state.timeSec);
-        }
-      } catch (err) { alert('JSONの解析に失敗しました: ' + err.message); }
-    });
+    $('btn-regen-auto').addEventListener('click', () => { state.seed = $('inp-seed').value.trim() || 'jazz-2026'; state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration); state.mode = 'auto'; syncUi(); });
+    $('sel-loop-dur').addEventListener('change', e => { state.loopDuration = parseInt(e.target.value, 10); state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration); syncUi(); });
 
 
-    // Export & verification
-    $('btn-export-dir').addEventListener('click', exportPngSequence);
-    $('btn-export-stop').addEventListener('click', () => { state.abortExport = true; });
-    $('btn-save-png').addEventListener('click', () => {
-      renderAt(state.timeSec, { showOverlay: false });
-      gl.finish();
-      const a = document.createElement('a');
-      a.download = `jazzbar_t${state.timeSec.toFixed(2)}.png`;
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-    });
-
-
-    $('btn-verify-k1').addEventListener('click', () => {
-      const r = verifyAgainstImage('base', [1, 1, 1, 1]);
-      $('verify-result').textContent = JSON.stringify(r, null, 2);
-    });
-    $('btn-verify-k0').addEventListener('click', () => {
-      const r = verifyAgainstImage('lampAllOff', [0, 0, 0, 0]);
-      $('verify-result').textContent = JSON.stringify(r, null, 2);
-    });
-    $('btn-copy-debug-url').addEventListener('click', () => {
-      const u = buildDebugUrl();
-      $('debug-url-box').textContent = u;
-      navigator.clipboard?.writeText(u);
-    });
-
-
-    // Geometry tuning
-    $('chk-overlay').addEventListener('change', e => { state.showOverlay = e.target.checked; renderAt(state.timeSec); });
-    const bindGeom = (id, vid, setter, digits = 4, suffix = '') => {
-      $(id).addEventListener('input', e => {
-        const v = parseFloat(e.target.value);
-        setter(v);
-        $(vid).textContent = v.toFixed(digits) + suffix;
-        renderAt(state.timeSec);
-      });
-    };
-    bindGeom('g-rec-cx', 'gv-rec-cx', v => state.geom.record.cx = v, 4);
-    bindGeom('g-rec-cy', 'gv-rec-cy', v => state.geom.record.cy = v, 4);
-    bindGeom('g-rec-rx', 'gv-rec-rx', v => state.geom.record.rx = v, 4);
-    bindGeom('g-rec-ry', 'gv-rec-ry', v => state.geom.record.ry = v, 4);
-    bindGeom('g-lbl-ratio', 'gv-lbl-ratio', v => state.geom.record.labelRatio = v, 3);
-    bindGeom('g-rec-tilt', 'gv-rec-tilt', v => state.geom.record.tiltDeg = v, 1, '°');
-    bindGeom('g-plt-cx', 'gv-plt-cx', v => state.geom.plant.cx = v, 3);
-    bindGeom('g-plt-cy', 'gv-plt-cy', v => state.geom.plant.cy = v, 3);
-    bindGeom('g-plt-rx', 'gv-plt-rx', v => state.geom.plant.rx = v, 3);
-    bindGeom('g-plt-ry', 'gv-plt-ry', v => state.geom.plant.ry = v, 3);
-
-
-    $('btn-copy-geom').addEventListener('click', () => {
-      const out = JSON.stringify(state.geom, null, 2);
-      navigator.clipboard?.writeText(out);
-      alert('調整後の幾何JSONをクリップボードにコピーしました。');
-    });
+    $('btn-verify-k1').addEventListener('click', () => { $('verify-result').textContent = JSON.stringify(verifyAgainstImage('base', [1,1,1,1]), null, 2); });
+    $('btn-verify-k0').addEventListener('click', () => { $('verify-result').textContent = JSON.stringify(verifyAgainstImage('lampAllOff', [0,0,0,0]), null, 2); });
+    $('btn-save-png').addEventListener('click', () => { renderAt(state.timeSec); gl.finish(); const a = document.createElement('a'); a.download = `jazzbar_v3_${state.timeSec.toFixed(2)}.png`; a.href = canvas.toDataURL('image/png'); a.click(); });
+    $('btn-copy-url').addEventListener('click', () => { updateDebugUrl(); navigator.clipboard?.writeText($('debug-url-box').textContent); });
   }
 
 
-  // =========================================================================
-  // 11. Main Loop & Automation API (window.__JAZZBAR__)
-  // =========================================================================
   let lastPerf = performance.now();
   function tick(now) {
-    const dt = Math.min(0.1, (now - lastPerf) / 1000.0);
-    lastPerf = now;
-
-
-    if (!state.exporting) {
-      if (state.playing && lockedTimeParam === null) {
-        state.timeSec = (state.timeSec + dt) % state.loopDuration;
-        $('sl-time').value = state.timeSec;
-        $('val-time').textContent = state.timeSec.toFixed(1) + 's';
-      }
-      const ev = renderAt(state.timeSec);
-      $('status-line').textContent =
-        `t = ${ev.t.toFixed(2)}s / ${ev.T}s | ${state.mode === 'auto' ? '自動' : '手動'} | k=[${ev.k.map(v => v.toFixed(2)).join(',')}]`;
-    }
+    const dt = Math.min(0.1, (now - lastPerf) / 1000.0); lastPerf = now;
+    if (state.playing && lockedTimeParam === null) state.timeSec = (state.timeSec + dt) % state.loopDuration;
+    const ev = renderAt(state.timeSec);
+    $('status-line').textContent = `t=${ev.t.toFixed(1)}s | ${fmtHour(ev.hour)} | k=[${ev.k.map(v => v.toFixed(1)).join(',')}]`;
     requestAnimationFrame(tick);
   }
 
 
-  let readyResolve;
-  const readyPromise = new Promise(r => { readyResolve = r; });
-
-
+  let readyResolve; const readyPromise = new Promise(r => { readyResolve = r; });
   window.__JAZZBAR__ = {
-    ready: readyPromise,
-    state,
-    renderFrameAt(timeSec, opts = {}) {
-      state.playing = false;
-      state.timeSec = timeSec;
-      const ev = renderAt(timeSec, opts);
-      gl.finish();
-      return ev;
-    },
-    getDataURL(type = 'image/png') {
-      gl.finish();
-      return canvas.toDataURL(type);
-    },
-    verifyK1() { return verifyAgainstImage('base', [1, 1, 1, 1]); },
-    verifyK0() { return verifyAgainstImage('lampAllOff', [0, 0, 0, 0]); },
-    getTimeline() { return state.mode === 'auto' ? state.autoTimeline : state.manualTimeline; },
-    setSeed(seed, loopDur = state.loopDuration) {
-      state.seed = String(seed);
-      state.loopDuration = loopDur;
-      state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration);
-      syncUiFromState();
-    }
+    ready: readyPromise, state,
+    renderFrameAt(t, opts = {}) { state.playing = false; state.timeSec = t; const ev = renderAt(t, opts); gl.finish(); return ev; },
+    getDataURL(type = 'image/png') { gl.finish(); return canvas.toDataURL(type); },
+    verifyK1() { return verifyAgainstImage('base', [1,1,1,1]); },
+    verifyK0() { return verifyAgainstImage('lampAllOff', [0,0,0,0]); }
   };
 
 
-  // Boot
   (async function init() {
     applyUrlParams();
     state.autoTimeline = generateAutoTimeline(state.seed, state.loopDuration);
-    bindUiEvents();
+    bindUi();
     try {
       await loadAllAssets();
       $('loading-banner').classList.add('hidden');
-      syncUiFromState();
-      renderAt(state.timeSec);
-      gl.finish();
+      syncUi(); renderAt(state.timeSec); gl.finish();
       readyResolve(window.__JAZZBAR__);
-      if (lockedTimeParam === null) {
-        lastPerf = performance.now();
-        requestAnimationFrame(tick);
-      }
+      if (lockedTimeParam === null) { lastPerf = performance.now(); requestAnimationFrame(tick); }
     } catch (err) {
       $('loading-text').textContent = '素材の読み込みに失敗しました';
-      $('loading-err').textContent =
-        err.message + '（file://直開きではなく、HTMLと同じフォルダで python -m http.server 等を起動してアクセスしてください）';
+      $('loading-err').textContent = err.message;
     }
   })();
 })();
