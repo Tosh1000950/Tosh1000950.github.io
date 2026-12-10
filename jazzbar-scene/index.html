@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jazz Bar 3D Relighting Renderer v3</title>
+<title>Jazz Bar 2-Layer 3D Relighting Renderer v4.1</title>
 <style>
   :root {
     --bg: #0d0b09;
@@ -152,7 +152,7 @@
 
 
 <div id="loading-banner">
-  <div id="loading-text">晴れ版正本・深度・法線・ライトレイヤーを読み込み中...</div>
+  <div id="loading-text">foreground_layer / exterior_layer および補助マップを読み込み中...</div>
   <div id="loading-err" class="err"></div>
 </div>
 
@@ -162,7 +162,7 @@
 
 <aside id="panel">
   <div class="panel-header">
-    <div class="panel-title">Jazz Bar 3D Relighter v3</div>
+    <div class="panel-title">Jazz Bar 2-Layer Renderer v4.1</div>
     <div class="panel-status" id="status-line">t = 0.00s | 待機中</div>
     <div class="asset-badges" id="asset-badges"></div>
   </div>
@@ -186,13 +186,13 @@
       </div>
       <div class="btn-grid">
         <button class="act" id="btn-play-pause">再生を一時停止</button>
-        <button class="act secondary" id="btn-reset-orig">正本そのまま (k=1)</button>
+        <button class="act secondary" id="btn-reset-orig">元絵そのまま (k=1)</button>
       </div>
     </div>
 
 
     <div class="group">
-      <div class="group-title">動く3D太陽（朝→昼→夕→夜）</div>
+      <div class="group-title">奥レイヤー：3D太陽・夜間街灯</div>
       <div class="row">
         <label>時刻 (0〜24h)</label>
         <input type="range" id="sl-hour" min="0" max="24" step="0.05" value="21.5">
@@ -210,28 +210,18 @@
         <span class="val" id="val-relight">1.00</span>
       </div>
       <div class="row">
+        <label>夜間街灯の照り返し</label>
+        <input type="range" id="sl-street" min="0" max="2" step="0.02" value="0.75">
+        <span class="val" id="val-street">0.75</span>
+      </div>
+      <div class="row">
         <label><input type="checkbox" id="chk-invert-depth"> 深度マップを反転（黒＝手前の場合）</label>
       </div>
     </div>
 
 
     <div class="group">
-      <div class="group-title">屋外光源（3D点光源＋ビル窓明かり）</div>
-      <div class="row">
-        <label>街灯（ナトリウム灯）</label>
-        <input type="range" id="sl-street" min="0" max="2" step="0.02" value="1.0">
-        <span class="val" id="val-street">1.00</span>
-      </div>
-      <div class="row">
-        <label>向かいビルの窓明かり</label>
-        <input type="range" id="sl-bldg-win" min="0" max="2" step="0.02" value="1.0">
-        <span class="val" id="val-bldg-win">1.00</span>
-      </div>
-    </div>
-
-
-    <div class="group">
-      <div class="group-title">店内灯り（リニア差分＋3D再照明）</div>
+      <div class="group-title">前景レイヤー：店内灯り（クロマ保護付き）</div>
       <div class="btn-grid">
         <button class="act" id="btn-lamps-on-lag">3灯点灯（個体ラグ）</button>
         <button class="act secondary" id="btn-lamps-all-off">全灯り消灯 (k=0)</button>
@@ -240,12 +230,8 @@
       <div class="row"><label>中央ペンダント</label><input type="range" id="sl-k-center" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-center">1.00</span></div>
       <div class="row"><label>右ペンダント</label><input type="range" id="sl-k-right" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-right">1.00</span></div>
       <div class="row"><label>テーブルランプ</label><input type="range" id="sl-k-table" min="0" max="2" step="0.01" value="1"><span class="val" id="val-k-table">1.00</span></div>
-      <div class="row">
-        <label><input type="checkbox" id="chk-use-layers" checked> 既存ライトレイヤーを使用</label>
-      </div>
-      <div class="row">
-        <label><input type="checkbox" id="chk-incandescent" checked> 白熱電球の赤みシフト</label>
-      </div>
+      <div class="row"><label><input type="checkbox" id="chk-use-layers" checked> 既存ライトレイヤーを使用</label></div>
+      <div class="row"><label><input type="checkbox" id="chk-incandescent" checked> 白熱電球の赤みシフト</label></div>
     </div>
   </div>
 
@@ -253,15 +239,15 @@
   <!-- TAB 2: 天候・レコード・カメラFX -->
   <div class="tab-body" id="tab-weather">
     <div class="group">
-      <div class="group-title">屋外8層 雨・雪（深度遮蔽＋逆光散乱）</div>
+      <div class="group-title">奥レイヤー：8層 雨・雪（深度遮蔽＋丸ボケ）</div>
       <div class="row"><label>雨量（8層雨筋＋水滴）</label><input type="range" id="sl-rain" min="0" max="1" step="0.01" value="0.45"><span class="val" id="val-rain">0.45</span></div>
-      <div class="row"><label>雪量（8層降雪）</label><input type="range" id="sl-snow" min="0" max="1" step="0.01" value="0.00"><span class="val" id="val-snow">0.00</span></div>
+      <div class="row"><label>雪量（8層丸ボケ降雪）</label><input type="range" id="sl-snow" min="0" max="1" step="0.01" value="0.00"><span class="val" id="val-snow">0.00</span></div>
       <div class="row"><label>霧（距離減衰）</label><input type="range" id="sl-fog" min="0" max="1" step="0.01" value="0.25"><span class="val" id="val-fog">0.25</span></div>
     </div>
 
 
     <div class="group">
-      <div class="group-title">レコード（ラベルUV回転＋溝シマー）</div>
+      <div class="group-title">前景レイヤー：レコード（3D透視平面回転）</div>
       <div class="row">
         <label><input type="checkbox" id="chk-record" checked> レコードを回転させる</label>
         <span class="val" id="val-rpm-info">33.3 RPM</span>
@@ -274,6 +260,9 @@
           <option value="45">45 RPM（速め）</option>
         </select>
       </div>
+      <div class="row"><label>盤面ピッチ角 (度)</label><input type="range" id="sl-rec-pitch" min="55" max="82" step="0.5" value="72.5"><span class="val" id="val-rec-pitch">72.5°</span></div>
+      <div class="row"><label>スピンドル X</label><input type="range" id="sl-rec-cx" min="0.72" max="0.78" step="0.0005" value="0.7475"><span class="val" id="val-rec-cx">0.7475</span></div>
+      <div class="row"><label>スピンドル Y</label><input type="range" id="sl-rec-cy" min="0.63" max="0.69" step="0.0005" value="0.6615"><span class="val" id="val-rec-cy">0.6615</span></div>
       <div class="row"><label>溝シマー強さ</label><input type="range" id="sl-shimmer" min="0" max="1" step="0.05" value="0.35"><span class="val" id="val-shimmer">0.35</span></div>
     </div>
 
@@ -326,7 +315,7 @@
     <div class="group">
       <div class="group-title">決定的1フレーム保存 / MuseヘッドレスAPI</div>
       <button class="act secondary" id="btn-save-png">現在フレームをPNG保存</button>
-      <div class="note">動画書き出しは Muse 側の Playwright 等から <code>window.__JAZZBAR__.renderFrameAt(t)</code> を 30fps で呼んで連番保存 → ffmpeg を推奨します。</div>
+      <div class="note">動画書き出しは Muse 側から <code>window.__JAZZBAR__.renderFrameAt(t)</code> を 30fps で呼んで連番保存 → ffmpeg を推奨します。</div>
       <button class="act secondary" id="btn-copy-url">現在の固定状態URLをコピー</button>
       <div class="code-box" id="debug-url-box"></div>
     </div>
@@ -371,10 +360,7 @@
     hour: 21.5,
     relightStrength: 1.0,
     invertDepth: false,
-
-
-    streetLamp: 1.0,
-    bldgWindows: 1.0,
+    streetLamp: 0.75,
 
 
     k: [1.0, 1.0, 1.0, 1.0],
@@ -390,16 +376,20 @@
     grooveShimmer: 0.35,
 
 
+    recCx: 0.7475,
+    recCy: 0.6615,
+    recPitchDeg: 72.5,
+    recRollDeg: 0.0,
+    recLabelRad: 0.092,
+    recDiscRad: 0.248,
+    toneArm: { a: [0.955, 0.625], b: [0.805, 0.708], radius: 0.020 },
+
+
     fxEnabled: true,
     noiseAmount: 0.20,
     vignetteAmount: 0.26,
     bloomAmount: 0.30,
     bloomThreshold: 0.82,
-
-
-    label: { cx: 0.7475, cy: 0.6625, rx: 0.0535, ry: 0.0255 },
-    disc:  { cx: 0.7475, cy: 0.6680, rx: 0.1420, ry: 0.0720 },
-    toneArm: { a: [0.955, 0.625], b: [0.805, 0.708], radius: 0.020 },
 
 
     autoTimeline: [],
@@ -428,7 +418,6 @@
     if (urlParams.has('hour')) state.hour = clamp(parseFloat(urlParams.get('hour')) || 12, 0, 24);
     if (urlParams.has('relight')) state.relightStrength = clamp(parseFloat(urlParams.get('relight')) || 0, 0, 2);
     if (urlParams.has('street')) state.streetLamp = clamp(parseFloat(urlParams.get('street')) || 0, 0, 2);
-    if (urlParams.has('bldg')) state.bldgWindows = clamp(parseFloat(urlParams.get('bldg')) || 0, 0, 2);
     if (urlParams.has('k')) {
       const parts = urlParams.get('k').split(',').map(Number);
       for (let i = 0; i < 4; i++) if (Number.isFinite(parts[i])) state.k[i] = parts[i];
@@ -449,7 +438,7 @@
 
 
   function generateAutoTimeline(seedStr, loopDur) {
-    const rng = mulberry32(hashSeed(seedStr + '|v3|' + loopDur));
+    const rng = mulberry32(hashSeed(seedStr + '|v41|' + loopDur));
     const events = [];
     const startHour = [6.2, 16.8, 21.0, 22.0][Math.floor(rng() * 4)];
     const isSnow = rng() < 0.25;
@@ -545,10 +534,10 @@
   out vec4 fragColor;
 
 
-  uniform sampler2D uBase;
+  uniform sampler2D uExterior;
+  uniform sampler2D uForeground;
   uniform sampler2D uDepth;
   uniform sampler2D uNormal;
-  uniform sampler2D uWinMask;
   uniform sampler2D uLayer0;
   uniform sampler2D uLayer1;
   uniform sampler2D uLayer2;
@@ -558,7 +547,6 @@
 
   uniform float uHasDepth;
   uniform float uHasNormal;
-  uniform float uHasWinMask;
   uniform float uHasLayers;
   uniform float uHasAllOff;
   uniform float uUseLayers;
@@ -570,10 +558,8 @@
   uniform float uHour;
   uniform float uRelightStr;
   uniform float uStreetLamp;
-  uniform float uBldgWindows;
   uniform float uTime;
   uniform float uLoopDuration;
-  uniform float uSeedVal;
 
 
   uniform float uRain;
@@ -583,14 +569,19 @@
 
   uniform float uRecordActive;
   uniform float uRecordAngle;
-  uniform vec4 uLabelEllipse;
-  uniform vec4 uDiscEllipse;
+  uniform vec2 uRecSpindle;
+  uniform float uRecPitchRad;
+  uniform float uRecRollRad;
+  uniform float uRecLabelRad;
+  uniform float uRecDiscRad;
   uniform float uGrooveShimmer;
   uniform vec4 uToneArm;
   uniform float uToneArmRadius;
 
 
   const float PI = 3.14159265;
+  const float CAM_FX = 0.97;
+  const float CAM_FY = 0.97 * (16.0 / 9.0);
 
 
   vec3 srgbToLinear(vec3 c) {
@@ -618,16 +609,18 @@
       if (uInvertDepth > 0.5) d = 1.0 - d;
       return mix(30.0, 1.2, pow(clamp(d, 0.0, 1.0), 0.75));
     }
-    bool inWin = (uv.x < 0.246 && uv.y > 0.036 && uv.y < 0.435);
-    return inWin ? mix(26.0, 10.0, uv.y / 0.44) : mix(4.5, 1.5, uv.y);
+    return mix(26.0, 10.0, clamp(uv.y / 0.44, 0.0, 1.0));
   }
 
 
   vec3 reconstruct3D(vec2 uv, float depthM) {
-    const float fx = 0.97;
-    const float fy = 0.97 * (16.0 / 9.0);
     vec2 ndc = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
-    return vec3(ndc.x * depthM / fx, ndc.y * depthM / fy, depthM);
+    return vec3(ndc.x * depthM / CAM_FX, ndc.y * depthM / CAM_FY, depthM);
+  }
+
+
+  vec2 project3D(vec3 p) {
+    return vec2((p.x * CAM_FX / p.z) * 0.5 + 0.5, 0.5 - (p.y * CAM_FY / p.z) * 0.5);
   }
 
 
@@ -638,34 +631,23 @@
     }
     vec2 eps = vec2(1.0 / 1280.0, 1.0 / 720.0);
     float dC = sampleDepthM(uv);
-    float dX = sampleDepthM(uv + vec2(eps.x, 0.0));
-    float dY = sampleDepthM(uv + vec2(0.0, eps.y));
     vec3 pC = reconstruct3D(uv, dC);
-    vec3 pX = reconstruct3D(uv + vec2(eps.x, 0.0), dX);
-    vec3 pY = reconstruct3D(uv + vec2(0.0, eps.y), dY);
+    vec3 pX = reconstruct3D(uv + vec2(eps.x, 0.0), sampleDepthM(uv + vec2(eps.x, 0.0)));
+    vec3 pY = reconstruct3D(uv + vec2(0.0, eps.y), sampleDepthM(uv + vec2(0.0, eps.y)));
     return normalize(cross(pY - pC, pX - pC));
   }
 
 
-  float sampleWindowMask(vec2 uv, float depthM) {
-    if (uHasWinMask > 0.5) return texture(uWinMask, uv).r;
-    float box = step(0.0, uv.x) * step(uv.x, 0.255) * step(0.030, uv.y) * step(uv.y, 0.440);
-    if (uHasDepth > 0.5) return box * smoothstep(6.0, 9.0, depthM);
-    return box;
-  }
-
-
-  float contactShadow(vec2 uv, vec3 pos3D, vec3 lightDir, float maxDist) {
+  float contactShadow(vec3 pos3D, vec3 lightDir, float maxDist) {
     if (uHasDepth < 0.5) return 1.0;
     float occ = 0.0;
     for (int i = 1; i <= 18; i++) {
       float t = (float(i) / 18.0) * maxDist;
       vec3 sp = pos3D + lightDir * t;
       if (sp.z <= 0.5) break;
-      vec2 suv = vec2(sp.x * 0.97 / sp.z * 0.5 + 0.5, 0.5 - sp.y * (0.97 * 16.0 / 9.0) / sp.z * 0.5);
+      vec2 suv = project3D(sp);
       if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) break;
-      float sceneD = sampleDepthM(suv);
-      float diff = sp.z - sceneD;
+      float diff = sp.z - sampleDepthM(suv);
       if (diff > 0.08 && diff < 1.8) {
         occ = max(occ, smoothstep(0.08, 0.28, diff) * (1.0 - float(i) / 20.0));
       }
@@ -688,7 +670,7 @@
     float k = (rough + 1.0) * (rough + 1.0) * 0.125;
     float G = (NdotV / (NdotV * (1.0 - k) + k)) * (NdotL / (NdotL * (1.0 - k) + k));
     float spec = (D * F * G) / (4.0 * NdotV * NdotL + 1e-4);
-    return (albedo / PI + vec3(spec * 0.35)) * NdotL;
+    return (albedo / PI + vec3(spec * 0.25)) * NdotL;
   }
 
 
@@ -701,12 +683,14 @@
   vec3 incandescentScale(float k) {
     if (uIncandescent < 0.5 || k >= 1.0) return vec3(k);
     float kc = max(k, 0.0);
-    return vec3(pow(kc, 0.80), pow(kc, 1.04), pow(kc, 1.52));
+    return vec3(pow(kc, 0.82), pow(kc, 1.02), pow(kc, 1.38));
   }
 
 
-  vec3 computeBaseRelight(vec2 uv) {
-    vec3 P = srgbToLinear(texture(uBase, uv).rgb);
+  // Chroma-safe relighting: prevents rainbow channel clipping noise on saturated lamp bulbs
+  // while preserving strict 0/255 identity at k=1 and <= ±1/255 at k=0.
+  vec3 computeForegroundRelight(vec2 uv) {
+    vec3 P = srgbToLinear(texture(uForeground, uv).rgb);
     if (uHasLayers < 0.5 || uUseLayers < 0.5) return P;
 
 
@@ -727,7 +711,34 @@
         min(k1 - 1.0, vec3(0.0)) * L1 +
         min(k2 - 1.0, vec3(0.0)) * L2 +
         min(k3 - 1.0, vec3(0.0)) * L3;
+
+
     vec3 D = max(P + dimDelta, vec3(0.0));
+
+
+    // Chroma guard against rainbow artifacts when P (sunny) and L (night-derived) differ on bright bulbs
+    if (any(lessThan(dimDelta, vec3(-1e-4)))) {
+      float lumaP = dot(P, vec3(0.2126, 0.7152, 0.0722));
+      float lumaD = dot(D, vec3(0.2126, 0.7152, 0.0722));
+      // Detect unnatural green/blue/cyan/magenta spikes that did not exist in P
+      float maxP = max(P.r, max(P.g, P.b));
+      float minP = min(P.r, min(P.g, P.b));
+      float satP = (maxP - minP) / max(maxP, 1e-4);
+
+
+      float maxD = max(D.r, max(D.g, D.b));
+      float minD = min(D.r, min(D.g, D.b));
+      float satD = (maxD - minD) / max(maxD, 1e-4);
+
+
+      // Warm-scaled neutral fallback color at the exact dimmed luminance lumaD
+      vec3 safeCol = P * (lumaD / max(lumaP, 1e-4));
+      // If saturation jumped abnormally OR green/blue exceeded red on a warm incandescent surface, blend to safeCol
+      float badChroma = smoothstep(satP + 0.12, satP + 0.35, satD);
+      float greenBlueSpike = smoothstep(0.0, 0.04, max(D.g, D.b) - D.r) * step(P.g, P.r + 0.02);
+      float guardW = clamp(max(badChroma, greenBlueSpike), 0.0, 1.0);
+      D = mix(D, safeCol, guardW);
+    }
 
 
     if (uHasAllOff > 0.5) {
@@ -779,7 +790,7 @@
       vec2 dv = fA - (rndA - 0.5) * 0.55;
       float r = 0.09 + 0.12 * rndA.y;
       float m = smoothstep(r, r * 0.35, length(dv));
-      offset += dv * m * 0.006;
+      offset += dv * m * 0.005;
       spec += smoothstep(r * 0.85, r * 0.2, length(dv - vec2(-0.03, -0.03))) * m * 0.28;
     }
     if (rainAmt > 0.02) {
@@ -792,7 +803,7 @@
         vec2 fB = fract(gB) - 0.5;
         vec2 dv = (fB - dp) * vec2(1.0, 2.2);
         float m = smoothstep(0.23, 0.07, length(dv));
-        offset += dv * m * 0.012;
+        offset += dv * m * 0.010;
         spec += m * 0.36;
       }
     }
@@ -800,33 +811,9 @@
   }
 
 
-  vec3 evalBuildingWindows(vec2 uv, float depthM, float nightFactor, float t, float loopDur) {
-    if (uBldgWindows < 0.01 || nightFactor < 0.05) return vec3(0.0);
-    float facadeMask = smoothstep(8.0, 12.0, depthM) * (1.0 - smoothstep(23.0, 27.0, depthM)) * smoothstep(0.07, 0.13, uv.y);
-    if (facadeMask < 0.01) return vec3(0.0);
-
-
-    vec2 grid = uv * vec2(78.0, 44.0);
-    vec2 id = floor(grid);
-    vec2 f = fract(grid);
-    vec2 rnd = hash22(id + uSeedVal);
-
-
-    float activeProb = smoothstep(0.58, 0.96, rnd.x);
-    float cycle = sin((t / loopDur) * 2.0 * PI + rnd.y * 6.2831);
-    float isOn = activeProb * smoothstep(-0.2, 0.3, cycle);
-
-
-    float pane = smoothstep(0.18, 0.26, f.x) * (1.0 - smoothstep(0.74, 0.82, f.x)) *
-                 smoothstep(0.16, 0.24, f.y) * (1.0 - smoothstep(0.76, 0.84, f.y));
-    vec3 winCol = mix(vec3(1.0, 0.68, 0.32), vec3(0.75, 0.85, 1.0), step(0.82, rnd.y));
-    return winCol * pane * isOn * facadeMask * nightFactor * uBldgWindows * 0.42;
-  }
-
-
   vec3 evalOutdoorPrecip(
       vec2 winUv, float sceneDepthM, vec3 sunDir, vec3 sunCol,
-      vec3 streetPos, vec3 streetCol, vec3 fogCol, float t, float loopDur) {
+      vec3 streetCol, vec3 fogCol, float t, float loopDur) {
     if (uRain < 0.01 && uSnow < 0.01) return vec3(0.0);
 
 
@@ -845,18 +832,14 @@
       if (occ < 0.01) continue;
 
 
-      vec3 p3D = reconstruct3D(winUv, layerDepthM);
       float coc = clamp(abs(layerDepthM - FOCUS_M) / (layerDepthM < FOCUS_M ? 3.0 : 13.0), 0.0, 1.0);
       float atm = exp(-layerDepthM * 0.06);
 
 
       float hgSun = henyeyGreenstein(dot(-V, sunDir), 0.65);
-      vec3 toStreet = streetPos - p3D;
-      float dSt = length(toStreet);
-      float hgSt = henyeyGreenstein(dot(-V, toStreet / max(dSt, 0.1)), 0.72);
-
-
-      vec3 lightCol = sunCol * hgSun * 0.45 + streetCol * hgSt * (4.5 / (1.0 + dSt * dSt * 0.18)) + fogCol * 0.35;
+      // Soft upward street-level ambient bounce for backlit night rain/snow
+      float lowerGlow = smoothstep(0.05, 0.42, winUv.y);
+      vec3 lightCol = sunCol * hgSun * 0.45 + streetCol * lowerGlow * 0.45 + fogCol * 0.35;
       lightCol = mix(fogCol * 0.8, lightCol, atm) * occ;
 
 
@@ -887,7 +870,7 @@
         vec2 rnd = hash22(id + fi * 29.3);
         if (rnd.x < uSnow * mix(0.18, 0.42, frac)) {
           float rad = mix(0.075, 0.28, coc);
-          float fl = smoothstep(rad, rad * 0.08, length(f - (rnd - 0.5) * 0.5));
+          float fl = smoothstep(rad, rad * 0.05, length(f - (rnd - 0.5) * 0.48));
           accum += lightCol * (fl * fl) * mix(0.85, 0.22, coc) * atm * uSnow * 0.58;
         }
       }
@@ -898,124 +881,126 @@
 
   void main() {
     vec2 uv = vImgUv;
-    vec3 col = computeBaseRelight(uv);
+    vec4 fgSample = texture(uForeground, uv);
+    float fgAlpha = fgSample.a;
 
 
-    if (uRecordActive > 0.5 && abs(uRecordAngle) > 1e-6) {
-      vec2 eL = (uv - uLabelEllipse.xy) / max(uLabelEllipse.zw, vec2(1e-4));
-      float rL = length(eL);
-      if (rL < 1.0) {
-        float ca = cos(uRecordAngle), sa = sin(uRecordAngle);
-        vec2 sUv = clamp(uLabelEllipse.xy + vec2(eL.x * ca - eL.y * sa, eL.x * sa + eL.y * ca) * uLabelEllipse.zw, 0.0, 1.0);
-        col = mix(col, computeBaseRelight(sUv), 1.0 - smoothstep(0.88, 1.0, rL));
-      } else if (uGrooveShimmer > 0.001) {
-        vec2 eD = (uv - uDiscEllipse.xy) / max(uDiscEllipse.zw, vec2(1e-4));
-        float rD = length(eD);
-        if (rD < 0.98) {
-          float armKeep = smoothstep(uToneArmRadius * 0.75, uToneArmRadius * 1.25, sdSegment(uv, uToneArm.xy, uToneArm.zw));
-          float fade = (1.0 - smoothstep(0.90, 0.98, rD)) * smoothstep(1.02, 1.15, rL) * armKeep;
-          float ang = atan(eD.y, eD.x) - uRecordAngle;
-          float shim = 1.0 + (sin(ang * 7.0 + rD * 42.0) * 0.5 + sin(ang * 13.0 - rD * 28.0) * 0.5) * (sin(rD * 185.0) * 0.5 + 0.5) * 0.045 * uGrooveShimmer * fade;
-          col *= shim;
+    float sunElev = sin((uHour - 6.0) / 12.0 * PI);
+    float sunAzim = (uHour - 12.0) / 6.0 * 1.15;
+    vec3 sunDir = normalize(vec3(sin(sunAzim) * 0.85, max(sunElev, -0.2), -0.45));
+    float dayFactor = smoothstep(-0.08, 0.30, sunElev);
+    float twilight = exp(-pow(sunElev / 0.16, 2.0));
+    float nightFactor = 1.0 - smoothstep(-0.15, 0.12, sunElev);
+    vec3 sunCol = mix(vec3(1.15, 0.48, 0.18), vec3(1.05, 1.00, 0.94), smoothstep(0.0, 0.45, sunElev)) * dayFactor * 1.25;
+    vec3 skyTint = mix(vec3(0.025, 0.042, 0.095), vec3(0.45, 0.58, 0.85), dayFactor) + vec3(0.24, 0.10, 0.05) * twilight;
+
+
+    // LAYER 1 (BACK): exterior_layer.png
+    vec3 extCol = vec3(0.0);
+    if (fgAlpha < 0.999) {
+      if (uRelightStr <= 0.001) {
+        extCol = srgbToLinear(texture(uExterior, uv).rgb);
+      } else {
+        vec3 drops = windowGlassDrops(uv, uRain, uSnow, uTime, uLoopDuration);
+        vec2 sampleUv = clamp(uv + drops.xy, 0.0, 1.0);
+        vec3 extRefr = srgbToLinear(texture(uExterior, sampleUv).rgb);
+        vec3 extOrig = srgbToLinear(texture(uExterior, uv).rgb);
+        vec3 baseExt = (dot(extRefr, vec3(1.0)) > 0.002) ? extRefr : extOrig;
+
+
+        float depthM = sampleDepthM(sampleUv);
+        vec3 N = sampleNormal(sampleUv);
+        vec3 pos3D = reconstruct3D(sampleUv, depthM);
+        vec3 V = normalize(-pos3D);
+
+
+        float delightAmt = mix(0.0, 0.88, nightFactor + twilight * 0.55) * uRelightStr;
+        vec3 albedo = baseExt * mix(vec3(1.0), skyTint * 1.45 + vec3(0.06), delightAmt);
+
+
+        float sunSh = (dayFactor > 0.02) ? contactShadow(pos3D, sunDir, 3.5) : 0.0;
+        extCol = albedo + evalBRDF(baseExt, N, V, sunDir, 0.50) * sunCol * sunSh * uRelightStr;
+
+
+        // Clean, natural street-level warm bounce at dusk/night (no artificial grid tiles)
+        vec3 streetCol = vec3(1.05, 0.58, 0.22) * uStreetLamp * clamp(nightFactor + twilight * 0.55, 0.0, 1.0);
+        if (length(streetCol) > 0.01) {
+          float streetGrad = smoothstep(0.14, 0.43, sampleUv.y);
+          float upwardFace = clamp(dot(N, normalize(vec3(0.0, -0.35, -0.94))) * 0.5 + 0.5, 0.0, 1.0);
+          extCol += baseExt * streetCol * streetGrad * upwardFace * 0.45 * uRelightStr;
         }
+
+
+        vec3 fogCol = mix(vec3(0.02, 0.032, 0.058), vec3(0.32, 0.36, 0.42), dayFactor) + vec3(0.14, 0.07, 0.04) * twilight;
+        extCol += evalOutdoorPrecip(sampleUv, depthM, sunDir, sunCol, streetCol, fogCol, uTime, uLoopDuration);
+
+
+        float fogFactor = clamp((1.0 - exp(-max(depthM - 4.0, 0.0) * (0.045 * uFog + 0.03 * (uRain + uSnow)))), 0.0, 0.65);
+        extCol = mix(extCol, fogCol, fogFactor);
+
+
+        float lampPower = (uK.x + uK.y + uK.z) / 3.0;
+        extCol += drops.z * (vec3(0.16, 0.11, 0.055) * lampPower + fogCol * 0.4);
       }
     }
 
 
-    if (uRelightStr > 0.001) {
-      float depthM = sampleDepthM(uv);
-      float winMask = sampleWindowMask(uv, depthM);
+    // LAYER 2 (FRONT): foreground_layer.png
+    vec3 fgCol = vec3(0.0);
+    if (fgAlpha > 0.001) {
+      fgCol = computeForegroundRelight(uv);
 
 
-      float sunElev = sin((uHour - 6.0) / 12.0 * PI);
-      float sunAzim = (uHour - 12.0) / 6.0 * 1.15;
-      vec3 sunDir = normalize(vec3(sin(sunAzim) * 0.85, max(sunElev, -0.2), -0.45));
-      float dayFactor = smoothstep(-0.08, 0.30, sunElev);
-      float twilight = exp(-pow(sunElev / 0.16, 2.0));
-      float nightFactor = 1.0 - smoothstep(-0.15, 0.12, sunElev);
+      if (uRecordActive > 0.5 && abs(uRecordAngle) > 1e-6) {
+        vec3 P0 = reconstruct3D(uRecSpindle, 1.0);
+        float cp = cos(uRecPitchRad), sp = sin(uRecPitchRad);
+        float cr = cos(uRecRollRad),  sr = sin(uRecRollRad);
+        vec3 Np = normalize(vec3(sr * cp, sp, -cp * cr));
+        vec3 Uaxis = normalize(cross(vec3(0.0, 1.0, 0.0), Np));
+        vec3 Vaxis = normalize(cross(Np, Uaxis));
 
 
-      vec3 sunCol = mix(vec3(1.15, 0.48, 0.18), vec3(1.05, 1.00, 0.94), smoothstep(0.0, 0.45, sunElev)) * dayFactor * 1.35;
-      vec3 skyTint = mix(vec3(0.025, 0.042, 0.095), vec3(0.45, 0.58, 0.85), dayFactor) + vec3(0.24, 0.10, 0.05) * twilight;
+        vec3 ray = reconstruct3D(uv, 1.0);
+        float denom = dot(ray, Np);
+        if (abs(denom) > 1e-4) {
+          float tHit = dot(P0, Np) / denom;
+          if (tHit > 0.1) {
+            vec3 dP = ray * tHit - P0;
+            vec2 local = vec2(dot(dP, Uaxis), dot(dP, Vaxis));
+            float rad3D = length(local);
 
 
-      vec3 drops = (winMask > 0.01) ? windowGlassDrops(uv, uRain, uSnow, uTime, uLoopDuration) : vec3(0.0);
-      vec2 sampleUv = clamp(uv + drops.xy * winMask, 0.0, 1.0);
-      if (winMask > 0.01 && length(drops.xy) > 1e-5) {
-        col = mix(col, computeBaseRelight(sampleUv), winMask);
-        depthM = sampleDepthM(sampleUv);
-      }
-
-
-      vec3 N = sampleNormal(sampleUv);
-      vec3 pos3D = reconstruct3D(sampleUv, depthM);
-      vec3 V = normalize(-pos3D);
-
-
-      float delightAmt = mix(0.0, 0.88, nightFactor + twilight * 0.55) * uRelightStr;
-      float extWeight = mix(0.22 * smoothstep(0.85, 0.05, uv.x), 1.0, winMask);
-      vec3 albedo = col * mix(vec3(1.0), skyTint * 1.45 + vec3(0.06), delightAmt * extWeight);
-
-
-      float sunSh = (dayFactor > 0.02) ? contactShadow(sampleUv, pos3D, sunDir, 3.5) : 0.0;
-      vec3 lit = albedo + evalBRDF(col, N, V, sunDir, 0.45) * sunCol * sunSh * (0.28 + 0.72 * winMask) * uRelightStr;
-
-
-      vec3 streetPos = reconstruct3D(vec2(0.06, 0.24), 11.0);
-      vec3 streetCol = vec3(1.15, 0.62, 0.24) * uStreetLamp * clamp(nightFactor + twilight * 0.6, 0.0, 1.0);
-      if (length(streetCol) > 0.01 && winMask > 0.01) {
-        vec3 toSt = streetPos - pos3D;
-        float distSt = length(toSt);
-        vec3 Lst = toSt / max(distSt, 0.1);
-        float atten = 18.0 / (1.0 + distSt * distSt * 0.12);
-        lit += evalBRDF(col, N, V, Lst, 0.35) * streetCol * atten * winMask * uRelightStr;
-      }
-
-
-      if (winMask > 0.01) {
-        lit += evalBuildingWindows(sampleUv, depthM, clamp(nightFactor + twilight * 0.5, 0.0, 1.0), uTime, uLoopDuration) * winMask * uRelightStr;
-      }
-
-
-      if (uUseLayers < 0.5 || uHasLayers < 0.5) {
-        vec3 lampPos[4];
-        lampPos[0] = reconstruct3D(vec2(0.28, 0.21), 2.8);
-        lampPos[1] = reconstruct3D(vec2(0.44, 0.18), 2.5);
-        lampPos[2] = reconstruct3D(vec2(0.75, 0.14), 2.1);
-        lampPos[3] = reconstruct3D(vec2(0.53, 0.30), 3.4);
-        float ks[4]; ks[0] = uK.x; ks[1] = uK.y; ks[2] = uK.z; ks[3] = uK.w;
-        for (int i = 0; i < 4; i++) {
-          float delta = ks[i] - 1.0;
-          if (abs(delta) > 0.01 && winMask < 0.5) {
-            vec3 toL = lampPos[i] - pos3D;
-            float dL = length(toL);
-            float att = 2.6 / (0.35 + dL * dL);
-            lit = max(lit + evalBRDF(col, N, V, toL / max(dL, 0.1), 0.32) * vec3(1.0, 0.72, 0.40) * delta * att, vec3(0.0));
+            if (rad3D < uRecLabelRad) {
+              float ca = cos(uRecordAngle), sa = sin(uRecordAngle);
+              vec2 locRot = vec2(local.x * ca - local.y * sa, local.x * sa + local.y * ca);
+              vec2 sUv = clamp(project3D(P0 + Uaxis * locRot.x + Vaxis * locRot.y), 0.0, 1.0);
+              float edge = 1.0 - smoothstep(uRecLabelRad * 0.88, uRecLabelRad, rad3D);
+              fgCol = mix(fgCol, computeForegroundRelight(sUv), edge);
+            } else if (rad3D < uRecDiscRad && uGrooveShimmer > 0.001) {
+              float armKeep = smoothstep(uToneArmRadius * 0.75, uToneArmRadius * 1.25, sdSegment(uv, uToneArm.xy, uToneArm.zw));
+              float fade = (1.0 - smoothstep(uRecDiscRad * 0.90, uRecDiscRad, rad3D)) *
+                           smoothstep(uRecLabelRad * 1.02, uRecLabelRad * 1.14, rad3D) * armKeep;
+              float ang = atan(local.y, local.x) - uRecordAngle;
+              float rNorm = rad3D / uRecDiscRad;
+              float shim = 1.0 + (sin(ang * 7.0 + rNorm * 42.0) * 0.5 + sin(ang * 13.0 - rNorm * 28.0) * 0.5) *
+                           (sin(rNorm * 185.0) * 0.5 + 0.5) * 0.045 * uGrooveShimmer * fade;
+              fgCol *= shim;
+            }
           }
         }
       }
 
 
-      if (winMask > 0.01) {
-        vec3 fogCol = mix(vec3(0.02, 0.032, 0.058), vec3(0.32, 0.36, 0.42), dayFactor) + vec3(0.14, 0.07, 0.04) * twilight;
-        vec3 precip = evalOutdoorPrecip(sampleUv, depthM, sunDir, sunCol, streetPos, streetCol, fogCol, uTime, uLoopDuration);
-        lit += precip * winMask;
-
-
-        float fogFactor = clamp((1.0 - exp(-max(depthM - 4.0, 0.0) * (0.045 * uFog + 0.03 * (uRain + uSnow)))), 0.0, 0.65);
-        lit = mix(lit, fogCol, fogFactor * winMask);
-
-
-        float lampPower = (uK.x + uK.y + uK.z) / 3.0;
-        lit += drops.z * (vec3(0.16, 0.11, 0.055) * lampPower + fogCol * 0.4) * winMask;
+      if (uRelightStr > 0.001) {
+        float winProx = smoothstep(0.85, 0.05, uv.x);
+        float delightIn = mix(0.0, 0.22, nightFactor + twilight * 0.5) * uRelightStr * winProx;
+        fgCol *= mix(vec3(1.0), skyTint * 1.2 + vec3(0.28), delightIn);
       }
-
-
-      col = lit;
     }
 
 
-    fragColor = vec4(max(col, vec3(0.0)), 1.0);
+    vec3 finalCol = mix(extCol, fgCol, fgAlpha);
+    fragColor = vec4(max(finalCol, vec3(0.0)), 1.0);
   }`;
 
 
@@ -1148,14 +1133,18 @@
 
 
   async function loadAllAssets() {
-    const baseImg = await loadImage('./window_sunny_fixed_test.jpg', false);
-    loadedImages.base = baseImg; textures.base = uploadTex(baseImg);
+    const [fgImg, extImg] = await Promise.all([
+      loadImage('./foreground_layer.png', false),
+      loadImage('./exterior_layer.png', false)
+    ]);
+    loadedImages.foreground = fgImg; textures.foreground = uploadTex(fgImg);
+    loadedImages.exterior = extImg; textures.exterior = uploadTex(extImg);
 
 
     const opt = {
+      base: './window_sunny_fixed_test.jpg',
       depth: './depth_map.png',
       normal: './normal_map.png',
-      winMask: './window_glass_mask.png',
       layerLeft: './layer_left.png',
       layerCenter: './layer_center.png',
       layerRight: './layer_right.png',
@@ -1169,10 +1158,10 @@
 
 
     const badges = [
-      ['晴れ正本', !!textures.base],
+      ['Foreground', !!textures.foreground],
+      ['Exterior', !!textures.exterior],
       ['Depth', !!textures.depth],
       ['Normal', !!textures.normal],
-      ['WinMask', !!textures.winMask],
       ['店内4灯Layer', !!(textures.layerLeft && textures.layerCenter && textures.layerRight && textures.layerTable)]
     ];
     document.getElementById('asset-badges').innerHTML = badges
@@ -1182,7 +1171,7 @@
 
   function bindTex(unit, tex, prog, name) {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, tex || textures.base);
+    gl.bindTexture(gl.TEXTURE_2D, tex || textures.foreground);
     gl.uniform1i(gl.getUniformLocation(prog, name), unit);
   }
 
@@ -1207,10 +1196,10 @@
     gl.useProgram(progScene);
 
 
-    bindTex(0, textures.base, progScene, 'uBase');
-    bindTex(1, textures.depth, progScene, 'uDepth');
-    bindTex(2, textures.normal, progScene, 'uNormal');
-    bindTex(3, textures.winMask, progScene, 'uWinMask');
+    bindTex(0, textures.exterior, progScene, 'uExterior');
+    bindTex(1, textures.foreground, progScene, 'uForeground');
+    bindTex(2, textures.depth, progScene, 'uDepth');
+    bindTex(3, textures.normal, progScene, 'uNormal');
     bindTex(4, textures.layerLeft, progScene, 'uLayer0');
     bindTex(5, textures.layerCenter, progScene, 'uLayer1');
     bindTex(6, textures.layerRight, progScene, 'uLayer2');
@@ -1220,7 +1209,6 @@
 
     gl.uniform1f(gl.getUniformLocation(progScene, 'uHasDepth'), textures.depth ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uHasNormal'), textures.normal ? 1.0 : 0.0);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uHasWinMask'), textures.winMask ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uHasLayers'), hasLayers ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uHasAllOff'), textures.lampAllOff ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uUseLayers'), state.useLayers ? 1.0 : 0.0);
@@ -1232,10 +1220,8 @@
     gl.uniform1f(gl.getUniformLocation(progScene, 'uHour'), ev.hour);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uRelightStr'), relightStr);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uStreetLamp'), state.streetLamp);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uBldgWindows'), state.bldgWindows);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uTime'), ev.t);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uLoopDuration'), ev.T);
-    gl.uniform1f(gl.getUniformLocation(progScene, 'uSeedVal'), (hashSeed(state.seed) % 1000) * 0.137);
 
 
     gl.uniform1f(gl.getUniformLocation(progScene, 'uRain'), (opts && opts.rain !== undefined) ? opts.rain : ev.rain);
@@ -1243,11 +1229,14 @@
     gl.uniform1f(gl.getUniformLocation(progScene, 'uFog'), state.fog);
 
 
-    const lbl = state.label, dsc = state.disc, arm = state.toneArm;
+    const arm = state.toneArm;
     gl.uniform1f(gl.getUniformLocation(progScene, 'uRecordActive'), recordActive ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uRecordAngle'), ev.recordAngle);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uLabelEllipse'), lbl.cx, lbl.cy, lbl.rx, lbl.ry);
-    gl.uniform4f(gl.getUniformLocation(progScene, 'uDiscEllipse'), dsc.cx, dsc.cy, dsc.rx, dsc.ry);
+    gl.uniform2f(gl.getUniformLocation(progScene, 'uRecSpindle'), state.recCx, state.recCy);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uRecPitchRad'), state.recPitchDeg * Math.PI / 180.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uRecRollRad'), state.recRollDeg * Math.PI / 180.0);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uRecLabelRad'), state.recLabelRad);
+    gl.uniform1f(gl.getUniformLocation(progScene, 'uRecDiscRad'), state.recDiscRad);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uGrooveShimmer'), state.grooveShimmer);
     gl.uniform4f(gl.getUniformLocation(progScene, 'uToneArm'), arm.a[0], arm.a[1], arm.b[0], arm.b[1]);
     gl.uniform1f(gl.getUniformLocation(progScene, 'uToneArmRadius'), arm.radius);
@@ -1327,13 +1316,15 @@
     $('sl-relight').value = state.relightStrength; $('val-relight').textContent = state.relightStrength.toFixed(2);
     $('chk-invert-depth').checked = state.invertDepth;
     $('sl-street').value = state.streetLamp; $('val-street').textContent = state.streetLamp.toFixed(2);
-    $('sl-bldg-win').value = state.bldgWindows; $('val-bldg-win').textContent = state.bldgWindows.toFixed(2);
     ['left', 'center', 'right', 'table'].forEach((n, i) => { $('sl-k-' + n).value = state.k[i]; $('val-k-' + n).textContent = state.k[i].toFixed(2); });
     $('chk-use-layers').checked = state.useLayers; $('chk-incandescent').checked = state.incandescent;
     $('sl-rain').value = state.rain; $('val-rain').textContent = state.rain.toFixed(2);
     $('sl-snow').value = state.snow; $('val-snow').textContent = state.snow.toFixed(2);
     $('sl-fog').value = state.fog; $('val-fog').textContent = state.fog.toFixed(2);
     $('chk-record').checked = state.recordActive;
+    $('sl-rec-pitch').value = state.recPitchDeg; $('val-rec-pitch').textContent = state.recPitchDeg.toFixed(1) + '°';
+    $('sl-rec-cx').value = state.recCx; $('val-rec-cx').textContent = state.recCx.toFixed(4);
+    $('sl-rec-cy').value = state.recCy; $('val-rec-cy').textContent = state.recCy.toFixed(4);
     $('sl-shimmer').value = state.grooveShimmer; $('val-shimmer').textContent = state.grooveShimmer.toFixed(2);
     $('chk-fx').checked = state.fxEnabled;
     $('sl-noise').value = state.noiseAmount; $('val-noise').textContent = state.noiseAmount.toFixed(2);
@@ -1349,7 +1340,7 @@
     const p = new URLSearchParams({
       mode: state.mode, seed: state.seed, loop: state.loopDuration, t: state.timeSec.toFixed(2),
       hour: state.hour.toFixed(2), relight: state.relightStrength.toFixed(2),
-      street: state.streetLamp.toFixed(2), bldg: state.bldgWindows.toFixed(2),
+      street: state.streetLamp.toFixed(2),
       k: state.k.map(v => v.toFixed(2)).join(','), rain: state.rain.toFixed(2), snow: state.snow.toFixed(2),
       record: state.recordActive ? '1' : '0', fx: state.fxEnabled ? '1' : '0', ui: '0'
     });
@@ -1382,7 +1373,6 @@
     $('sl-relight').addEventListener('input', e => { state.relightStrength = parseFloat(e.target.value); $('val-relight').textContent = state.relightStrength.toFixed(2); renderAt(state.timeSec); });
     $('chk-invert-depth').addEventListener('change', e => { state.invertDepth = e.target.checked; renderAt(state.timeSec); });
     $('sl-street').addEventListener('input', e => { state.streetLamp = parseFloat(e.target.value); $('val-street').textContent = state.streetLamp.toFixed(2); renderAt(state.timeSec); });
-    $('sl-bldg-win').addEventListener('input', e => { state.bldgWindows = parseFloat(e.target.value); $('val-bldg-win').textContent = state.bldgWindows.toFixed(2); renderAt(state.timeSec); });
 
 
     ['left','center','right','table'].forEach((n, idx) => $('sl-k-' + n).addEventListener('input', e => {
@@ -1403,6 +1393,9 @@
     $('sl-fog').addEventListener('input', e => { state.fog = parseFloat(e.target.value); $('val-fog').textContent = state.fog.toFixed(2); renderAt(state.timeSec); });
     $('chk-record').addEventListener('change', e => { state.recordActive = e.target.checked; renderAt(state.timeSec); });
     $('sel-rpm').addEventListener('change', e => { state.targetRpm = parseFloat(e.target.value); });
+    $('sl-rec-pitch').addEventListener('input', e => { state.recPitchDeg = parseFloat(e.target.value); $('val-rec-pitch').textContent = state.recPitchDeg.toFixed(1) + '°'; renderAt(state.timeSec); });
+    $('sl-rec-cx').addEventListener('input', e => { state.recCx = parseFloat(e.target.value); $('val-rec-cx').textContent = state.recCx.toFixed(4); renderAt(state.timeSec); });
+    $('sl-rec-cy').addEventListener('input', e => { state.recCy = parseFloat(e.target.value); $('val-rec-cy').textContent = state.recCy.toFixed(4); renderAt(state.timeSec); });
     $('sl-shimmer').addEventListener('input', e => { state.grooveShimmer = parseFloat(e.target.value); $('val-shimmer').textContent = state.grooveShimmer.toFixed(2); renderAt(state.timeSec); });
 
 
@@ -1418,7 +1411,7 @@
 
     $('btn-verify-k1').addEventListener('click', () => { $('verify-result').textContent = JSON.stringify(verifyAgainstImage('base', [1,1,1,1]), null, 2); });
     $('btn-verify-k0').addEventListener('click', () => { $('verify-result').textContent = JSON.stringify(verifyAgainstImage('lampAllOff', [0,0,0,0]), null, 2); });
-    $('btn-save-png').addEventListener('click', () => { renderAt(state.timeSec); gl.finish(); const a = document.createElement('a'); a.download = `jazzbar_v3_${state.timeSec.toFixed(2)}.png`; a.href = canvas.toDataURL('image/png'); a.click(); });
+    $('btn-save-png').addEventListener('click', () => { renderAt(state.timeSec); gl.finish(); const a = document.createElement('a'); a.download = `jazzbar_v41_${state.timeSec.toFixed(2)}.png`; a.href = canvas.toDataURL('image/png'); a.click(); });
     $('btn-copy-url').addEventListener('click', () => { updateDebugUrl(); navigator.clipboard?.writeText($('debug-url-box').textContent); });
   }
 
