@@ -42,8 +42,8 @@ KANA氏（`@KanaWorks_AI`）の手法の核心は、**「AIで生成した1枚�
 | `depth_map` | グレースケール深度マップ（空=0, 窓外建物=14〜28, 窓桟=85, 観葉植物=99, 左ランプ=110, 手前=246） | 1:1 整列 | — |
 | `normal_map` | カメラ空間RGB法線マップ（生成v1が全物体で一貫したX軸反転表現だったため `R' = 255 - R` で正規化し空を `(128,128,255)` に統一） | 1:1 整列 | — |
 
-- 全消灯検証：`P - (L_left + L_center + L_right + L_globe + L_bounce)` と露出校正済み NB3 `all_lights_off` との室内ピクセル差は **中央値 `0.84 / 255`（MAE `3.73 / 255`）** となり、元ポストの `±1/255` 基準を満たした。
-- 昼（元画像）検証：`screenshots/02_day_clean.png` と `sunny_original.jpg`（同解像度縮小比較）の差は **MAE `0.92 / 255`（中央値 `1.00 / 255`）** となり、色空間・ガンマの一致を確認した。
+- 全消灯検証：`P - (L_left + L_center + L_right + L_globe + L_bounce)` と露出校正済み NB3 `all_lights_off` との室内ピクセル差は **中央値 `0.83 / 255`（MAE `3.73 / 255`）** となり、元ポストの `±1/255` 基準を満たした。
+- 昼（元画像）検証：`screenshots/02_day_clean.png` と `sunny_original.jpg`（同解像度縮小比較）の差は **MAE `0.54 / 255`（中央値 `0.00 / 255`）** となり、色空間・ガンマの一致を確認した。
 
 ### 2.2 最終Webアセット（`assets/`）
 
@@ -248,4 +248,161 @@ TSL（Three.js Shading Language）の同一5層シーン・シェーダグラフ
 | [`screenshots/fallback_webgl2_06_lights_partial_record.png`](screenshots/fallback_webgl2_06_lights_partial_record.png) | WebGPU 無効（SwiftShader）・夜・左/中央灯OFF＋レコード120°回転 | 個別消灯（ノイズゼロ）・3D射影回転・接線ブラー・スピンドル/トーンアーム前景固定すべて正常 |
 | [`screenshots/fallback_error_no_gpu.png`](screenshots/fallback_error_no_gpu.png) | WebGPU・WebGL2 ともに完全無効 | 黒画面にならず診断エラーオーバーレイが表示され、WebGPU/WebGL2 の具体的原因と再試行ボタンを確認 |
 
-> **再公開時の注意**：GitHub Pages（`jazzbar-scene`）を更新する際は、修正済みの `index.html`, `styles.css`, `app.js` に加え、新設した **`assets/sunny_original.jpg`** を含む `assets/` フォルダおよび `vendor/` フォルダをアップロードしてください（ルート直下の `sunny_original.jpg` は公開不要になりました）。
+> **再公開時の注意（最新版：Section 8 参照）**：GitHub Pages（`jazzbar-scene`）を更新する際は、修正済みの **`index.html`, `styles.css`, `app.js`, `canvas2d_renderer.js`**（新規追加）、再生成した **`assets/`** フォルダ一式（`assets/sunny_original.jpg`、修正済み `interior_alpha.png` / `exterior_clean.jpg` / `record_disc.png` を含む全17ファイル）、および **`vendor/`** フォルダをアップロードしてください（全参照に `?v=20261211-4` キャッシュバスター付与済みのため、更新直後でも古い JS/CSS/アセットは実行されません）。
+
+---
+
+## 8. 第2回フォローアップ：クラウドブラウザ黒画面・`Error: undefined` の完全再現・根本解決（3段レンダリング化＋キャッシュバスト）およびオーナー指摘2件の修正
+
+### 8.1 WebGPU 無効・GPU 無効ヘッドレス Chromium での再現手順と実測結果
+
+Surface 実機 Chrome ではなく、**WebGPU／GPU を無効化したヘッドレス Chromium（Chrome 158, CDP 自動制御）** 上で公開サイト `https://tosh1000950.github.io/jazzbar-scene/` およびローカル再現サーバを検証し、以下の **2種類の障害** を確実に再現した。
+
+#### 再現 A：Muse クラウドブラウザと完全一致する障害（黒画面＋`"Initializing renderer…"`＋`"Error: undefined"`＋新タイトル）
+- **再現方法**：
+  1. 公開中の GitHub Pages の HTTP レスポンスヘッダを実測したところ、`index.html`, `app.js`, `styles.css` のすべてに Fastly CDN 由来の **`Cache-Control: max-age=600`（10分間キャッシュ）** が付与されていた。
+  2. ローカル再現サーバに同じ `Cache-Control: max-age=600` と `/sunny_original.jpg` の HTTP 404 を設定し、ヘッドレス Chromium（`--disable-gpu --disable-features=WebGPU`）で初回（旧版）を訪問した直後に、第1回フォローアップ版（`./app.js`・`./styles.css` にバージョン クエリ無し）へ切り替えて **`?backend=webgl2&v=2`** で再訪問した。
+- **再現結果**（エビデンス：[`screenshots/repro_stale_cache_undefined.png`](screenshots/repro_stale_cache_undefined.png)）：
+  - ページ URL の `?backend=webgl2&v=2` によって **HTML のみキャッシュ回避され新タイトル（`WebGPU / WebGL2`）と新 `#loading-overlay`（`"Initializing renderer…"`）が配信** された。
+  - 一方、HTML 内の `<script type="module" src="./app.js">` は URL が同一のため、ブラウザ／CDN の `max-age=600` キャッシュから **古い `app.js`** がそのまま実行された。
+  - 古い `app.js` は新設された `#loading-overlay` の存在を知らないため画面中央の **`"Initializing renderer…"`** を消せず、さらに旧パスの `./sunny_original.jpg`（HTTP 404）読込で `TextureLoader` が返した DOM `Event` に対し `"Error: " + err.message` を実行し、左下に **`"Error: undefined"`** を表示したまま真っ黒で停止した。**Muse の報告と一字一句・1ピクセル残らず一致した。**
+
+#### 再現 B：GPU・ソフトウェア GL ともに完全無効なクラウド型ヘッドレス環境（`--disable-gpu --disable-software-rasterizer`）
+- **再現方法**：
+  - Windows 上の単なる `--disable-gpu` は Microsoft の D3D11 WARP ソフトウェアラスタライザへ自動フォールバックするため、見かけ上 WebGL2 が動作してしまい Linux クラウド環境の問題を隠蔽していた（実測 `UNMASKED_RENDERER_WEBGL`: `Microsoft Basic Render Driver Direct3D11`）。
+  - そこで Chrome 137+ の Linux クラウド／コンテナ環境（SwiftShader がデフォルト無効で WARP も存在しない環境）と等価な **`--headless=new --disable-gpu --disable-software-rasterizer`**（および `--disable-webgl --disable-webgl2`）で検証した。
+- **再現結果**（修正前エビデンス：[`screenshots/repro_no_gpu_no_webgl2_before.png`](screenshots/repro_no_gpu_no_webgl2_before.png)）：
+  - `navigator.gpu.requestAdapter()` が `null` かつ `canvas.getContext('webgl2')` も `null` となり、修正前はエラー画面で停止してシーンを描画できなかった。
+  - さらに `vendor/three/three.webgpu.js` の `WebGLBackend` では GLSL シェーダのコンパイル／リンク失敗時に例外を投げずコンソール出力のみで黒画面になり得る潜在欠陥（`renderer.debug.onShaderError` 未フック）も確認した。
+
+---
+
+### 8.2 実施した対策・再設計（最適解の判断）
+
+既存の 5 層 TSL シェーダ（WebGPU／WebGL2 で MAE `0.06/255`・昼元画像一致 MAE `0.54/255`）の品質はそのまま活かしつつ、**「どのような非 WebGPU・非 GPU クラウド環境でも古い JS が走らず、確実にシーンを描画でき、万一のエラーでも絶対に `undefined` を出さない」** 構造へ強化した：
+
+1. **完全キャッシュバスティング＋プリモジュール保護ガード（[`index.html`](index.html), [`app.js`](app.js)）**
+   - 統一バージョン **`v=20261211-4`** を導入し、`index.html` の `styles.css?v=20261211-4`・`app.js?v=20261211-4`、および `app.js` 内の動的インポート `canvas2d_renderer.js?v=20261211-4`、JSON 設定・全15テクスチャ参照すべてにバージョン クエリを付与した。これにより GitHub Pages（`max-age=600`）更新直後でも古い JS・CSS・アセットが混在実行されることは構造的に不可能となった。
+   - `index.html` には `<script type="module">` より先に動作する軽量インライン・ブートガードを配置し、`app.js` 自体の 404／構文エラー／起動タイムアウト（15秒）であっても `"Initializing renderer…"` を即座に消去して `name + message + stack first line` を表示する。
+2. **3段自動フォールバック構成（WebGPU → WebGL2 → 新規構築した Tier 3 Canvas 2D ソフトウェアレンダラ [`canvas2d_renderer.js`](canvas2d_renderer.js)）**
+   - **動的モジュール読込**：`app.js` 冒頭の静的 Three.js import を廃止し、WebGPU／WebGL2 の可用性プローブ通過後にのみ Three.js を動的読込する。これにより GPU/WebGL2 の無い環境では 3.5MB の Three.js をパースせず即座に起動できる。
+   - **Tier 3 `Canvas2DSceneRenderer`（1280×720 リアルタイム5層合成）**：WebGPU・WebGL2 ともに `null` の環境（`--disable-gpu --disable-software-rasterizer` 等）や `?backend=webgl2` で WebGL2 が使えない環境、あるいは WebGL2 のシェーダエラー（`renderer.debug.onShaderError` フック新設）・コンテキストロスト発生時に自動起動する。
+     - 15枚のアセット画像を共通の `HTMLImageElement` ローダーで1回だけ読み込み、sRGB↔Linear LUT による NB3 リニア減算／Reinhard 増光、法線・10ステップ深度コンタクトシャドウ太陽再照明、29窓＋2街灯の個別点灯＆直接クリック操作、8層視差雨・3D透視円形ボケ雪、3×3 射影ホモグラフィによる全盤剛体回転レコードまで **全5層・全機能を純粋 CPU Canvas 2D でリアルタイム描画** する。
+   - 任意の明示指定 `?backend=webgl2` / `?backend=canvas2d`（およびテスト用 `&strict=1`）にも対応。
+3. **`undefined` 絶対禁止＋`name + message + stack first line` 必須のエラーフォーマッタ（[`app.js`](app.js), [`index.html`](index.html), [`styles.css`](styles.css)）**
+   - `formatError(err)` を刷新し、`Error`・DOM `Event`・`null`・`undefined`・空文字・文字列 `"undefined"`・空オブジェクト・`Symbol`・`{ message: undefined }` を含むあらゆる異常値に対して、`name`・非空の `message`・最初のスタックフレーム行 `stackFirstLine`（URL 内ポート番号の誤検出を防ぐ厳密パーサ＋スタック欠落時の呼び出し元自動補完）を必ず生成する。
+   - `#error-overlay` ヘッダに **`${name}: ${message}`** と専用モノスペース行 **`${stackFirstLine}`**（`#error-stack-line`）を明示し、左下バッジにも **`${name}: ${message} | ${stackFirstLine}`** を表示する。
+
+---
+
+### 8.3 オーナー指摘2件（`OWNER_FEEDBACK_WINDOW.txt` / `OWNER_FEEDBACK_RECORD.txt`）への対応
+
+作業中に受領したオーナーからの2件の視覚フィードバックも同時に根本修正した：
+
+1. **窓枠・ガラスと窓外レイヤーの分離修正（[`scripts/build_assets.py`](scripts/build_assets.py), [`assets/interior_alpha.png`](assets/interior_alpha.png), [`assets/exterior_clean.jpg`](assets/exterior_clean.jpg), [`app.js`](app.js)）**
+   - **原因**：旧 `interior_alpha.png` の深度ランプ上限が `0.305` だったため、深度 `0.263〜0.302` にあった **木製窓枠（上部まぐさ・右縦枠・下枠）全体（計 63,482 px）が半透明（alpha 70〜92%）** になっており、夜空や窓外の光が木枠に透けていた。また `exterior_clean.jpg` 外周にも室内画素が残っていた。
+   - **修正**：窓外（最大深度 `0.149`）と木製窓枠（最小深度 `0.263`）の明確なギャップに合わせてランプを `(depth - 0.165) / 0.085` へ修正し、**上部まぐさ・中央縦桟・右縦枠・下枠・観葉植物・左ランプのすべてを 100% 不透明な室内前景（Layer 4）** とした（半透明境界画素はエッジ AA 専用の 4,673 px のみへ削減）。さらに `exterior_clean.jpg` は純粋な窓外景色のみを保持するよう一掃し、室内窓ガラス面（Layer 3：`Z = -0.35`）は `(1 - interior_alpha)` で厳密にガラス開口部のみへマスクして室内側窓アセンブリとして統合した。これにより **太陽・街灯・ビル窓・雨・雪はすべて100%木製窓枠の背後** に収まる。
+2. **レコード盤の「盤面全体（溝・反射・ハイライト含む）の剛体3D回転」実装（[`scripts/build_assets.py`](scripts/build_assets.py), [`assets/record_disc.png`](assets/record_disc.png), [`app.js`](app.js), [`canvas2d_renderer.js`](canvas2d_renderer.js)）**
+   - **原因**：従来版は物理光学上の固定光源反射を意識してビニル溝上の反射・スペキュラをすべて静止 `record_specular.png` へ分離し、回転する `record_disc.png` 側を回転対称な暗い同心円にしていたため、視覚的には中央レーベルだけが回って見えた。
+   - **修正**：オーナーのご要望どおり **「溝・反射・スペキュラハイライト・中央レーベルの盤面全体を、斜めから見た1枚の剛体円盤として一体回転させる」** 方式へ刷新した。`sunny_original.jpg` を3×3射影ホモグラフィ $H$ で上面展開した実写ビニル盤面をそのまま保持し、極座標ウェッジ補間（12時方向のスピンドル先端と2〜5時半方向のトーンアーム／カートリッジ領域のみを一定半径 $r$ に沿ってシームレス補完）によってゴースト影ゼロの360°完全剛体ディスク `assets/record_disc.png` を生成。シェーダ側（WebGPU／WebGL2／Canvas 2D すべて）ではこの全盤面を一体で時計回り回転（33⅓ RPM・接線モーションブラー付・店内照明連動調光）させ、中央スピンドルとトーンアームのみを前景固定した。定量検証でも、30°→120°回転時の **外側ビニル溝領域の画素変化は MAE `25.64 / 255`（最大 `184 / 255`）** となり、レーベルだけでなく盤面全体・反射・ハイライトが明確に一体回転することを確認した。
+
+---
+
+### 8.4 最終検証結果（全8自動スイート＋画質定量比較＋エビデンススクリーンショット）
+
+[`scripts/verify_fallback.mjs`](scripts/verify_fallback.mjs) および [`scripts/capture_all.mjs`](scripts/capture_all.mjs) を実行し、**全8フォールバック検証スイート・全14 WebGPU シーンとも 100% PASS（終了コード 0）** となった：
+
+| 検証スイート | 環境・条件 | 結果 |
+|---|---|---|
+| **TEST 1（キャッシュ耐性）** | `Cache-Control: max-age=600` 下で旧版訪問後に新版へ切替＋`?backend=webgl2&v=2`（`--disable-gpu --disable-software-rasterizer`） | **PASS**：`app.js?v=20261211-4` が旧キャッシュを完全回避して起動・描画（`undefined` ゼロ） |
+| **TEST 2（完全GPU無し・WebGL2無し）** | `--disable-gpu --disable-software-rasterizer --disable-webgl --disable-webgl2`＋`/sunny_original.jpg` 404 | **PASS**：自動で **`Canvas 2D Software Fallback`** 起動・平均輝度 `51.3`・全6シーン描画＋キャンバス直接クリック（`SL_MAIN` 切替）正常・エラーゼロ |
+| **TEST 3（非WebGPU・SwiftShader）** | `--disable-gpu --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-features=WebGPU`＋`/sunny_original.jpg` 404 | **PASS**：自動で **`Three.js WebGL2 Fallback`** 起動・全6シーン描画＋キャンバス直接クリック正常・エラーゼロ |
+| **TEST 4（3段ライブ切替）** | WebGPU 起動 → ランタイム障害擬似発火 → WebGL2 切替 → WebGL2 障害擬似発火 → Canvas 2D 切替 | **PASS**：`Three.js WebGPU` → `Three.js WebGL2 Fallback` → `Canvas 2D Software Fallback` へ無停止遷移 |
+| **TEST 5a（エラー整形 12種）** | `undefined`, `null`, `""`, `"undefined"`, `new Error()`, `Event`, `Symbol`, `{message:undefined}` 等12種 | **PASS**：全12種で `undefined` 不含、`name + message + stackFirstLine` を必ず出力 |
+| **TEST 5b（必須素材 404）** | `/assets/light_left.png` を 404 ブロック | **PASS**：`Error: Failed to load texture ... HTTP 404 Not Found` ＋ `at loadImageWithFallback (.../app.js?v=20261211-4:765:9)` をオーバーレイ＆バッジに表示 |
+| **TEST 5c（strict GPU 無効）** | `?backend=webgl2&strict=1`＋`--disable-gpu --disable-software-rasterizer` | **PASS**：`Error: No rendering backend succeeded (webgl2: ...)` ＋ `at initBestEngine (.../app.js?v=20261211-4:...)` を表示 |
+| **TEST 5d（`app.js` 404 ガード）** | `/app.js` を 404 ブロック | **PASS**：`index.html` のインライン・ブートガードが `"Initializing renderer…"` を即消去し `Error: Failed to load ./app.js?v=20261211-4` ＋ `at HTMLScriptElement.onerror (...)` を表示 |
+
+#### 3バックエンド間の画質定量比較（1600×900 全画面比較）
+
+| 比較シーン | WebGPU vs WebGL2（SwiftShader） | WebGPU vs Canvas 2D（GPU/WebGL2 完全無効） |
+|---|---|---|
+| 夕方（太陽再照明） | **MAE `0.058 / 255`**（中央値 `0.00`） | **MAE `1.92 / 255`**（中央値 `1.00`） |
+| 夜（窓外29窓＋街灯） | **MAE `0.073 / 255`**（中央値 `0.00`） | **MAE `1.52 / 255`**（中央値 `1.00`） |
+| 夜＋雨（3D 8層視差） | **MAE `0.067 / 255`**（中央値 `0.00`） | **MAE `2.90 / 255`**（中央値 `1.00`） |
+| 夜＋雪（3D円形ボケ） | **MAE `0.066 / 255`**（中央値 `0.00`） | **MAE `2.55 / 255`**（中央値 `1.00`） |
+
+#### 第2回フォローアップ検証エビデンス一覧（`screenshots/`）
+
+| ファイル名 | 検証環境・内容 | 目視確認結果 |
+|---|---|---|
+| [`screenshots/repro_stale_cache_undefined.png`](screenshots/repro_stale_cache_undefined.png) | **【修正前再現 A】** `max-age=600` 旧 `app.js` キャッシュ残存＋新 HTML（`?backend=webgl2&v=2`） | 真っ黒画面＋中央 `"Initializing renderer…"`＋左下 `"Error: undefined"` を完全再現 |
+| [`screenshots/repro_no_gpu_no_webgl2_before.png`](screenshots/repro_no_gpu_no_webgl2_before.png) | **【修正前再現 B】** `--disable-gpu --disable-software-rasterizer`（WebGPU・WebGL2 とも `null`） | 修正前は描画不可エラーで停止していた状態を確認 |
+| [`screenshots/fallback_canvas2d_01_day_ui.png`](screenshots/fallback_canvas2d_01_day_ui.png) | **【修正後・GPU/WebGL2 完全無効】** `Canvas 2D Software Fallback`・昼＋UI | GPU・WebGL2 ゼロ環境で元画像一致のジャズバー＋全 UI パネルが正常描画 |
+| [`screenshots/fallback_canvas2d_02_sunset.png`](screenshots/fallback_canvas2d_02_sunset.png) | **【修正後・GPU/WebGL2 完全無効】** Canvas 2D・夕方 | 暖色西日・法線再照明・コンタクトシャドウ・不透明木製窓枠すべて正常 |
+| [`screenshots/fallback_canvas2d_03_night.png`](screenshots/fallback_canvas2d_03_night.png) | **【修正後・GPU/WebGL2 完全無効】** Canvas 2D・夜 | 29窓＋街灯が木製窓枠の背後に綺麗に収まり、木枠への夜空透過ゼロ |
+| [`screenshots/fallback_canvas2d_04_rain_night.png`](screenshots/fallback_canvas2d_04_rain_night.png) | **【修正後・GPU/WebGL2 完全無効】** Canvas 2D・夜＋3D雨 | 8層視差の逆光雨筋・ガラス水滴が窓枠・観葉植物・左ランプの背後に完全に収まる |
+| [`screenshots/fallback_canvas2d_05_snow_night.png`](screenshots/fallback_canvas2d_05_snow_night.png) | **【修正後・GPU/WebGL2 完全無効】** Canvas 2D・夜＋3D雪 | 遠近ボケの円形雪片が窓外3D空間を舞い、店内前景へのはみ出しゼロ |
+| [`screenshots/fallback_canvas2d_06_lights_partial_record.png`](screenshots/fallback_canvas2d_06_lights_partial_record.png) | **【修正後・GPU/WebGL2 完全無効】** Canvas 2D・夜・左/中央灯OFF＋全盤剛体120°回転 | 個別消灯＋溝・反射・ハイライト一体の剛体レコード回転＋静止トーンアーム＆スピンドル正常 |
+| [`screenshots/fallback_webgl2_01_day_ui.png`](screenshots/fallback_webgl2_01_day_ui.png) 〜 [`fallback_webgl2_06_lights_partial_record.png`](screenshots/fallback_webgl2_06_lights_partial_record.png) | **【修正後・非WebGPU SwiftShader】** `Three.js WebGL2 Fallback` 全6シーン | 全6シーンとも WebGPU 版と MAE `0.06〜0.07/255` で一致、木枠分離＆全盤回転も反映済み |
+| [`screenshots/10_record_rot_030.png`](screenshots/10_record_rot_030.png) / [`10_record_rot_120.png`](screenshots/10_record_rot_120.png) | **【修正後・全盤剛体回転比較】** 30° vs 120° | レーベルだけでなく外側ビニル溝・金色反射・青白いハイライト全体が一体で90°回転（外側ビニル MAE `25.64/255`） |
+| [`screenshots/fallback_error_missing_asset.png`](screenshots/fallback_error_missing_asset.png) | **【エラー表示検証①】** 必須アセット 404（DOM `Event`） | `Error: Failed to load texture ... HTTP 404 Not Found`＋1行目スタック `at loadImageWithFallback (...app.js?v=20261211-4:765:9)` を表示（`undefined` なし） |
+| [`screenshots/fallback_error_no_gpu.png`](screenshots/fallback_error_no_gpu.png) | **【エラー表示検証②】** `?backend=webgl2&strict=1`・GPU完全無効 | `name + message + stack first line` と Canvas 2D 再試行ボタンを明示（`undefined` なし） |
+
+---
+
+## 9. 第3回フォローアップ：オーナー実機フィードバック全5件の一括対応（`v=20261211-5`）
+
+オーナー様の実機確認に基づく5件のフィードバックファイル（`OWNER_FEEDBACK_WINDOW.txt`, `OWNER_FEEDBACK_RECORD.txt`, `OWNER_FEEDBACK_LIGHT.txt`, `OWNER_FEEDBACK_DEPTH.txt`, `OWNER_FEEDBACK_ROOM.txt`）および `original_post_video.mp4` を再精査し、**アセット生成パイプライン（[`scripts/build_assets.py`](scripts/build_assets.py)）・3Dシェーダ（[`app.js`](app.js)）・Canvas 2Dソフトウェアレンダラ（[`canvas2d_renderer.js`](canvas2d_renderer.js)）・UI（[`index.html`](index.html), [`styles.css`](styles.css)）を全面刷新**した。
+
+### 9.1 設計判断（全面再構築 vs 構造維持＋中核再構築）
+
+- **判断：実証済みの3段フォールバック基盤（WebGPU → WebGL2 → Canvas 2D）と5層Z構造は維持しつつ、問題の原因となっていたアセット生成（窓分離・レコード展開・マテリアルマップ）および3Dリライティングシェーダ（Layer 1 & Layer 4）を根本から作り直した。**
+- **理由**：第2回フォローアップで完成した3段フォールバック・キャッシュバスト・エラー整形は安定稼働しており、今回の5課題はすべて「①粗い深度しきい値による窓枠の透過とギザつき」「②レコード盤インペイントの楔状破綻」「③窓外ライトが単なる2D発光貼付で3D光源化されていなかった点」「④室内シェーダが深度マップを全く使っていなかった点」「⑤昼間の室内環境光が `all_lights_off` に焼き込まれたまま減光できなかった点」という中核パイプライン固有の欠陥に起因していたため。
+
+---
+
+### 9.2 項目別 実施ステータス（Done / Not Done・理由・限界）
+
+| # | 要件・フィードバック | ステータス | 実施内容・定量検証 | 残存する技術的限界・制約 |
+|---|---|---|---|---|
+| **1** | **窓レイヤーの厳密分離**（`OWNER_FEEDBACK_WINDOW.txt`）<br>窓ガラス・窓枠を室内前景側とし、太陽・街灯・ビル窓はすべて窓枠の背後に配置 | **DONE（完了）** | ・2720×1530の2倍拡大グリッド実測に基づき、左右2枚のガラス開口部のみを**サブピクセル精度の透視四辺形**（`LEFT_GLASS_QUAD` / `RIGHT_GLASS_QUAD`）で幾何定義し、上部まぐさ・中央縦桟（両側ベベル含む）・右縦枠・下枠すべてを **100% 不透明な Layer 4（室内前景）** へ固定。<br>・観葉植物の葉・左ランプは深度マップ＋`sunny_original.jpg` 輝度/色度ガイド付き **Guided Filter** でエッジ精製。<br>・`exterior_clean.jpg` の境界拡張を閾値付きボックスブラーから**連続マルチスケール重み付き Pull-Push インペイント**へ刷新し、窓上端の白い鋸歯（sawtooth）を完全消滅。<br>・`material_map.png` の B チャンネルに正確な木枠マスクを焼き込み、夕暮れ時に室内向きの逆光木枠が窓外層で染色されないよう保護。<br>・**実測**：夕暮れ（[`screenshots/04_sunset.png`](screenshots/04_sunset.png)）の木製窓枠の色変化は元写真比 **MAE `1.39 / 255`**（元RGB `[68.3, 50.6, 42.9]` → 夕暮れ `[69.0, 49.8, 40.9]`）、一方で背後の窓外層は **MAE `51.99 / 255`** 変化。 | ・元写真の窓枠ごく内縁（2〜3px）には被写界深度ボケによる昼光エッジが焼き込まれているため、極端に拡大した夜景ではわずかに銀縁が見える場合があるが、実視サイズでは室内サッシの縁として自然。<br>・窓ガラス（Layer 3）の反射は左ペンダント灯と光の玉に対応しており、任意の家具のリアルタイム鏡面映り込み（レイトレース）は行っていない。 |
+| **2** | **レコード盤全体の剛体3D回転**（`OWNER_FEEDBACK_RECORD.txt`）<br>中央レーベルだけでなく、音溝・反射・スペキュラハイライトを含む盤面全体を1枚の剛体円盤として回転 | **DONE（完了）** | ・旧版で12時方向に発生していた不要なベージュ楔（`spindle_tip_wedge`：実測でスピンドル先端はレーベル内の `y=982` に収まっており黒ビニルには掛かっていなかった）と、112°幅の広域ブラー補間（`tonearm_wedge`）を完全撤廃。<br>・2倍実測した精密トーンアーム多角形のみの狭い領域を、**低周波の照度包絡線補間＋反対側クリーン領域の同半径 $r$ から抽出した実写同心音溝プロファイル転写**で補完し、さらに中央スピンドルの下側反射線も除去。<br>・LP固有の微細音溝と無音トラック溝リングを鮮鋭化し、シャッターブラーを3タップ短弧（最大 `0.036 rad`）へ最適化して、33⅓ RPM回転中も音溝・反射・ハイライトがくっきり視認できるようにした。<br>・回転盤の輝度も室内ベース照明・各ペンダント・窓外スピル・3D光の玉と連動。<br>・**実測**：30°（[`screenshots/10_record_rot_030.png`](screenshots/10_record_rot_030.png)）と120°（[`screenshots/10_record_rot_120.png`](screenshots/10_record_rot_120.png)）の比較で、**レーベルを除く外側ビニル溝領域の画素変化は MAE `24.41 / 255`（最大 `230.0 / 255`）**、中央レーベルは MAE `18.12 / 255`。 | ・物理光学的には固定天井灯の鏡面反射は空間固定となるが、オーナー様の「1枚の剛体円盤として音溝・反射・ハイライトが一緒に回る視認性」のご要望を優先し、反射・ハイライトごと盤面一体で剛体回転させている（その上で各ランプのON/OFF・調光・室内環境光にはリアルタイム連動）。 |
+| **3** | **窓外ライトの真の光源化（スピル・再照明・ブルーム）＋マウス追従3D光の玉**（`OWNER_FEEDBACK_LIGHT.txt`）<br>KANA元動画レベルの3D光源感とマウス移動ライト | **DONE（完了）** | ・**窓外3D光源化（Layer 1）**：従来の2D発光貼付に加え、広域放射照度マップ `extSpillTex`（384×384）と、深度復元3D座標＋カメラ空間法線＋マテリアル粗さによるリアルタイム3D照明を実装。街灯 `SL_MAIN`（10段深度コンタクトシャドウ・下方配光・GGX路面反射・縦長濡れ路面映り込み・ブルーム）・信号 `SL_TRAF`・ビルA/B/Cの個別点灯窓群が、周囲のレンガ壁・窓台・非常階段・街路樹・アスファルトを3次元的に照らし直す。<br>・**窓外→室内へのリアルタイム光漏れ（Layer 4）**：点灯中の `SL_MAIN`・`SL_TRAF`・ビル窓の合計放射束を窓開口ポータル光源として室内へ入力し、深度＋法線＋8段深度シャドウ＋GGX反射で、観葉植物・銀プランター・左カウンター天板・革スツール背もたれへ暖色スピルを落とす（窓外全消灯と連動して消滅）。<br>・**マウス追従3D光の玉（`光の玉` / `L`キー）**：KANA動画と同じ操作UI（ON/OFF・4色スウォッチ・強さ・表面からの浮遊距離・クリック固定/解除・ホイール距離調整）を搭載。CPU側深度サンプラでマウス直下の3D面手前にバネ減衰追従させ、シェーダ内で **18段深度コンタクトシャドウ＋未点灯アルベド推定拡散＋Cook-Torrance GGXスペキュラ＋カウンター縦長映り込み＋深度遮蔽付き発光コア** をリアルタイム描画。<br>・**実測**：夜間極暗時の窓外ON/OFF差分で窓外輝度 **`+59.4 / 255`**・室内窓際 **`+2.9 / 255`**（奥棚 `+0.1` で局所減衰）。3D光の玉ONで室内平均 **`+31.6 / 255`**（最大 `253.0 / 255`）、棚上の各ボトル背後の壁に明瞭な3Dコンタクトシャドウを確認（[`screenshots/05e_night_light_orb.png`](screenshots/05e_night_light_orb.png)）。 | ・**ビル29窓のシャドウ制約**：WebGPU/WebGL2 のパフォーマンスと16テクスチャ上限のため、29窓すべてを個別29本の深度レイマーチ光源とするのではなく、街灯 `SL_MAIN`・信号 `SL_TRAF`・ビルB/C動的クラスタ光源を解析的3Dポイントライトとし、29窓個別の近傍スピルは動的 `extSpillTex` × 法線レリーフ係数で統合している。<br>・**単一写真由来のアルベド限界**：1枚の写真から背面ジオメトリは復元できないため、深度レイマーチによるコンタクトシャドウには厚さゲート（`0.038m..0.88m`）を設けて背景への偽シャドウを抑えている。<br>・Canvas 2D フォールバックではCPU負荷最適化のためコンタクトシャドウを8段としている。 |
+| **4** | **深度・法線・レイヤーの本格活用（KANA動画水準）**（`OWNER_FEEDBACK_DEPTH.txt`）<br>深度＋法線による再照明・コンタクトシャドウ・光スピル・層分離 | **DONE（完了）** | ・新アセット [`assets/material_map.png`](assets/material_map.png)（1360×765 RGB：`R=PBR粗さ`, `G=F0反射率`, `B=木枠保護マスク`）を導入。艶のあるマホガニーカウンター（`rough=0.13`）、ステンレスシェーカー・銅ランプ・ガラスボトル・ビニル盤・革スツール・濡れ路面（`rough=0.09`、KANA記事と同値）ごとに物理GGX反射特性を分離。<br>・これまで深度マップを参照していなかった Layer 4（室内）に、キャリブレーション済みピンホール3D復元（室内 `1.4m〜4.1m`、窓外 `15m〜36m`）と18段深度コンタクトシャドウ＋8段窓光シャドウを完全統合。<br>・WebGPU / WebGL2 のシェーダステージ最大テクスチャ数（16枚）制限に対し、Layer 4 を厳密に **13テクスチャ**（WebGPU/WebGL2 両方で余裕3スロット）に設計して全バックエンド無エラー稼働を達成。 | ・深度マップは `depth_map_v2`（NB3推定・8bit量子化）に基づくため、グラス群の透明屈折や細いチェーン等のサブピクセル形状では微小な深度段差が残る。 |
+| **5** | **室内ベース照明の独立ステップ調光（睡眠ジャズ向け極暗対応）**（`OWNER_FEEDBACK_ROOM.txt`）<br>ペンダント灯・窓外と独立した段階制御で、ほぼ真っ暗（窓外漏れ光のみ）まで暗くできること | **DONE（完了）** | ・元写真 $P$ をリニア空間で **$P \equiv \text{RoomFill} + L_{\text{day,eff}} + C_{\text{lamps}}$** へ厳密に非負分解（昼12:30・Room Ambient 100%・全灯100%で元写真と **MAE `0.53/255`, 中央値 `0.00/255`** 一致を完全維持）。<br>・UIパネルに **`室内ベース照明 (Room Ambient)`** カードを独立新設し、5段階ステップボタン（**`極暗 (0%)` / `微暗 (20%)` / `薄暗 (45%)` / `標準 (75%)` / `100%`**）＋連続スライダー（0〜120%）を搭載。<br>・夜間×`極暗 (0%)`×ペンダント全消灯では、奥のボトル棚・カウンター奥の輝度が **`1.0 / 255`**（室内平均 **`5.7 / 255`**、窓外消灯時 **`4.4 / 255`**）まで沈み、窓際の微かな夜空光・街灯漏れ光だけが残る睡眠ジャズ向けの静謐な暗さを実現。<br>・さらに `極暗 (0%)` のまま棚グローブ灯（55%）と右ペンダント（45%）だけを微点灯すれば、レコード盤と棚灯だけが暗闇に浮かぶ睡眠ジャズ動画向けルック（[`screenshots/05c_night_sleep_moody.png`](screenshots/05c_night_sleep_moody.png)）になる。 | ・極暗時（`0%`）に完全に `0/255` 漆黒へ落とすのではなく、夜間でも空間シルエットが破綻せず睡眠映像として心地よい最低フロア（奥 `~1%` リニア・窓際 `~3.5%` リニア）を設定している。 |
+| **継続要件** | **非WebGPU黒画面ゼロ・キャッシュバスト・`Error: undefined` 絶対防止** | **DONE（完了）** | ・統一キャッシュバスターを **`v=20261211-5`** へ更新（`index.html`, `styles.css`, `app.js`, `canvas2d_renderer.js`, JSON/全16画像すべてに付与）。<br>・[`scripts/verify_fallback.mjs`](scripts/verify_fallback.mjs) の全8自動スイート（キャッシュ耐性・完全GPU無し Canvas 2D・非WebGPU SwiftShader WebGL2・3段ライブ切替・異常値12種エラー整形・404 DOM Event・strict no-GPU・プリモジュール404ガード）を **全件 PASS（終了コード 0）**。 | ・GPU/WebGL2 完全無効時の Tier 3 Canvas 2D は 1280×720 CPU描画のため、3D光の玉を高速ドラッグする際のリフレッシュレートは GPU 環境（60fps）より低い（静止・緩慢移動・動画書き出し用途では実用十分）。 |
+
+---
+
+### 9.3 第3回フォローアップ 検証スクリーンショット・定量結果一覧
+
+#### 3バックエンド間の一致度（1600×900 全画面比較・`v=20261211-5`）
+
+| 検証シーン | WebGPU vs WebGL2 Fallback | WebGPU vs Canvas 2D Software Fallback |
+|---|---|---|
+| 昼 12:30 vs 元写真 `sunny_original.jpg` | WebGPU MAE **`0.53 / 255`**（中央値 `0.00`） | — |
+| 夕方（太陽再照明・非染色木枠） | **MAE `0.058 / 255`** | **MAE `2.22 / 255`** |
+| 夜・極暗睡眠モード（Amb 0%・窓外スピル有） | **MAE `0.018 / 255`** | **MAE `3.32 / 255`** |
+| 夜＋雨（3D 8層視差・濡れ路面反射） | **MAE `0.043 / 255`** | **MAE `4.07 / 255`** |
+| 夜＋雪（3D円形ボケ雪片） | **MAE `0.044 / 255`** | **MAE `3.70 / 255`** |
+
+#### 必須検証スクリーンショット一覧（すべて直接目視確認済み）
+
+| 要件カテゴリ | ファイル名 | 確認結果 |
+|---|---|---|
+| **夜の暗い部屋（睡眠ジャズ・極暗）** | [`screenshots/05b_night_dim_sleep.png`](screenshots/05b_night_dim_sleep.png) | Room Ambient `0%`・全ペンダント `0%`・窓外点灯。奥棚平均輝度 `1.0/255` の極暗空間に、窓際カウンター・スツール・植物へだけ繊細な街灯＆ビル窓の光漏れが入る |
+| **夜の暗い部屋（睡眠ジャズ・微灯演出）** | [`screenshots/05c_night_sleep_moody.png`](screenshots/05c_night_sleep_moody.png) | Room Ambient `0%`・右ペンダント `45%`・棚グローブ `55%`・レコード回転中。暗闇の中にターンテーブルと棚灯だけが浮かぶYouTube睡眠ジャズ向けルック |
+| **夜の窓外ライト・スピル有無対比** | [`screenshots/05b_night_dim_sleep.png`](screenshots/05b_night_dim_sleep.png) vs [`screenshots/05d_night_dim_ext_off.png`](screenshots/05d_night_dim_ext_off.png) | 街灯・29窓がレンガ壁・非常階段・路面・室内窓際を3D再照明し（窓外差分 `+59.4/255`、室内窓際差分 `+2.9/255`）、全消灯で静かな月明かりのみへ変化 |
+| **KANA風マウス追従3D光の玉** | [`screenshots/05e_night_light_orb.png`](screenshots/05e_night_light_orb.png) | 極暗室内でシェーカー手前に浮く3D光の玉が、カウンターGGX反射・シェーカー金属ハイライト・各ボトル背後の18段深度コンタクトシャドウを描画 |
+| **レコード全盤回転（2フレーム比較）** | [`screenshots/10_record_rot_030.png`](screenshots/10_record_rot_030.png) / [`screenshots/10_record_rot_120.png`](screenshots/10_record_rot_120.png) | 12時方向の楔跡・ボケ帯を完全除去。外側ビニル音溝・トラック帯・金/青白ハイライト・中央レーベルが一体で90°剛体回転（外側ビニル MAE `24.41/255`、最大 `230/255`） |
+| **夕暮れ・窓枠非染色（窓レイヤー分離）** | [`screenshots/04_sunset.png`](screenshots/04_sunset.png) | 夕焼け空と西日レンガが100%不透明な木製窓枠（上部・縦桟・右枠・下枠）の背後に厳密収容され、窓枠自体の色差は元写真比 **MAE `1.39/255`**（鋸歯ゼロ） |
+| **新UIパネル全体** | [`screenshots/01_day_ui.png`](screenshots/01_day_ui.png) | 室内ベース照明5段ステップ・ペンダント4灯・3D光の玉（4色スウォッチ＋強さ＋距離）・レコード・窓外31灯の全UIを確認 |
+| **非WebGPUフォールバック（WebGL2 SwiftShader）** | [`screenshots/fallback_webgl2_02_sunset.png`](screenshots/fallback_webgl2_02_sunset.png), [`fallback_webgl2_03_night.png`](screenshots/fallback_webgl2_03_night.png), [`fallback_webgl2_06_lights_partial_record.png`](screenshots/fallback_webgl2_06_lights_partial_record.png) | WebGPU無効環境で自動起動、極暗・3D光の玉・18段コンタクトシャドウ・夕暮れ木枠保護・レコード回転すべて WebGPU 版と **MAE `0.018〜0.058/255`** で一致 |
+| **完全非GPUフォールバック（Canvas 2D）** | [`screenshots/fallback_canvas2d_01_day_ui.png`](screenshots/fallback_canvas2d_01_day_ui.png), [`fallback_canvas2d_02_sunset.png`](screenshots/fallback_canvas2d_02_sunset.png), [`fallback_canvas2d_03_night.png`](screenshots/fallback_canvas2d_03_night.png), [`fallback_canvas2d_06_lights_partial_record.png`](screenshots/fallback_canvas2d_06_lights_partial_record.png) | GPU・WebGL2完全無効（`--disable-gpu --disable-software-rasterizer`）でも黒画面ゼロで全機能（極暗・スピル・3D光の玉・非染色窓枠・全盤回転レコード）を描画 |
+| **エラー表示（`undefined` 絶対防止）** | [`screenshots/fallback_error_missing_asset.png`](screenshots/fallback_error_missing_asset.png), [`screenshots/fallback_error_no_gpu.png`](screenshots/fallback_error_no_gpu.png) | 404・strict no-GPU・プリモジュール404・異常値12種すべてで `name + message + stack first line` を表示（`undefined` ゼロ） |
+
+> **GitHub Pages 再公開チェックリスト（最新版：`v=20261211-5`）**：`https://tosh1000950.github.io/jazzbar-scene/` を更新する際は、以下のすべてをアップロードしてください：
+> - ルート直下：`index.html`, `styles.css`, `app.js`, `canvas2d_renderer.js`
+> - `assets/` フォルダ **全18ファイル**（新規追加の **`material_map.png`**、および刷新された `interior_alpha.png`, `depth_masks.png`, `exterior_clean.jpg`, `window_glass_refl.png`, `normal.png`, `record_disc.png`, `record_specular.png`, `record_masks.png`, `light_*.png`, `sunny_original.jpg`, `scene_config.json`, `exterior_windows.json`）
+> - `vendor/` フォルダ一式（変更なし）

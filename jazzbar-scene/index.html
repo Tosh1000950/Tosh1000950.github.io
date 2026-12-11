@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jazz Bar Real-Time Relighting (NB3 + Three.js WebGPU / WebGL2)</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Jazz Bar Real-Time Relighting (NB3 + WebGPU / WebGL2 / Canvas 2D)</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261211-5" />
 </head>
 <body>
   <div id="stage-wrap">
@@ -21,14 +22,16 @@
         <div class="error-card">
           <div class="error-header">
             <span class="error-icon" aria-hidden="true">⚠</span>
-            <div>
+            <div class="error-head-body">
               <h2 id="error-title">シーンを描画できませんでした (Rendering Error)</h2>
               <p id="error-summary" class="error-summary"></p>
+              <div id="error-stack-line" class="error-stack-line"></div>
             </div>
           </div>
           <pre id="error-details" class="error-details"></pre>
           <div class="error-actions">
             <button id="retry-webgl2-btn" class="primary-btn" type="button">WebGL2 モードで再試行</button>
+            <button id="retry-canvas2d-btn" class="mini-btn" type="button">Canvas 2D モードで再試行</button>
             <button id="reload-page-btn" class="mini-btn" type="button">ページを再読み込み</button>
           </div>
         </div>
@@ -91,16 +94,64 @@
         </div>
       </section>
 
-      <!-- Interior Lights -->
+      <!-- Room Ambient Light (Separable Step Control for Sleep Jazz / Moody Bar) -->
       <section class="card">
         <div class="card-title">
-          <span>店内の照明 (Interior Lights · NB3分解)</span>
+          <span>室内ベース照明 (Room Ambient)</span>
+          <span id="ambient-readout" class="mono small">100%</span>
+        </div>
+        <div class="step-row" id="ambient-steps">
+          <button class="step-btn" data-ambient="0" title="極暗・睡眠ジャズ向け（窓外の微光のみ）">極暗</button>
+          <button class="step-btn" data-ambient="0.20" title="微暗・深夜バー">微暗</button>
+          <button class="step-btn" data-ambient="0.45" title="薄暗・ムーディー">薄暗</button>
+          <button class="step-btn" data-ambient="0.75" title="標準・落ち着いた店内">標準</button>
+          <button class="step-btn active" data-ambient="1.0" title="明るめ（元写真ベース）">100%</button>
+        </div>
+        <div class="slider-row">
+          <label for="ambient-slider">照度</label>
+          <input id="ambient-slider" type="range" min="0" max="1.2" step="0.01" value="1.0" />
+        </div>
+        <p class="note">※ ペンダント灯・窓外光と独立して室内環境光を極暗（窓外漏れ光のみ）まで段階調光できます。</p>
+      </section>
+
+      <!-- Interior Pendant & Globe Lights -->
+      <section class="card">
+        <div class="card-title">
+          <span>カウンター灯・棚灯 (NB3分解)</span>
           <div class="inline-actions">
             <button id="lights-all-on" class="mini-btn">全点灯</button>
             <button id="lights-all-off" class="mini-btn">全消灯</button>
           </div>
         </div>
         <div id="interior-lights-list" class="light-list"></div>
+      </section>
+
+      <!-- Interactive 3D Mouse-Movable Light Orb (KANA-style Depth+Normal Relighting) -->
+      <section class="card">
+        <div class="card-title">
+          <span>光の玉 (3D Relight Orb · 深度+法線)</span>
+          <span id="orb-readout" class="mono small">OFF</span>
+        </div>
+        <div class="orb-row">
+          <button id="orb-toggle-btn" class="orb-toggle-btn" title="マウスで動く3D光源 ON/OFF (L)">✦ 光の玉 OFF</button>
+          <div class="swatch-row" id="orb-swatches">
+            <button class="swatch active" data-orb-color="warm" style="background:#ffbe73;color:#ffbe73" title="電球暖色 (Warm)"></button>
+            <button class="swatch" data-orb-color="cool" style="background:#a8d4ff;color:#a8d4ff" title="月光クール (Moonlight)"></button>
+            <button class="swatch" data-orb-color="amber" style="background:#ff8830;color:#ff8830" title="琥珀ナトリウム (Amber)"></button>
+            <button class="swatch" data-orb-color="rose" style="background:#ff6ca8;color:#ff6ca8" title="ジャズローズ (Rose)"></button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label for="orb-intensity">強さ</label>
+          <input id="orb-intensity" type="range" min="0.2" max="2.0" step="0.05" value="1.15" />
+          <span id="orb-int-val" class="mono small">115%</span>
+        </div>
+        <div class="slider-row">
+          <label for="orb-hover">距離</label>
+          <input id="orb-hover" type="range" min="0.18" max="1.25" step="0.02" value="0.42" />
+          <span id="orb-hover-val" class="mono small">0.42m</span>
+        </div>
+        <p class="note">※ ON時はマウス移動で3D空間を照らし直し（18段コンタクトシャドウ＋GGX反射）。クリックで固定/解除、ホイールで距離調整。</p>
       </section>
 
       <!-- Record Player -->
@@ -133,6 +184,132 @@
     </aside>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <!-- Pre-module inline boot guard: catches module load/syntax errors before app.js starts and guarantees name + message + stack first line (never "undefined") -->
+  <script>
+    (function () {
+      var EXPECTED_VERSION = "20261211-5";
+      window.__JAZZBAR_EXPECTED_VERSION__ = EXPECTED_VERSION;
+
+      function sanitizeText(val, fallback) {
+        var s = typeof val === "string" ? val.trim() : "";
+        if (!s || s.toLowerCase() === "undefined" || s.toLowerCase() === "null") return fallback;
+        return s;
+      }
+
+      function firstStackLine(stackStr, fallbackSite) {
+        if (typeof stackStr === "string" && stackStr.trim()) {
+          var lines = stackStr.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+          for (var i = 0; i < lines.length; i++) {
+            if (/^at\s+/.test(lines[i]) || /^[^:\s]*@\S+:\d+/.test(lines[i])) {
+              return lines[i];
+            }
+          }
+          for (var j = 1; j < lines.length; j++) {
+            if (/https?:\/\/\S+:\d+/.test(lines[j])) return lines[j];
+          }
+          if (lines.length > 1) return lines[1];
+          if (lines.length === 1) return lines[0];
+        }
+        return fallbackSite || "at index.html (boot-guard)";
+      }
+
+      function showBootError(err, title, fallbackSite) {
+        if (window.__JAZZBAR_FATAL_SHOWN__) return;
+        window.__JAZZBAR_FATAL_SHOWN__ = true;
+        var name = "BootstrapError";
+        var msg = "Application script failed to initialize";
+        var stackLine = firstStackLine(err && err.stack, fallbackSite);
+
+        if (err && typeof err === "object") {
+          name = sanitizeText(err.name || (err.constructor && err.constructor.name), "BootstrapError");
+          msg = sanitizeText(err.message, "");
+          if (!msg && typeof err.type === "string") {
+            var tgt = err.target || err.srcElement;
+            var src = tgt && (tgt.src || tgt.href || tgt.currentSrc);
+            msg = src ? ("Resource load failed (" + err.type + "): " + src) : ("DOM event error (" + err.type + ")");
+          }
+          if (!msg) msg = "Unexpected startup failure (no detail message)";
+          if (err.filename) {
+            stackLine = "at " + err.filename + ":" + (err.lineno || 0) + ":" + (err.colno || 0);
+          }
+        } else if (typeof err === "string") {
+          name = "BootstrapError";
+          msg = sanitizeText(err, "Empty startup error string");
+        }
+
+        var summary = name + ": " + msg;
+        var badgeLine = summary + " | " + stackLine;
+
+        var loading = document.getElementById("loading-overlay");
+        if (loading) loading.classList.add("hidden");
+        var badge = document.getElementById("backend-badge");
+        if (badge) {
+          badge.classList.remove("fallback", "fallback-2d");
+          badge.classList.add("error");
+          badge.textContent = badgeLine.length > 160 ? badgeLine.slice(0, 157) + "…" : badgeLine;
+        }
+        var titleEl = document.getElementById("error-title");
+        var sumEl = document.getElementById("error-summary");
+        var stkEl = document.getElementById("error-stack-line");
+        var detEl = document.getElementById("error-details");
+        var overlay = document.getElementById("error-overlay");
+        if (titleEl) titleEl.textContent = title || "アプリの読み込みに失敗しました (Bootstrap Error)";
+        if (sumEl) sumEl.textContent = summary;
+        if (stkEl) stkEl.textContent = stackLine;
+        if (detEl) {
+          detEl.textContent = [
+            (err && err.stack) ? String(err.stack) : (summary + "\n    " + stackLine),
+            "",
+            "--- Bootstrap Diagnostics ---",
+            "Expected app version: " + EXPECTED_VERSION,
+            "App booted: " + Boolean(window.__JAZZBAR_BOOTED__),
+            "URL: " + window.location.href,
+            "UserAgent: " + navigator.userAgent,
+          ].join("\n");
+        }
+        var retry2d = document.getElementById("retry-canvas2d-btn");
+        if (retry2d) {
+          retry2d.onclick = function () {
+            var u = new URL(window.location.href);
+            u.searchParams.set("backend", "canvas2d");
+            u.searchParams.set("v", EXPECTED_VERSION);
+            window.location.href = u.toString();
+          };
+        }
+        var reloadBtn = document.getElementById("reload-page-btn");
+        if (reloadBtn) reloadBtn.onclick = function () { window.location.reload(); };
+        if (overlay) overlay.classList.remove("hidden");
+      }
+
+      window.__JAZZBAR_SHOW_BOOT_ERROR__ = showBootError;
+
+      window.addEventListener("error", function (ev) {
+        if (!window.__JAZZBAR_BOOTED__ && !window.__JAZZBAR_READY__) {
+          showBootError(ev.error || ev, "スクリプト初期化エラー (Module Load Error)", ev.filename ? ("at " + ev.filename + ":" + (ev.lineno || 0) + ":" + (ev.colno || 0)) : "at window.onerror");
+        }
+      });
+      window.addEventListener("unhandledrejection", function (ev) {
+        if (!window.__JAZZBAR_BOOTED__ && !window.__JAZZBAR_READY__) {
+          showBootError(ev.reason, "起動時の非同期エラー (Unhandled Rejection)", "at window.onunhandledrejection");
+        }
+      });
+
+      setTimeout(function () {
+        if (!window.__JAZZBAR_BOOTED__ && !window.__JAZZBAR_READY__ && !window.__JAZZBAR_FATAL_SHOWN__) {
+          showBootError(
+            new Error("app.js?v=" + EXPECTED_VERSION + " did not start within 15s (network blocked or module error)"),
+            "アプリの起動がタイムアウトしました (Bootstrap Timeout)",
+            "at index.html (boot-watchdog)"
+          );
+        }
+      }, 15000);
+    })();
+  </script>
+  <script
+    id="app-module-script"
+    type="module"
+    src="./app.js?v=20261211-5"
+    onerror="window.__JAZZBAR_SHOW_BOOT_ERROR__ && window.__JAZZBAR_SHOW_BOOT_ERROR__(new Error('Failed to load ./app.js?v=20261211-5'), 'スクリプト読込エラー (Script Load Error)', 'at index.html:<script src=./app.js?v=20261211-5>')"
+  ></script>
 </body>
 </html>
