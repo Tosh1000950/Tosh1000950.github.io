@@ -424,16 +424,467 @@ function planeSizeAtZ(z) {
 }
 
 // ============================================================================
+// Robust Error Formatting, Diagnostics & Never-Black-Screen Overlay
+// ============================================================================
+const diagnostics = {
+  requestedBackend: "auto",
+  activeBackend: "none",
+  webgpuAttempted: false,
+  webgpuReason: null,
+  webgl2Probe: null,
+  attempts: [],
+  runtimeFallbacks: [],
+};
+
+function formatError(err) {
+  if (err === null || err === undefined) {
+    const label = `Unknown error (${String(err)})`;
+    return { name: "UnknownError", summary: label, detail: label };
+  }
+  if (typeof err === "string") {
+    const msg = err.trim() || "Unknown empty error string";
+    return { name: "Error", summary: msg, detail: msg };
+  }
+  // DOM Event / ErrorEvent (e.g. THREE.TextureLoader / HTMLImageElement onerror)
+  if (
+    (typeof Event !== "undefined" && err instanceof Event) ||
+    (typeof err === "object" && typeof err.type === "string" && "target" in err && !("stack" in err))
+  ) {
+    const target = err.target || err.srcElement || null;
+    const tag = target && target.tagName ? `<${String(target.tagName).toLowerCase()}>` : "";
+    const src = (target && (target.currentSrc || target.src || target.href)) || "";
+    const evMsg = typeof err.message === "string" && err.message.trim() ? err.message.trim() : "";
+    const summary = evMsg
+      ? `${err.constructor?.name || "Event"} (${err.type}): ${evMsg}`
+      : src
+        ? `Resource load failed (${err.type}) for ${tag ? tag + " " : ""}${src}`
+        : `DOM ${err.constructor?.name || "Event"} (type="${err.type}")`;
+    const parts = [summary];
+    if (err.filename) parts.push(`File: ${err.filename}:${err.lineno || 0}:${err.colno || 0}`);
+    if (err.error) parts.push(`Inner: ${formatError(err.error).detail}`);
+    return { name: err.constructor?.name || "Event", summary, detail: parts.join("\n") };
+  }
+  if (err instanceof Error || (typeof err === "object" && ("message" in err || "stack" in err || "name" in err))) {
+    const name =
+      (typeof err.name === "string" && err.name.trim()) ||
+      (err.constructor && err.constructor.name && err.constructor.name !== "Object" ? err.constructor.name : "Error");
+    const rawMsg = typeof err.message === "string" && err.message.trim() ? err.message.trim() : "";
+    const extraType = typeof err.type === "string" && err.type ? `[${err.type}] ` : "";
+    const extraApi = typeof err.api === "string" && err.api ? `${err.api} ` : "";
+    const extraReason = typeof err.reason === "string" && err.reason ? ` (reason: ${err.reason})` : "";
+    const hasNamePrefix = rawMsg.startsWith(`${name}:`) || rawMsg.startsWith(`${extraApi}${extraType}${name}:`);
+    let summary = rawMsg
+      ? hasNamePrefix
+        ? `${rawMsg}${extraReason}`
+        : `${extraApi}${extraType}${name}: ${rawMsg}${extraReason}`
+      : `${extraApi}${extraType}${name}${extraReason}`;
+    if (summary === "Error" || summary === "Object") {
+      try {
+        summary = `${name}: ${JSON.stringify(err)}`;
+      } catch {
+        summary = String(err);
+      }
+    }
+    const detailLines = [];
+    if (typeof err.stack === "string" && err.stack.trim()) {
+      detailLines.push(err.stack.trim());
+    } else {
+      detailLines.push(summary);
+    }
+    if (err.cause) {
+      detailLines.push(`Caused by: ${formatError(err.cause).detail}`);
+    }
+    return { name, summary, detail: detailLines.join("\n") };
+  }
+  let text = "";
+  try {
+    text = typeof err === "object" ? JSON.stringify(err) : String(err);
+  } catch {
+    text = String(err);
+  }
+  if (!text || text === "{}" || text === "[object Object]") {
+    text = Object.prototype.toString.call(err);
+  }
+  return { name: typeof err, summary: text, detail: text };
+}
+
+function setLoadingStatus(text) {
+  if (fatalErrorShown) return;
+  const loadingText = document.getElementById("loading-text");
+  const badge = document.getElementById("backend-badge");
+  if (loadingText) loadingText.textContent = text;
+  if (badge) {
+    badge.classList.remove("error", "fallback");
+    badge.textContent = text;
+  }
+}
+
+function hideLoadingOverlay() {
+  const overlay = document.getElementById("loading-overlay");
+  if (overlay) overlay.classList.add("hidden");
+}
+
+function updateBackendBadge(isWebGPU) {
+  const badge = document.getElementById("backend-badge");
+  if (!badge) return;
+  badge.classList.remove("error");
+  badge.classList.toggle("fallback", !isWebGPU);
+  badge.textContent = isWebGPU ? "Three.js WebGPU" : "Three.js WebGL2 Fallback";
+}
+
+let fatalErrorShown = false;
+function showFatalError(err, title = "シーンを描画できませんでした (Rendering Error)") {
+  fatalErrorShown = true;
+  const formatted = formatError(err);
+  console.error("[JazzBar Fatal]", formatted.summary, err);
+
+  hideLoadingOverlay();
+
+  const badge = document.getElementById("backend-badge");
+  if (badge) {
+    badge.classList.remove("fallback");
+    badge.classList.add("error");
+    const prefixed = /^([A-Za-z]*Error|DOMException|Event)\b/.test(formatted.summary)
+      ? formatted.summary
+      : `Error: ${formatted.summary}`;
+    const shortMsg = prefixed.length > 92 ? prefixed.slice(0, 89) + "…" : prefixed;
+    badge.textContent = shortMsg;
+  }
+
+  const overlay = document.getElementById("error-overlay");
+  const titleEl = document.getElementById("error-title");
+  const summaryEl = document.getElementById("error-summary");
+  const detailsEl = document.getElementById("error-details");
+  const retryWebGLBtn = document.getElementById("retry-webgl2-btn");
+  const reloadBtn = document.getElementById("reload-page-btn");
+
+  if (titleEl) titleEl.textContent = title;
+  if (summaryEl) summaryEl.textContent = formatted.summary;
+
+  if (detailsEl) {
+    const diagLines = [
+      formatted.detail,
+      "",
+      "--- Environment & Backend Diagnostics ---",
+      `Requested backend: ${diagnostics.requestedBackend}`,
+      `Active backend: ${diagnostics.activeBackend}`,
+      `navigator.gpu present: ${typeof navigator !== "undefined" && !!navigator.gpu}`,
+      diagnostics.webgpuReason ? `WebGPU status: ${diagnostics.webgpuReason}` : null,
+      diagnostics.webgl2Probe ? `WebGL2 probe: ${JSON.stringify(diagnostics.webgl2Probe)}` : null,
+      diagnostics.attempts.length ? `Attempts:\n  - ${diagnostics.attempts.join("\n  - ")}` : null,
+      diagnostics.runtimeFallbacks.length ? `Runtime fallbacks:\n  - ${diagnostics.runtimeFallbacks.join("\n  - ")}` : null,
+      `URL: ${window.location.href}`,
+      `UserAgent: ${navigator.userAgent}`,
+    ].filter(Boolean);
+    detailsEl.textContent = diagLines.join("\n");
+  }
+
+  if (retryWebGLBtn) {
+    if (diagnostics.requestedBackend === "webgl2") {
+      retryWebGLBtn.textContent = "通常モードで再試行";
+      retryWebGLBtn.onclick = () => {
+        const u = new URL(window.location.href);
+        u.searchParams.delete("backend");
+        window.location.href = u.toString();
+      };
+    } else {
+      retryWebGLBtn.textContent = "WebGL2 モードで再試行";
+      retryWebGLBtn.onclick = () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set("backend", "webgl2");
+        window.location.href = u.toString();
+      };
+    }
+  }
+  if (reloadBtn) {
+    reloadBtn.onclick = () => window.location.reload();
+  }
+  if (overlay) overlay.classList.remove("hidden");
+}
+
+window.addEventListener("error", (ev) => {
+  if (!window.__JAZZBAR_READY__ && !fatalErrorShown) {
+    showFatalError(ev.error || ev, "初期化中にエラーが発生しました (Startup Error)");
+  }
+});
+window.addEventListener("unhandledrejection", (ev) => {
+  if (!window.__JAZZBAR_READY__ && !fatalErrorShown) {
+    showFatalError(ev.reason, "非同期処理中にエラーが発生しました (Unhandled Rejection)");
+  }
+});
+
+// ============================================================================
+// Safe Asset Loaders (JSON + Textures with HTTP Status & Fallback Paths)
+// ============================================================================
+async function fetchJson(url) {
+  let res;
+  try {
+    res = await fetch(url);
+  } catch (e) {
+    throw new Error(`Network error while fetching "${url}": ${formatError(e).summary}`);
+  }
+  if (!res.ok) {
+    throw new Error(`Failed to fetch "${url}": HTTP ${res.status} ${res.statusText || ""}`.trim());
+  }
+  try {
+    return await res.json();
+  } catch (e) {
+    throw new Error(`Invalid JSON in "${url}": ${formatError(e).summary}`);
+  }
+}
+
+async function diagnoseHttpStatus(url) {
+  try {
+    const r = await fetch(url, { method: "HEAD" });
+    return `HTTP ${r.status}${r.statusText ? " " + r.statusText : ""}`;
+  } catch (e) {
+    return formatError(e).summary;
+  }
+}
+
+function loadTextureSingle(loader, url, isColor = true) {
+  return new Promise((resolve, reject) => {
+    loader.load(
+      url,
+      (t) => {
+        t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        t.minFilter = THREE.LinearFilter;
+        t.magFilter = THREE.LinearFilter;
+        t.generateMipmaps = false;
+        t.wrapS = THREE.ClampToEdgeWrapping;
+        t.wrapT = THREE.ClampToEdgeWrapping;
+        resolve(t);
+      },
+      undefined,
+      async (errEvent) => {
+        const evInfo = formatError(errEvent).summary;
+        const httpInfo = await diagnoseHttpStatus(url);
+        reject(new Error(`Failed to load texture "${url}" (${httpInfo}; ${evInfo})`));
+      }
+    );
+  });
+}
+
+async function loadTextureWithFallback(loader, urls, isColor = true) {
+  const list = Array.isArray(urls) ? urls : [urls];
+  const errors = [];
+  for (let i = 0; i < list.length; i++) {
+    try {
+      return await loadTextureSingle(loader, list[i], isColor);
+    } catch (e) {
+      const msg = e instanceof Error && e.message ? e.message : formatError(e).summary;
+      errors.push(msg);
+      if (i + 1 < list.length) {
+        console.warn(`[JazzBar] Texture "${list[i]}" failed (${msg}); trying fallback "${list[i + 1]}"`);
+      }
+    }
+  }
+  throw new Error(errors.join(" | "));
+}
+
+// ============================================================================
+// WebGPU -> WebGL2 Probing, Canvas Swap & Renderer Bootstrap
+// ============================================================================
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`${label} timed out after ${ms}ms`));
+    }, ms);
+    Promise.resolve(promise).then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+async function probeWebGPU(timeoutMs = 4000) {
+  if (typeof navigator === "undefined" || !navigator.gpu || typeof navigator.gpu.requestAdapter !== "function") {
+    return { ok: false, reason: "navigator.gpu is unavailable in this browser" };
+  }
+  try {
+    const adapter = await withTimeout(
+      navigator.gpu.requestAdapter({ powerPreference: "high-performance" }),
+      timeoutMs,
+      "navigator.gpu.requestAdapter"
+    );
+    if (!adapter) {
+      return { ok: false, reason: "navigator.gpu.requestAdapter() returned null (no compatible WebGPU adapter)" };
+    }
+    return { ok: true, adapter };
+  } catch (e) {
+    return { ok: false, reason: `WebGPU adapter request failed: ${formatError(e).summary}` };
+  }
+}
+
+function probeWebGL2() {
+  const testCanvas = document.createElement("canvas");
+  testCanvas.width = 2;
+  testCanvas.height = 2;
+  const attempts = [
+    { antialias: true, alpha: false, depth: true, stencil: false, powerPreference: "high-performance" },
+    { antialias: false, alpha: false, depth: true, stencil: false },
+  ];
+  for (const attrs of attempts) {
+    try {
+      const gl = testCanvas.getContext("webgl2", attrs);
+      if (gl) {
+        const info = {
+          ok: true,
+          antialias: attrs.antialias,
+          maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+          maxTextureUnits: gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),
+          version: gl.getParameter(gl.VERSION),
+          renderer: gl.getParameter(gl.RENDERER),
+        };
+        const loseExt = gl.getExtension("WEBGL_lose_context");
+        if (loseExt) loseExt.loseContext();
+        return info;
+      }
+    } catch (e) {
+      // Try next attribute set
+    }
+  }
+  return {
+    ok: false,
+    reason: "canvas.getContext('webgl2') returned null (WebGL2 is disabled or unsupported in this browser/GPU environment)",
+  };
+}
+
+function getRequestedBackend() {
+  const q = new URLSearchParams(window.location.search);
+  const b = (q.get("backend") || "auto").toLowerCase();
+  if (b === "webgl2" || b === "webgl") return "webgl2";
+  if (b === "webgpu") return "webgpu";
+  return "auto";
+}
+
+// ============================================================================
 // Main Application Bootstrap
 // ============================================================================
 async function main() {
-  const canvas = document.getElementById("gl-canvas");
-  const backendBadge = document.getElementById("backend-badge");
+  let canvas = document.getElementById("gl-canvas");
+  const requestedBackend = getRequestedBackend();
+  diagnostics.requestedBackend = requestedBackend;
 
-  // Load configs in parallel
+  // Replacement helper: once a <canvas> obtains a 'webgpu' context, browser spec forbids
+  // getting a 'webgl2' context from the same <canvas> instance -> swap in a clean <canvas>.
+  const canvasListeners = [];
+  function bindCanvasListener(type, fn) {
+    canvasListeners.push([type, fn]);
+    canvas.addEventListener(type, fn);
+  }
+  function replaceCanvas() {
+    const fresh = document.createElement("canvas");
+    fresh.id = "gl-canvas";
+    canvas.replaceWith(fresh);
+    canvas = fresh;
+    for (const [type, fn] of canvasListeners) {
+      canvas.addEventListener(type, fn);
+    }
+    return canvas;
+  }
+
+  async function initRenderer(preferWebGPU) {
+    let webgpuErrMsg = null;
+
+    if (preferWebGPU) {
+      diagnostics.webgpuAttempted = true;
+      setLoadingStatus("Initializing WebGPU…");
+      const probe = await probeWebGPU(4000);
+      if (!probe.ok) {
+        webgpuErrMsg = probe.reason;
+        diagnostics.webgpuReason = probe.reason;
+        diagnostics.attempts.push(`WebGPU skipped: ${probe.reason}`);
+        console.warn(`[JazzBar] ${probe.reason}. Falling back to WebGL2.`);
+      } else {
+        let gpuRenderer = null;
+        try {
+          gpuRenderer = new THREE.WebGPURenderer({
+            canvas,
+            antialias: true,
+            alpha: false,
+            powerPreference: "high-performance",
+          });
+          gpuRenderer.outputColorSpace = THREE.SRGBColorSpace;
+          gpuRenderer.toneMapping = THREE.NoToneMapping;
+          await withTimeout(gpuRenderer.init(), 8000, "WebGPURenderer.init");
+          const usedWebGPU = !!gpuRenderer.backend?.isWebGPUBackend;
+          diagnostics.activeBackend = usedWebGPU ? "webgpu" : "webgl2";
+          diagnostics.attempts.push(usedWebGPU ? "WebGPU init succeeded" : "WebGPURenderer auto-fell back to WebGL2");
+          return { renderer: gpuRenderer, isWebGPU: usedWebGPU };
+        } catch (e) {
+          webgpuErrMsg = formatError(e).summary;
+          diagnostics.webgpuReason = webgpuErrMsg;
+          diagnostics.attempts.push(`WebGPU init failed: ${webgpuErrMsg}`);
+          console.warn(`[JazzBar] WebGPU initialization failed (${webgpuErrMsg}); switching to WebGL2 fallback.`);
+          try {
+            gpuRenderer?.dispose();
+          } catch {}
+          replaceCanvas();
+        }
+      }
+    } else {
+      diagnostics.attempts.push("WebGPU bypassed (WebGL2 mode requested)");
+    }
+
+    // Explicit WebGL2 fallback path
+    setLoadingStatus("Initializing WebGL2 fallback…");
+    const glProbe = probeWebGL2();
+    diagnostics.webgl2Probe = glProbe;
+    if (!glProbe.ok) {
+      diagnostics.attempts.push(`WebGL2 probe failed: ${glProbe.reason}`);
+      const parts = [];
+      if (webgpuErrMsg) parts.push(`WebGPU: ${webgpuErrMsg}`);
+      parts.push(`WebGL2: ${glProbe.reason}`);
+      throw new Error(`No compatible GPU rendering backend is available. ${parts.join(" | ")}`);
+    }
+
+    const aaCandidates = glProbe.antialias ? [true, false] : [false];
+    let lastGlErr = null;
+    for (let i = 0; i < aaCandidates.length; i++) {
+      const useAA = aaCandidates[i];
+      if (i > 0) replaceCanvas();
+      let glRenderer = null;
+      try {
+        glRenderer = new THREE.WebGPURenderer({
+          canvas,
+          forceWebGL: true,
+          antialias: useAA,
+          alpha: false,
+          powerPreference: "high-performance",
+        });
+        glRenderer.outputColorSpace = THREE.SRGBColorSpace;
+        glRenderer.toneMapping = THREE.NoToneMapping;
+        await withTimeout(glRenderer.init(), 8000, "WebGL2 WebGPURenderer.init");
+        diagnostics.activeBackend = "webgl2";
+        diagnostics.attempts.push(`WebGL2 init succeeded (antialias=${useAA}, renderer=${glProbe.renderer || "unknown"})`);
+        return { renderer: glRenderer, isWebGPU: false };
+      } catch (e) {
+        lastGlErr = e;
+        diagnostics.attempts.push(`WebGL2 init failed (antialias=${useAA}): ${formatError(e).summary}`);
+        try {
+          glRenderer?.dispose();
+        } catch {}
+      }
+    }
+    const parts = [];
+    if (webgpuErrMsg) parts.push(`WebGPU failed: ${webgpuErrMsg}`);
+    parts.push(`WebGL2 failed: ${formatError(lastGlErr).summary}`);
+    throw new Error(parts.join(" | "));
+  }
+
+  setLoadingStatus("Loading scene config…");
+
+  // Load configs in parallel (with HTTP status validation)
   const [sceneCfg, extData] = await Promise.all([
-    fetch("./assets/scene_config.json").then((r) => r.json()),
-    fetch("./assets/exterior_windows.json").then((r) => r.json()),
+    fetchJson("./assets/scene_config.json"),
+    fetchJson("./assets/exterior_windows.json"),
   ]);
   state.extData = extData;
 
@@ -444,19 +895,9 @@ async function main() {
   // Apply URL query overrides before first render (for reproducible screenshots & testing)
   applyQueryParams();
 
-  // Initialize Three.js WebGPURenderer (automatically falls back to WebGL2 if WebGPU unavailable)
-  const renderer = new THREE.WebGPURenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance",
-  });
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
-  await renderer.init();
-
-  const isWebGPU = !!renderer.backend?.isWebGPUBackend;
-  backendBadge.textContent = isWebGPU ? "Three.js WebGPU" : "Three.js WebGL2 Fallback";
+  // Initialize Three.js WebGPURenderer with clean WebGPU -> WebGL2 fallback
+  let { renderer, isWebGPU } = await initRenderer(requestedBackend !== "webgl2");
+  updateBackendBadge(isWebGPU);
 
   // Setup PerspectiveCamera & 5-Layer Structural Scene Graph
   const scene = new THREE.Scene();
@@ -465,6 +906,7 @@ async function main() {
   camera.lookAt(0, 0, 0);
 
   function resize() {
+    if (!renderer) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     let w = vw;
@@ -480,25 +922,17 @@ async function main() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Load all textures cleanly with explicit ColorSpace!
+  // Load all textures cleanly with explicit ColorSpace, progress reporting, and real error causes!
   const loader = new THREE.TextureLoader();
-  const loadTex = (url, isColor = true) =>
-    new Promise((resolve, reject) => {
-      loader.load(
-        url,
-        (t) => {
-          t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-          t.minFilter = THREE.LinearFilter;
-          t.magFilter = THREE.LinearFilter;
-          t.generateMipmaps = false;
-          t.wrapS = THREE.ClampToEdgeWrapping;
-          t.wrapT = THREE.ClampToEdgeWrapping;
-          resolve(t);
-        },
-        undefined,
-        reject
-      );
-    });
+  const TOTAL_TEXTURES = 15;
+  let loadedTextures = 0;
+  setLoadingStatus(`Loading textures (0/${TOTAL_TEXTURES})…`);
+  const loadTex = async (urlOrList, isColor = true) => {
+    const tex = await loadTextureWithFallback(loader, urlOrList, isColor);
+    loadedTextures++;
+    setLoadingStatus(`Loading textures (${loadedTextures}/${TOTAL_TEXTURES})…`);
+    return tex;
+  };
 
   const [
     texOrig,
@@ -517,7 +951,7 @@ async function main() {
     texRecSpec,
     texRecMasks,
   ] = await Promise.all([
-    loadTex("./sunny_original.jpg", true),
+    loadTex(["./assets/sunny_original.jpg", "./sunny_original.jpg"], true),
     loadTex("./assets/interior_alpha.png", false),
     loadTex("./assets/exterior_clean.jpg", true),
     loadTex("./assets/depth_masks.png", false),
@@ -533,6 +967,26 @@ async function main() {
     loadTex("./assets/record_specular.png", true),
     loadTex("./assets/record_masks.png", false),
   ]);
+
+  const allLoadedTextures = [
+    texOrig,
+    texIntAlpha,
+    texExtClean,
+    texDepthMasks,
+    texNormal,
+    texGlassRefl,
+    texLightL,
+    texLightC,
+    texLightR,
+    texLightG,
+    texLightBounce,
+    texLightDay,
+    texRecDisc,
+    texRecSpec,
+    texRecMasks,
+  ];
+
+  updateBackendBadge(isWebGPU);
 
   const extWinRenderer = new ExteriorWindowRenderer(extData);
 
@@ -1576,7 +2030,7 @@ async function main() {
     return null;
   }
 
-  canvas.addEventListener("mousemove", (e) => {
+  bindCanvasListener("mousemove", (e) => {
     const hit = pickExteriorFixture(e.clientX, e.clientY);
     if (hit) {
       canvas.classList.add("pointer");
@@ -1591,12 +2045,12 @@ async function main() {
     }
   });
 
-  canvas.addEventListener("mouseleave", () => {
+  bindCanvasListener("mouseleave", () => {
     canvas.classList.remove("pointer");
     hoverTip.classList.add("hidden");
   });
 
-  canvas.addEventListener("click", (e) => {
+  bindCanvasListener("click", (e) => {
     const hit = pickExteriorFixture(e.clientX, e.clientY);
     if (hit) {
       state.extStates[hit.id] = !state.extStates[hit.id];
@@ -1615,12 +2069,95 @@ async function main() {
   syncExteriorUI();
 
   // ============================================================================
-  // Frame Update & Animation Loop
+  // Runtime WebGPU -> WebGL2 Fallback & Safe Render Loop
   // ============================================================================
+  let runtimeFallbackInProgress = false;
+  let runtimeFallbackDone = false;
+  let renderLoopStopped = false;
+
+  async function triggerRuntimeWebGL2Fallback(reasonErr) {
+    if (runtimeFallbackInProgress || runtimeFallbackDone) return;
+    runtimeFallbackInProgress = true;
+    runtimeFallbackDone = true;
+    const reasonText = formatError(reasonErr).summary;
+    diagnostics.runtimeFallbacks.push(`WebGPU runtime failure -> switching to WebGL2: ${reasonText}`);
+    console.warn(`[JazzBar] WebGPU runtime error (${reasonText}). Switching to WebGL2 fallback...`);
+
+    const prevRenderer = renderer;
+    try {
+      prevRenderer.setAnimationLoop(null);
+    } catch {}
+    try {
+      prevRenderer.dispose();
+    } catch {}
+
+    try {
+      replaceCanvas();
+      const next = await initRenderer(false);
+      renderer = next.renderer;
+      isWebGPU = next.isWebGPU;
+      attachRendererErrorHandlers(renderer);
+      resize();
+      // Mark all materials & textures dirty so the fresh WebGL2 backend uploads them cleanly
+      for (const t of allLoadedTextures) t.needsUpdate = true;
+      extWinRenderer.texture.needsUpdate = true;
+      scene.traverse((obj) => {
+        if (obj.material) obj.material.needsUpdate = true;
+      });
+      extDirty = true;
+      updateBackendBadge(false);
+      runtimeFallbackInProgress = false;
+      // Render immediately & resume loop
+      stepAndRender(performance.now());
+      if (!renderLoopStopped) {
+        renderer.setAnimationLoop(stepAndRender);
+      }
+    } catch (fallbackErr) {
+      runtimeFallbackInProgress = false;
+      renderLoopStopped = true;
+      showFatalError(
+        new Error(`WebGPU runtime error (${reasonText}), and WebGL2 fallback failed (${formatError(fallbackErr).summary})`)
+      );
+    }
+  }
+
+  function attachRendererErrorHandlers(targetRenderer) {
+    targetRenderer.onDeviceLost = (info) => {
+      const msg = formatError(info).summary;
+      if (isWebGPU && !runtimeFallbackDone) {
+        triggerRuntimeWebGL2Fallback(new Error(`WebGPU device lost: ${msg}`));
+      } else {
+        renderLoopStopped = true;
+        try {
+          targetRenderer.setAnimationLoop(null);
+        } catch {}
+        showFatalError(new Error(`GPU context/device lost: ${msg}`), "GPUコンテキストが失われました (Device Lost)");
+      }
+    };
+    targetRenderer.onError = (info) => {
+      const msg = formatError(info).summary;
+      if (isWebGPU && !runtimeFallbackDone) {
+        triggerRuntimeWebGL2Fallback(new Error(`WebGPU uncaptured error: ${msg}`));
+      } else if (!window.__JAZZBAR_READY__) {
+        renderLoopStopped = true;
+        try {
+          targetRenderer.setAnimationLoop(null);
+        } catch {}
+        showFatalError(new Error(`Renderer error: ${msg}`));
+      } else {
+        console.error("[JazzBar Renderer Error]", msg, info);
+      }
+    };
+  }
+
+  attachRendererErrorHandlers(renderer);
+
   let lastNow = performance.now();
   let lastExtVis = -1;
 
   function stepAndRender(now) {
+    if (renderLoopStopped || runtimeFallbackInProgress) return;
+
     const rawDt = Math.min((now - lastNow) * 0.001, 0.05);
     lastNow = now;
     const dt = state.fixedTime !== null ? 0.0 : rawDt;
@@ -1711,14 +2248,41 @@ async function main() {
     uRecAngle.value = state.recordAngle;
     uRecSpeed.value = state.recordSpeed;
 
-    renderer.render(scene, camera);
-    window.__JAZZBAR_READY__ = true;
+    try {
+      renderer.render(scene, camera);
+    } catch (renderErr) {
+      if (isWebGPU && !runtimeFallbackDone) {
+        triggerRuntimeWebGL2Fallback(renderErr);
+        return;
+      }
+      renderLoopStopped = true;
+      try {
+        renderer.setAnimationLoop(null);
+      } catch {}
+      showFatalError(renderErr, "描画中にエラーが発生しました (Render Error)");
+      return;
+    }
+
+    if (!window.__JAZZBAR_READY__) {
+      hideLoadingOverlay();
+      updateBackendBadge(isWebGPU);
+      window.__JAZZBAR_READY__ = true;
+    }
   }
 
   // Expose deterministic inspection / verification hook
   window.__JAZZBAR__ = {
     state,
-    isWebGPU,
+    diagnostics,
+    get isWebGPU() {
+      return isWebGPU;
+    },
+    get backend() {
+      return isWebGPU ? "webgpu" : "webgl2";
+    },
+    triggerWebGL2Fallback(reason = "Manual fallback test") {
+      return triggerRuntimeWebGL2Fallback(new Error(reason));
+    },
     setState(opts) {
       if (opts.time !== undefined) setTime(opts.time);
       if (opts.weather !== undefined) setWeather(opts.weather);
@@ -1762,8 +2326,11 @@ async function main() {
     },
   };
 
-  // Start render loop
-  renderer.setAnimationLoop(stepAndRender);
+  // Run first frame immediately (so any WebGPU shader/context error triggers WebGL2 fallback right away)
+  stepAndRender(performance.now());
+  if (!renderLoopStopped && !runtimeFallbackInProgress) {
+    renderer.setAnimationLoop(stepAndRender);
+  }
 }
 
 function applyQueryParams() {
@@ -1814,7 +2381,5 @@ function applyQueryParams() {
 }
 
 main().catch((err) => {
-  console.error(err);
-  const badge = document.getElementById("backend-badge");
-  if (badge) badge.textContent = "Error: " + err.message;
+  showFatalError(err);
 });

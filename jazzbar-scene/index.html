@@ -3,16 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jazz Bar Real-Time Relighting (NB3 + Three.js WebGPU)</title>
+  <title>Jazz Bar Real-Time Relighting (NB3 + Three.js WebGPU / WebGL2)</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="stage-wrap">
     <div id="viewport">
       <canvas id="gl-canvas"></canvas>
+      <div id="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <div id="loading-text">Initializing renderer…</div>
+        </div>
+      </div>
+      <div id="error-overlay" class="hidden" role="alert">
+        <div class="error-card">
+          <div class="error-header">
+            <span class="error-icon" aria-hidden="true">⚠</span>
+            <div>
+              <h2 id="error-title">シーンを描画できませんでした (Rendering Error)</h2>
+              <p id="error-summary" class="error-summary"></p>
+            </div>
+          </div>
+          <pre id="error-details" class="error-details"></pre>
+          <div class="error-actions">
+            <button id="retry-webgl2-btn" class="primary-btn" type="button">WebGL2 モードで再試行</button>
+            <button id="reload-page-btn" class="mini-btn" type="button">ページを再読み込み</button>
+          </div>
+        </div>
+      </div>
       <div id="hover-tip" class="hidden"></div>
       <div id="status-bar">
-        <span id="backend-badge">Initializing WebGPU…</span>
+        <span id="backend-badge">Initializing renderer…</span>
         <span id="clock-badge">12:30 · Sunny Day</span>
         <span id="hint-badge">窓外のビル窓・街灯は直接クリックで点灯/消灯できます</span>
       </div>
