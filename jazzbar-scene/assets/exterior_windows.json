@@ -4,6 +4,7 @@
       "id": "A4L",
       "label": "Left Bldg 4F-L",
       "bldg": "A",
+      "layer": "far",
       "quad": [
         [
           0,
@@ -24,12 +25,13 @@
       ],
       "temp": 2700,
       "on": true,
-      "blur": 5.5
+      "blur": 2.4
     },
     {
       "id": "A4R",
       "label": "Left Bldg 4F-R",
       "bldg": "A",
+      "layer": "far",
       "quad": [
         [
           55,
@@ -50,12 +52,13 @@
       ],
       "temp": 2500,
       "on": false,
-      "blur": 5.5
+      "blur": 2.4
     },
     {
       "id": "A3L",
       "label": "Left Bldg 3F-L",
       "bldg": "A",
+      "layer": "far",
       "quad": [
         [
           0,
@@ -76,12 +79,13 @@
       ],
       "temp": 2900,
       "on": false,
-      "blur": 5.5
+      "blur": 2.4
     },
     {
       "id": "A3R",
       "label": "Left Bldg 3F-R",
       "bldg": "A",
+      "layer": "far",
       "quad": [
         [
           58,
@@ -102,12 +106,13 @@
       ],
       "temp": 2650,
       "on": true,
-      "blur": 5.5
+      "blur": 2.4
     },
     {
       "id": "A2R",
       "label": "Left Bldg 2F-R",
       "bldg": "A",
+      "layer": "far",
       "quad": [
         [
           60,
@@ -128,12 +133,13 @@
       ],
       "temp": 2400,
       "on": false,
-      "blur": 5.5
+      "blur": 2.4
     },
     {
       "id": "A0S",
       "label": "Left Bldg Shop",
       "bldg": "A",
+      "layer": "far",
       "quad": [
         [
           12,
@@ -154,12 +160,13 @@
       ],
       "temp": 3000,
       "on": true,
-      "blur": 6.0
+      "blur": 2.8
     },
     {
       "id": "B4L",
       "label": "Mid Bldg 4F-L",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           171,
@@ -180,12 +187,13 @@
       ],
       "temp": 2600,
       "on": true,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B4R",
       "label": "Mid Bldg 4F-R",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           218,
@@ -206,12 +214,13 @@
       ],
       "temp": 2800,
       "on": false,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B3L",
       "label": "Mid Bldg 3F-L",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           174,
@@ -232,12 +241,13 @@
       ],
       "temp": 2450,
       "on": false,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B3R",
       "label": "Mid Bldg 3F-R",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           220,
@@ -258,12 +268,13 @@
       ],
       "temp": 2650,
       "on": true,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B2L",
       "label": "Mid Bldg 2F-L",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           175,
@@ -284,12 +295,13 @@
       ],
       "temp": 2950,
       "on": true,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B2R",
       "label": "Mid Bldg 2F-R",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           222,
@@ -310,12 +322,13 @@
       ],
       "temp": 2550,
       "on": false,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B1L",
       "label": "Mid Bldg 1F-L",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           178,
@@ -336,12 +349,13 @@
       ],
       "temp": 2700,
       "on": false,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B1R",
       "label": "Mid Bldg 1F-R",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           224,
@@ -362,12 +376,13 @@
       ],
       "temp": 2500,
       "on": true,
-      "blur": 5.0
+      "blur": 2.2
     },
     {
       "id": "B0S",
       "label": "Mid Bldg Shop",
       "bldg": "B",
+      "layer": "far",
       "quad": [
         [
           174,
@@ -388,12 +403,13 @@
       ],
       "temp": 3100,
       "on": true,
-      "blur": 5.5
+      "blur": 2.6
     },
     {
       "id": "C3_1",
       "label": "Near Bldg 3F-1",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           323,
@@ -414,12 +430,13 @@
       ],
       "temp": 2650,
       "on": false,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C3_2",
       "label": "Near Bldg 3F-2",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           347,
@@ -440,12 +457,13 @@
       ],
       "temp": 2500,
       "on": true,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C3_3",
       "label": "Near Bldg 3F-3",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           370,
@@ -466,12 +484,13 @@
       ],
       "temp": 2850,
       "on": false,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C3_4",
       "label": "Near Bldg 3F-4",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           394,
@@ -492,12 +511,13 @@
       ],
       "temp": 2600,
       "on": true,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C3_5",
       "label": "Near Bldg 3F-5",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           463,
@@ -518,12 +538,13 @@
       ],
       "temp": 2550,
       "on": true,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C3_6",
       "label": "Near Bldg 3F-6",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           510,
@@ -544,12 +565,13 @@
       ],
       "temp": 2900,
       "on": false,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C2_1",
       "label": "Near Bldg 2F-1",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           348,
@@ -570,12 +592,13 @@
       ],
       "temp": 2700,
       "on": false,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C2_2",
       "label": "Near Bldg 2F-2",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           372,
@@ -596,12 +619,13 @@
       ],
       "temp": 2450,
       "on": true,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C2_3",
       "label": "Near Bldg 2F-3",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           396,
@@ -622,12 +646,13 @@
       ],
       "temp": 2800,
       "on": false,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C2_4",
       "label": "Near Bldg 2F-4",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           466,
@@ -648,12 +673,13 @@
       ],
       "temp": 2600,
       "on": false,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C2_5",
       "label": "Near Bldg 2F-5",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           513,
@@ -674,12 +700,13 @@
       ],
       "temp": 2500,
       "on": true,
-      "blur": 4.2
+      "blur": 1.8
     },
     {
       "id": "C1_L",
       "label": "Near Bldg 1F-L",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           321,
@@ -700,12 +727,13 @@
       ],
       "temp": 2950,
       "on": true,
-      "blur": 4.5
+      "blur": 2.0
     },
     {
       "id": "C1_D",
       "label": "Near Bldg Door",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           386,
@@ -726,12 +754,13 @@
       ],
       "temp": 2750,
       "on": true,
-      "blur": 4.5
+      "blur": 2.0
     },
     {
       "id": "C1_R",
       "label": "Near Bldg 1F-R",
       "bldg": "C",
+      "layer": "near",
       "quad": [
         [
           494,
@@ -752,7 +781,7 @@
       ],
       "temp": 2850,
       "on": false,
-      "blur": 4.5
+      "blur": 2.0
     }
   ],
   "street_lights": [
@@ -760,8 +789,8 @@
       "id": "SL_MAIN",
       "label": "Street Lamp",
       "pos": [
-        132,
-        297
+        131,
+        301
       ],
       "pole_x": 192,
       "temp": 2800,
@@ -771,8 +800,8 @@
       "id": "SL_TRAF",
       "label": "Traffic Signal",
       "pos": [
-        48,
-        388
+        50,
+        389
       ],
       "temp": 2100,
       "on": true

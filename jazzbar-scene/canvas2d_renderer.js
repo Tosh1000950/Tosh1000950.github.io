@@ -1,18 +1,20 @@
 /**
- * Tier-3 Real-Time Canvas 2D Software Renderer for Jazz Bar Relighting (v6).
- * Full v6 feature parity with WebGPU & WebGL2 TSL 5-layer architecture:
- *  - Pure Unlit/Albedo Rotating Record Disc + Stationary 3D Anisotropic Room/Exterior/Orb Specular
- *  - Thin, Fast, Backlit 10-Layer Rain & Small, Slow, Soft Gaussian Bokeh 3D Snow
- *  - Real 3D Off-Screen Ceiling Room Light (Depth+Normal+Contact Shadows+GGX) & Near-Pitch-Black All-Off
- *  - Refined Moody Exterior Night Lighting (DoF-Smooth Normals, No Blowout)
- *  - Color-Line Optical Bokeh Plant/Window Separation with Exact Background Decontamination
+ * Tier-3 Real-Time Canvas 2D Software Renderer for Jazz Bar Relighting (v7 Hybrid Plan).
+ * Full v7 feature parity with WebGPU & WebGL2 TSL 5-layer architecture:
+ *  - Dedicated crisp exterior HQ clean + opaque 256-level sharp depth/sky/fixture mask + sharp normal
+ *  - Flying-pixel fix (no blurred depth, min 3D standoff >= 4.2m) & strict depth-ordered exterior lights
+ *    (Far Bldg A/B behind poles/fixtures/tree/Bldg C; glow never sits over opaque metal fixtures)
+ *  - Shallow optical DoF blur applied ONLY at display AFTER exterior lighting, strictly outside!
+ *  - Sharp photographic RoomFill primary night ambient + Contact-AO-protected restrained 3D ceiling sculpting
+ *    + albedoEst 0.001 linear floor + transparent glassware + quadratic near-contact shadows
  */
 
 const ASPECT = 2720 / 1530;
 const WORK_W = 1280;
 const WORK_H = 720;
-const EXT_W = 408;
-const EXT_H = 384;
+// Exact pixel mapping of the (0..768, 0..768) exterior HQ crop inside 1280x720 Canvas 2D buffer:
+const EXT_W = Math.round((768 / 2720) * WORK_W); // 361 px
+const EXT_H = Math.round((768 / 1530) * WORK_H); // 361 px
 
 const CAM_Z = 5.0;
 const CAM_FOV_DEG = 38;
@@ -168,10 +170,11 @@ export class Canvas2DSceneRenderer {
     this.lBounce = packRGB(images.lightBounce);
     this.lDay = packRGB(images.lightDay);
 
-    // Full-frame depth, normals, and material map (roughness, specF0, window frame mask)
+    // Full-frame depth (A=255 opaque!), normals, material map, and photo+geometry Contact AO / glassware / frame masks
     const normFull = extractImageData(images.normal, WORK_W, WORK_H);
     const dmFull = extractImageData(images.depthMasks, WORK_W, WORK_H);
     const matFull = extractImageData(images.material, WORK_W, WORK_H);
+    const aoFull = extractImageData(images.intAoMasks, WORK_W, WORK_H);
 
     this.intNx = new Float32Array(nPix);
     this.intNy = new Float32Array(nPix);
@@ -179,6 +182,8 @@ export class Canvas2DSceneRenderer {
     this.intZ = new Float32Array(nPix);
     this.intRough = new Float32Array(nPix);
     this.intF0 = new Float32Array(nPix);
+    this.contactAO = new Float32Array(nPix);
+    this.glassTrans = new Float32Array(nPix);
     this.frameMask = new Float32Array(nPix);
     this.nearWinX = new Float32Array(nPix);
     this.faceWin = new Float32Array(nPix);
@@ -197,10 +202,12 @@ export class Canvas2DSceneRenderer {
         this.intZ[i] = 1.35 / (0.12 + Math.max(dRaw, 0.18) * 0.88);
         this.intRough[i] = matFull[p4] / 255;
         this.intF0[i] = matFull[p4 + 1] / 255;
-        this.frameMask[i] = matFull[p4 + 2] / 255;
+        this.contactAO[i] = aoFull[p4] / 255;
+        this.glassTrans[i] = aoFull[p4 + 1] / 255;
+        this.frameMask[i] = aoFull[p4 + 2] / 255;
         if (a <= 0.004) continue;
         const u = (x + 0.5) / WORK_W;
-        this.nearWinX[i] = smoothstep(0.64, 0.14, u);
+        this.nearWinX[i] = smoothstep(0.60, 0.12, u);
         let nx = (normFull[p4] / 255) * 2 - 1;
         let ny = (normFull[p4 + 1] / 255) * 2 - 1;
         let nz = (normFull[p4 + 2] / 255) * 2 - 1;
@@ -210,31 +217,38 @@ export class Canvas2DSceneRenderer {
         this.intNy[i] = ny;
         this.intNz[i] = nz;
         this.faceWin[i] = clamp(nx * wx + ny * wy + nz * wz, 0, 1);
-        this.inLeafEdge[i] = smoothstep(0.98, 0.15, a) * smoothstep(0.02, 0.20, a);
+        this.inLeafEdge[i] = smoothstep(0.99, 0.65, a);
       }
     }
 
-    // 2) Exterior window region (408x384)
-    const srcExtW = Math.round((EXT_W / WORK_W) * images.extClean.naturalWidth);
-    const srcExtH = Math.round((EXT_H / WORK_H) * images.extClean.naturalHeight);
-    this.extCleanRGBA = extractImageData(images.extClean, EXT_W, EXT_H, 0, 0, srcExtW, srcExtH);
+    // 2) Exterior HQ crop region (361x361 = exact 1:1 map of 768x768 crop!)
+    //    Uses dedicated NB3 HQ clean, opaque 256-level sharp depth/sky/fixture mask (ZERO premultiplied wipeout!),
+    //    and sharp OpenGL normal (ZERO 17px blur!) + DoF-matched exterior_clean for leaf decontamination!
+    this.extCleanRGBA = extractImageData(images.extHqClean, EXT_W, EXT_H);
+    const srcDofW = Math.round((EXT_W / WORK_W) * images.extClean.naturalWidth);
+    const srcDofH = Math.round((EXT_H / WORK_H) * images.extClean.naturalHeight);
+    this.extDofBgRGBA = extractImageData(images.extClean, EXT_W, EXT_H, 0, 0, srcDofW, srcDofH);
 
-    const dmW = Math.round((EXT_W / WORK_W) * images.depthMasks.naturalWidth);
-    const dmH = Math.round((EXT_H / WORK_H) * images.depthMasks.naturalHeight);
-    const dmRGBA = extractImageData(images.depthMasks, EXT_W, EXT_H, 0, 0, dmW, dmH);
+    // Nearest-neighbor extract for sharp 256-level exterior depth & fixture silhouette mask!
+    const dsCanvas = document.createElement("canvas");
+    dsCanvas.width = EXT_W;
+    dsCanvas.height = EXT_H;
+    const dsCtx = dsCanvas.getContext("2d", { willReadFrequently: true });
+    dsCtx.imageSmoothingEnabled = false;
+    dsCtx.drawImage(images.extHqDepthSky, 0, 0, EXT_W, EXT_H);
+    const dsRGBA = dsCtx.getImageData(0, 0, EXT_W, EXT_H).data;
+
     const extPix = EXT_W * EXT_H;
-    this.extRawDepth = new Float32Array(extPix);
     this.extDepth = new Float32Array(extPix);
     this.skyAlpha = new Float32Array(extPix);
+    this.extFixtureMask = new Float32Array(extPix);
     for (let i = 0; i < extPix; i++) {
-      this.extRawDepth[i] = dmRGBA[i * 4] / 255;
-      this.extDepth[i] = dmRGBA[i * 4 + 1] / 255;
-      this.skyAlpha[i] = dmRGBA[i * 4 + 2] / 255;
+      this.extDepth[i] = dsRGBA[i * 4] / 255;
+      this.skyAlpha[i] = dsRGBA[i * 4 + 1] / 255;
+      this.extFixtureMask[i] = dsRGBA[i * 4 + 2] / 255;
     }
 
-    const nW = Math.round((EXT_W / WORK_W) * images.normal.naturalWidth);
-    const nH = Math.round((EXT_H / WORK_H) * images.normal.naturalHeight);
-    const extNormRGBA = extractImageData(images.normal, EXT_W, EXT_H, 0, 0, nW, nH);
+    const extNormRGBA = extractImageData(images.extHqNormal, EXT_W, EXT_H);
     this.extNx = new Float32Array(extPix);
     this.extNy = new Float32Array(extPix);
     this.extNz = new Float32Array(extPix);
@@ -247,6 +261,19 @@ export class Canvas2DSceneRenderer {
       this.extNy[i] = ny / len;
       this.extNz[i] = nz / len;
     }
+
+    // Scratch buffers for sampling depth-ordered exterior light canvases (far / near / fixture)
+    const makeSampleBuf = () => {
+      const c = document.createElement("canvas");
+      c.width = EXT_W;
+      c.height = EXT_H;
+      return { c, ctx: c.getContext("2d", { willReadFrequently: true }) };
+    };
+    this.farWinBuf = makeSampleBuf();
+    this.farSpillBuf = makeSampleBuf();
+    this.nearWinBuf = makeSampleBuf();
+    this.nearSpillBuf = makeSampleBuf();
+    this.fixWinBuf = makeSampleBuf();
 
     // Glass reflection cropped to window region (Layer 3)
     const grW = Math.round((EXT_W / WORK_W) * images.glassRefl.naturalWidth);
@@ -460,7 +487,9 @@ export class Canvas2DSceneRenderer {
   }
 
   _updateExteriorRelit(L, rainAmt, snowAmt, extEmitBoost, extClusters) {
+    const extVer = this.extWinRenderer._redrawSerial || 0;
     const key = [
+      extVer,
       L.relightBlend.toFixed(3),
       L.sunDir.x.toFixed(3), L.sunDir.y.toFixed(3), L.sunDir.z.toFixed(3),
       L.sunCol.r.toFixed(3), L.sunCol.g.toFixed(3), L.sunCol.b.toFixed(3),
@@ -477,23 +506,28 @@ export class Canvas2DSceneRenderer {
     if (key === this.lastExtKey) return;
     this.lastExtKey = key;
 
-    // Sample spillCanvas scaled to exterior buffer coordinates
-    let spillRGBA = null;
+    const readBuf = (buf, srcCanvas) => {
+      buf.ctx.globalCompositeOperation = "source-over";
+      buf.ctx.fillStyle = "#000000";
+      buf.ctx.fillRect(0, 0, EXT_W, EXT_H);
+      buf.ctx.drawImage(srcCanvas, 0, 0, EXT_W, EXT_H);
+      return buf.ctx.getImageData(0, 0, EXT_W, EXT_H).data;
+    };
+
+    let farWinRGBA = null, farSpillRGBA = null, nearWinRGBA = null, nearSpillRGBA = null, fixWinRGBA = null;
     if (extEmitBoost > 0.005) {
-      const sctx = this.spillSampleCtx;
-      sctx.fillStyle = "#000000";
-      sctx.fillRect(0, 0, EXT_W, EXT_H);
-      const extScaleW = (768 / 2720) * WORK_W;
-      const extScaleH = (768 / 1530) * WORK_H;
-      sctx.drawImage(this.extWinRenderer.spillCanvas, 0, 0, extScaleW, extScaleH);
-      spillRGBA = sctx.getImageData(0, 0, EXT_W, EXT_H).data;
+      farWinRGBA = readBuf(this.farWinBuf, this.extWinRenderer.farCanvas);
+      farSpillRGBA = readBuf(this.farSpillBuf, this.extWinRenderer.farSpillCanvas);
+      nearWinRGBA = readBuf(this.nearWinBuf, this.extWinRenderer.nearCanvas);
+      nearSpillRGBA = readBuf(this.nearSpillBuf, this.extWinRenderer.nearSpillCanvas);
+      fixWinRGBA = readBuf(this.fixWinBuf, this.extWinRenderer.fixtureCanvas);
     }
 
     const dst = this.extRelitImg.data;
     const src = this.extCleanRGBA;
     const extDepth = this.extDepth;
-    const extRaw = this.extRawDepth;
     const skyAlpha = this.skyAlpha;
+    const fixMask = this.extFixtureMask;
     const Nx = this.extNx, Ny = this.extNy, Nz = this.extNz;
 
     const relight = L.relightBlend;
@@ -504,20 +538,20 @@ export class Canvas2DSceneRenderer {
     const skyHr = L.skyHorizon.r, skyHg = L.skyHorizon.g, skyHb = L.skyHorizon.b;
     const snowDayScale = 0.22 + 0.78 * (1 - L.nightness);
 
-    const stepX = (sdx / ASPECT) * 0.0042 * WORK_W;
-    const stepY = -sdy * 0.0042 * WORK_H;
+    const stepX = sdx * 0.0135 * EXT_W;
+    const stepY = -sdy * 0.0135 * EXT_H;
     const doShadow = relight > 0.002 && (scr + scg + scb) > 0.02;
 
-    // 3D Streetlamp SL_MAIN position
-    const slUvX = 132 / 2720, slUvY = 1 - 297 / 1530;
-    const zSL = 21.5;
+    // 3D Streetlamp SL_MAIN position (underside glass diffuser at [131, 301])
+    const slUvX = 131 / 2720, slUvY = 1 - 301 / 1530;
+    const zSL = 23.2;
     const slPx = (slUvX - 0.5) * FULL_W_UNIT * zSL;
     const slPy = (slUvY - 0.5) * FULL_H_UNIT * zSL;
     const slPz = -zSL;
 
-    // 3D Traffic Signal SL_TRAF position
-    const tfUvX = 48 / 2720, tfUvY = 1 - 388 / 1530;
-    const zTF = 24.0;
+    // 3D Traffic Signal SL_TRAF position (upper amber lens at [50, 389])
+    const tfUvX = 50 / 2720, tfUvY = 1 - 389 / 1530;
+    const zTF = 24.5;
     const tfPx = (tfUvX - 0.5) * FULL_W_UNIT * zTF;
     const tfPy = (tfUvY - 0.5) * FULL_H_UNIT * zTF;
     const tfPz = -zTF;
@@ -527,7 +561,8 @@ export class Canvas2DSceneRenderer {
 
     for (let y = 0; y < EXT_H; y++) {
       const pyBottom = 1 - (y + 0.5) / WORK_H;
-      const streetY = smoothstep(0.66, 0.56, pyBottom);
+      const eUvY = 1 - (y + 0.5) / EXT_H;
+      const streetY = smoothstep(0.36, 0.22, eUvY);
       const rowOff = y * EXT_W;
       for (let x = 0; x < EXT_W; x++) {
         const i = rowOff + x;
@@ -550,6 +585,7 @@ export class Canvas2DSceneRenderer {
 
         const nx = Nx[i], ny = Ny[i], nz = Nz[i];
         const ed = extDepth[i];
+        const fM = fixMask[i];
 
         let shadowVis = 1.0;
         if (doShadow) {
@@ -557,8 +593,8 @@ export class Canvas2DSceneRenderer {
             const sx = clamp(Math.round(x + stepX * s), 0, EXT_W - 1);
             const sy = clamp(Math.round(y + stepY * s), 0, EXT_H - 1);
             const sDepth = extDepth[sy * EXT_W + sx];
-            const occ = smoothstep(0.032, 0.135, sDepth - ed - s * 0.0038);
-            shadowVis *= 1 - occ * 0.17;
+            const occ = smoothstep(0.025, 0.11, sDepth - ed - s * 0.0035);
+            shadowVis *= 1 - occ * 0.16;
           }
         }
 
@@ -573,82 +609,126 @@ export class Canvas2DSceneRenderer {
         const irrNewG = amg * hemi + scg * ndlNew * shadowVis;
         const irrNewB = amb * hemi + scb * ndlNew * shadowVis;
 
-        r *= lerp(1, clamp(irrNewR / irrOrigR, 0.012, 2.4), relight);
-        g *= lerp(1, clamp(irrNewG / irrOrigG, 0.012, 2.4), relight);
-        b *= lerp(1, clamp(irrNewB / irrOrigB, 0.012, 2.4), relight);
+        r *= lerp(1, clamp(irrNewR / irrOrigR, 0.009, 2.4), relight);
+        g *= lerp(1, clamp(irrNewG / irrOrigG, 0.009, 2.4), relight);
+        b *= lerp(1, clamp(irrNewB / irrOrigB, 0.009, 2.4), relight);
 
-        const isStreet = smoothstep(0.60, 0.82, ny) * streetY;
+        const isStreet = smoothstep(0.65, 0.88, ny) * streetY;
         if (rainAmt > 0.001) {
           const wetMul = 1 - rainAmt * 0.28 * (0.35 + isStreet * 0.65);
           r *= wetMul; g *= wetMul; b *= wetMul;
         }
         if (snowAmt > 0.001) {
-          const snowLedge = smoothstep(0.55, 0.88, ny) * snowAmt * 0.14 * snowDayScale;
+          const snowLedge = smoothstep(0.58, 0.90, ny) * snowAmt * 0.14 * snowDayScale;
           r += (skyHr * 0.5 + 0.375) * snowLedge;
           g += (skyHg * 0.5 + 0.41) * snowLedge;
           b += (skyHb * 0.5 + 0.46) * snowLedge;
         }
 
-        // REAL 3D Exterior Light Sources & Moody Surface Spill Relighting (matches v6 WebGPU!)
+        // Depth-ordered exterior lighting & flying-pixel fix (matches v7 WebGPU!)
         if (extEmitBoost > 0.005) {
           const u = (x + 0.5) / WORK_W;
-          const zExt = 1.85 / Math.max(ed * 0.145, 0.032);
+          const zExt = lerp(42.0, 8.5, Math.pow(clamp(ed, 0.08, 1.0), 0.72));
           const px3 = (u - 0.5) * FULL_W_UNIT * zExt;
           const py3 = (pyBottom - 0.5) * FULL_H_UNIT * zExt;
           const pz3 = -zExt;
-          const albR = Math.max(baseR, 0.012);
-          const albG = Math.max(baseG, 0.012);
-          const albB = Math.max(baseB, 0.012);
+          const albR = Math.max(baseR, 0.008);
+          const albG = Math.max(baseG, 0.008);
+          const albB = Math.max(baseB, 0.008);
+          const farWallMask = smoothstep(0.228, 0.198, ed) * (1 - fM);
+          const farRoadMask = isStreet * smoothstep(0.58, 0.36, ed) * (1 - fM);
+          const nearBldgMask = smoothstep(0.33, 0.38, ed) * (1 - fM);
+          const relief = 0.66 + Math.max(ny, 0) * 0.36;
           let spR = 0, spG = 0, spB = 0;
 
+          // Layer E1: Far Bldg A & B spill (strictly behind nearer poles/fixtures/tree/Bldg C!)
+          if (farSpillRGBA && (farWallMask > 0.01 || farRoadMask > 0.01)) {
+            const sr = SRGB_TO_LIN[farSpillRGBA[p4]];
+            const sg = SRGB_TO_LIN[farSpillRGBA[p4 + 1]];
+            const sb = SRGB_TO_LIN[farSpillRGBA[p4 + 2]];
+            const wSp = farWallMask * relief * 0.42 + farRoadMask * 0.24;
+            spR += albR * sr * wSp;
+            spG += albG * sg * wSp;
+            spB += albB * sb * wSp;
+          }
+          // Layer E2: Near Bldg C spill
+          if (nearSpillRGBA && nearBldgMask > 0.01) {
+            const sr = SRGB_TO_LIN[nearSpillRGBA[p4]];
+            const sg = SRGB_TO_LIN[nearSpillRGBA[p4 + 1]];
+            const sb = SRGB_TO_LIN[nearSpillRGBA[p4 + 2]];
+            const wSp = nearBldgMask * relief * 0.42;
+            spR += albR * sr * wSp;
+            spG += albG * sg * wSp;
+            spB += albB * sb * wSp;
+          }
+          // Layer E3: Streetlamp SL_MAIN & Traffic Signal SL_TRAF (with >=4.2m flying-pixel standoff!)
           if (slMainP > 0.01) {
             const dx = slPx - px3, dy = slPy - py3, dz = slPz - pz3;
-            const dist = Math.hypot(dx, dy, dz) || 0.5;
-            const lx = dx / dist, ly = dy / dist, lz = dz / dist;
-            const downBias = smoothstep(-0.28, 0.48, -ly + 0.28);
-            const att = 1 / (dist * dist * 0.052 + 1);
-            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0) + 0.04;
-            const gain = ndl * att * downBias * 0.46 * slMainP;
+            const distRaw = Math.hypot(dx, dy, dz) || 0.8;
+            const dist = Math.max(distRaw, 4.2);
+            const lx = dx / distRaw, ly = dy / distRaw, lz = dz / distRaw;
+            const downBias = smoothstep(-0.18, 0.52, -ly + 0.24);
+            const att = 1 / (dist * dist * 0.044 + 1);
+            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0) + 0.03;
+            const fixAtt = lerp(1.0, 0.32, fM);
+            const gain = ndl * att * downBias * fixAtt * 0.58 * slMainP;
             spR += albR * 1.0 * gain;
-            spG += albG * 0.66 * gain;
-            spB += albB * 0.28 * gain;
+            spG += albG * 0.68 * gain;
+            spB += albB * 0.30 * gain;
             if (isStreet > 0.02) {
               const dxRoad = Math.abs(u - slUvX) * ASPECT;
-              const belowSL = smoothstep(slUvY + 0.02, slUvY - 0.10, pyBottom);
-              const roadStreak = Math.exp(dxRoad * -52) * isStreet * belowSL * (0.08 + rainAmt * 0.58) * 0.42 * slMainP;
+              const belowSL = smoothstep(slUvY + 0.01, slUvY - 0.12, pyBottom);
+              const roadStreak = Math.exp(dxRoad * -52) * isStreet * belowSL * (0.08 + rainAmt * 0.56) * 0.42 * slMainP;
               spR += roadStreak;
-              spG += 0.66 * roadStreak;
-              spB += 0.28 * roadStreak;
+              spG += 0.68 * roadStreak;
+              spB += 0.30 * roadStreak;
             }
           }
           if (slTrafP > 0.01) {
             const dx = tfPx - px3, dy = tfPy - py3, dz = tfPz - pz3;
-            const dist = Math.hypot(dx, dy, dz) || 0.5;
-            const lx = dx / dist, ly = dy / dist, lz = dz / dist;
-            const att = 1 / (dist * dist * 0.092 + 1);
-            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0) + 0.08;
-            const gain = ndl * att * 0.36 * slTrafP;
+            const distRaw = Math.hypot(dx, dy, dz) || 0.6;
+            const dist = Math.max(distRaw, 3.2);
+            const lx = dx / distRaw, ly = dy / distRaw, lz = dz / distRaw;
+            const att = 1 / (dist * dist * 0.085 + 1);
+            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0) + 0.06;
+            const fixAtt = lerp(1.0, 0.28, fM);
+            const gain = ndl * att * fixAtt * 0.36 * slTrafP;
             spR += albR * 1.0 * gain;
-            spG += albG * 0.44 * gain;
-            spB += albB * 0.08 * gain;
+            spG += albG * 0.46 * gain;
+            spB += albB * 0.09 * gain;
           }
-          if (spillRGBA) {
-            const sr = SRGB_TO_LIN[spillRGBA[p4]];
-            const sg = SRGB_TO_LIN[spillRGBA[p4 + 1]];
-            const sb = SRGB_TO_LIN[spillRGBA[p4 + 2]];
-            if (sr > 0.001 || sg > 0.001 || sb > 0.001) {
-              const relief = (0.68 + Math.max(ny, 0) * 0.34) * 0.36;
-              spR += albR * sr * relief;
-              spG += albG * sg * relief;
-              spB += albB * sb * relief;
-            }
+
+          // Strict Depth-Ordered Emissive Composite:
+          //   Far Bldg A/B windows (B0S, B2L...) -> masked by farWallMask (0 on poles/fixtures/tree/Bldg C!)
+          //   Near Bldg C windows -> masked by nearBldgMask
+          //   Streetlights SL_MAIN & SL_TRAF -> masked by (1 - fM * 0.94) so glow never sits over metal hood/pole/housing!
+          let emR = 0, emG = 0, emB = 0;
+          if (farWinRGBA && farWallMask > 0.01) {
+            emR += SRGB_TO_LIN[farWinRGBA[p4]] * farWallMask;
+            emG += SRGB_TO_LIN[farWinRGBA[p4 + 1]] * farWallMask;
+            emB += SRGB_TO_LIN[farWinRGBA[p4 + 2]] * farWallMask;
           }
-          if (spR > 0.0005 || spG > 0.0005 || spB > 0.0005) {
+          if (nearWinRGBA && nearBldgMask > 0.01) {
+            emR += SRGB_TO_LIN[nearWinRGBA[p4]] * nearBldgMask;
+            emG += SRGB_TO_LIN[nearWinRGBA[p4 + 1]] * nearBldgMask;
+            emB += SRGB_TO_LIN[nearWinRGBA[p4 + 2]] * nearBldgMask;
+          }
+          if (fixWinRGBA) {
+            const fKeep = 1 - fM * 0.94;
+            emR += SRGB_TO_LIN[fixWinRGBA[p4]] * fKeep;
+            emG += SRGB_TO_LIN[fixWinRGBA[p4 + 1]] * fKeep;
+            emB += SRGB_TO_LIN[fixWinRGBA[p4 + 2]] * fKeep;
+          }
+
+          const addR = (spR + emR * 0.92) * extEmitBoost;
+          const addG = (spG + emG * 0.92) * extEmitBoost;
+          const addB = (spB + emB * 0.92) * extEmitBoost;
+          if (addR > 0.0005 || addG > 0.0005 || addB > 0.0005) {
             const l0 = Math.max(r, g, b);
             const invS = 1 / Math.max(1 - l0 * 0.97, 0.03);
-            const hr = r * invS + spR * extEmitBoost;
-            const hg = g * invS + spG * extEmitBoost;
-            const hb = b * invS + spB * extEmitBoost;
+            const hr = r * invS + addR;
+            const hg = g * invS + addG;
+            const hb = b * invS + addB;
             const l1 = Math.max(hr, hg, hb);
             const fwdS = 1 / (1 + l1 * 0.97);
             r = hr * fwdS; g = hg * fwdS; b = hb * fwdS;
@@ -711,20 +791,20 @@ export class Canvas2DSceneRenderer {
     const hasSpill = spillR > 0.005 || spillG > 0.005 || spillB > 0.005;
 
     const ceilLevel = clamp(roomAmbient, 0, 1.25);
-    const ceilPow = Math.pow(ceilLevel, 1.45);
+    const ceilPow = Math.pow(ceilLevel, 1.38);
     const dayRoomScale = lerp(0.06, 1.0, Math.pow(ceilLevel, 0.92));
     const tAmbWarm = smoothstep(0.0, 0.35, ceilLevel);
-    const rTintR = lerp(1.0, lerp(0.58, 1.04, tAmbWarm), night);
-    const rTintG = lerp(1.0, lerp(0.72, 0.84, tAmbWarm), night);
-    const rTintB = lerp(1.0, lerp(1.02, 0.62, tAmbWarm), night);
+    const rTintR = lerp(1.0, lerp(0.62, 1.02, tAmbWarm), night);
+    const rTintG = lerp(1.0, lerp(0.74, 0.94, tAmbWarm), night);
+    const rTintB = lerp(1.0, lerp(1.02, 0.84, tAmbWarm), night);
 
-    const ceilRealMix = clamp(smoothstep(0.0, 0.72, night) + L.golden * 0.18, 0, 1);
+    const ceilRealMix = smoothstep(0.18, 0.85, night);
     const ceilPower = ceilLevel * ceilRealMix;
     const hasCeil3d = ceilPower > 0.005;
     const [fCeilR, fCeilG, fCeilB] = filamentRGB(clamp(ceilLevel, 0, 1));
     const ceilColR = 1.0 * fCeilR * ceilPower;
-    const ceilColG = 0.80 * fCeilG * ceilPower;
-    const ceilColB = 0.56 * fCeilB * ceilPower;
+    const ceilColG = 0.84 * fCeilG * ceilPower;
+    const ceilColB = 0.64 * fCeilB * ceilPower;
     const relightBlend = L.relightBlend;
 
     const isExactOrig =
@@ -769,9 +849,10 @@ export class Canvas2DSceneRenderer {
     }
 
     const lL = this.lLeft, lC = this.lCenter, lR = this.lRight, lG = this.lGlobe, lB = this.lBounce, lD = this.lDay;
-    const nearWinX = this.nearWinX, faceWin = this.faceWin, inLeafEdge = this.inLeafEdge;
+    const nearWinX = this.nearWinX, faceWin = this.faceWin;
     const intNx = this.intNx, intNy = this.intNy, intNz = this.intNz;
-    const intZ = this.intZ, intRough = this.intRough, intF0 = this.intF0, frameMask = this.frameMask;
+    const intZ = this.intZ, intRough = this.intRough, intF0 = this.intF0;
+    const contactAOArr = this.contactAO, glassTransArr = this.glassTrans, frameMask = this.frameMask;
 
     const orbPx = orbOn ? orbFrame.pos3d.x : 0;
     const orbPy = orbOn ? orbFrame.pos3d.y : 0;
@@ -832,13 +913,16 @@ export class Canvas2DSceneRenderer {
 
         const nw = nearWinX[i];
         const fw = faceWin[i];
-        const skyLeakFloor = 0.00022 + nw * (0.00045 + fw * 0.0011);
-        const nightRoomScale = lerp(skyLeakFloor, 0.14, ceilPow);
+        const skyLeakFloor = 0.00018 + nw * (0.00038 + fw * 0.00095);
+        const nightRoomScale = lerp(skyLeakFloor, 0.86, ceilPow);
         const roomMul = lerp(dayRoomScale, nightRoomScale, night);
 
-        let r = fillR * roomMul * rTintR + dayEffR * dayFloorR + cLmpR;
-        let g = fillG * roomMul * rTintG + dayEffG * dayFloorG + cLmpG;
-        let b = fillB * roomMul * rTintB + dayEffB * dayFloorB + cLmpB;
+        const rmR = fillR * roomMul * rTintR;
+        const rmG = fillG * roomMul * rTintG;
+        const rmB = fillB * roomMul * rTintB;
+        let r = rmR + dayEffR * dayFloorR + cLmpR;
+        let g = rmG + dayEffG * dayFloorG + cLmpG;
+        let b = rmB + dayEffB * dayFloorB + cLmpB;
 
         if (anyBoost) {
           const br = llR * boostL + lcR * boostC + lrR * boostR + lgR * boostG + dayEffR * boostDayR;
@@ -863,12 +947,12 @@ export class Canvas2DSceneRenderer {
             b += b * 0.06 * gb;
           }
           if (night > 0.001) {
-            const moonRim = night * nw * fw * nonFrame * 0.0009;
+            const moonRim = night * nw * fw * nonFrame * 0.0008;
             r += 0.28 * moonRim; g += 0.44 * moonRim; b += 0.82 * moonRim;
           }
         }
 
-        // Real 3D Off-Screen Ceiling Room Light + Exterior Light Spill + Mouse-Movable 3D Light Orb
+        // Restrained Contact-AO-Protected 3D Ceiling Sculpting + Exterior Spill + Mouse-Movable 3D Light Orb
         if (hasCeil3d || hasSpill || orbOn) {
           const pu = (x + 0.5) / WORK_W;
           const zM = intZ[i];
@@ -879,22 +963,26 @@ export class Canvas2DSceneRenderer {
           const vx = -px3 / vLen, vy = -py3 / vLen, vz = -pz3 / vLen;
           const nx = intNx[i], ny = intNy[i], nz = intNz[i];
           const rough = intRough[i], f0 = intF0[i];
+          const cAO = contactAOArr[i];
+          const glassKeep = 1 - glassTransArr[i] * 0.82;
 
-          const albR = Math.pow(Math.max(lerp(noLmpR, pR, 0.26), 0.018), 0.88);
-          const albG = Math.pow(Math.max(lerp(noLmpG, pG, 0.26), 0.018), 0.88);
-          const albB = Math.pow(Math.max(lerp(noLmpB, pB, 0.26), 0.018), 0.88);
+          // v7 CONSULT.md FIX: linear albedoEst with 0.001 floor (NO 0.018 gray fog, NO pow(0.88)!)
+          const albR = Math.max(lerp(noLmpR, pR, 0.32), 0.001);
+          const albG = Math.max(lerp(noLmpG, pG, 0.32), 0.001);
+          const albB = Math.max(lerp(noLmpB, pB, 0.32), 0.001);
 
-          let addR = 0, addG = 0, addB = 0;
+          let softAddR = 0, softAddG = 0, softAddB = 0;
 
           if (hasCeil3d) {
             const dx = -0.24 - px3, dy = 1.85 - py3, dz = -2.10 - pz3;
             const dist = Math.hypot(dx, dy, dz) || 0.15;
             const lx = dx / dist, ly = dy / dist, lz = dz / dist;
-            // Fast 7-step depth contact shadow raymarch upward toward off-screen ceiling fixture
+            // Quadratic near-contact 8-step depth shadow raymarch
             let cShad = 1.0;
             const marchScale = Math.min(1.0, 1.85 / Math.max(dist, 0.2));
-            for (let s = 1; s <= 7; s++) {
-              const t = s / 7;
+            for (let s = 0; s < 8; s++) {
+              const uStep = (s + 0.5) / 8;
+              const t = uStep * uStep;
               const sx3 = px3 + dx * marchScale * t;
               const sy3 = py3 + dy * marchScale * t;
               const szRay = Math.max(-(pz3 + dz * marchScale * t), 0.25);
@@ -904,22 +992,29 @@ export class Canvas2DSceneRenderer {
                 const sxi = clamp((su * WORK_W) | 0, 0, WORK_W - 1);
                 const syi = clamp(((1 - sv) * WORK_H) | 0, 0, WORK_H - 1);
                 const dzHit = szRay - intZ[syi * WORK_W + sxi];
-                if (dzHit > 0.042 && dzHit < 0.92) {
-                  const hit = smoothstep(0.042, 0.15, dzHit) * smoothstep(0.92, 0.30, dzHit);
-                  cShad *= 1 - hit * 0.40 * smoothstep(1.0, 0.78, t);
+                const nearT = smoothstep(0.0, 0.25, t);
+                const dzLo = lerp(0.012, 0.038, nearT);
+                const dzHi = lerp(0.065, 0.145, nearT);
+                if (dzHit > dzLo && dzHit < 0.90) {
+                  const hit = smoothstep(dzLo, dzHi, dzHit) * smoothstep(0.90, 0.28, dzHit);
+                  cShad *= 1 - hit * 0.36 * smoothstep(1.0, 0.78, t);
                 }
               }
             }
-            const cSpot = smoothstep(0.05, 0.68, ly);
-            const cAtt = 1 / (dist * dist * 0.22 + 0.52);
-            const rawDot = nx * lx + ny * ly + nz * lz;
-            const ndl = Math.max(rawDot, 0) + Math.max((rawDot + 0.14) / 1.14, 0) * 0.14;
-            const cMask = 1 - fm * 0.55;
-            const dG = ndl * cAtt * cSpot * cShad * cMask * 1.12;
-            const sG = ggxScalar(nx, ny, nz, vx, vy, vz, lx, ly, lz, rough, f0) * cAtt * cSpot * cShad * cMask * 0.85;
-            addR += ceilColR * (albR * dG + sG);
-            addG += ceilColG * (albG * dG + sG);
-            addB += ceilColB * (albB * dG + sG);
+            const shadSculpt = lerp(1.0, 0.68 + cShad * 0.32, clamp(ceilPower, 0, 1) * 0.75);
+            r -= rmR * (1 - shadSculpt);
+            g -= rmG * (1 - shadSculpt);
+            b -= rmB * (1 - shadSculpt);
+
+            const cSpot = smoothstep(0.08, 0.72, ly);
+            const cAtt = 1 / (dist * dist * 0.24 + 0.58);
+            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0);
+            const cMask = 1 - fm * 0.65;
+            const dG = ndl * cAtt * cSpot * cShad * cAO * glassKeep * cMask * 0.22;
+            const sG = ggxScalar(nx, ny, nz, vx, vy, vz, lx, ly, lz, rough, f0) * cAtt * cSpot * cShad * cAO * cMask * 0.30;
+            softAddR += ceilColR * (albR * dG + sG);
+            softAddG += ceilColG * (albG * dG + sG);
+            softAddB += ceilColB * (albB * dG + sG);
           }
 
           if (hasSpill) {
@@ -928,25 +1023,36 @@ export class Canvas2DSceneRenderer {
             const lx = dx / dist, ly = dy / dist, lz = dz / dist;
             const winReach = smoothstep(0.62, 0.10, pu);
             const att = (1 / (dist * dist * 2.05 + 0.58)) * winReach;
-            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0) + 0.025;
+            const ndl = Math.max(nx * lx + ny * ly + nz * lz, 0) + 0.02;
             const sm = 1 - fm * 0.86;
-            const dG = ndl * att * sm * 0.26;
-            const sG = ggxScalar(nx, ny, nz, vx, vy, vz, lx, ly, lz, rough, f0) * att * sm * 0.32;
-            addR += spillR * (albR * dG + sG);
-            addG += spillG * (albG * dG + sG);
-            addB += spillB * (albB * dG + sG);
+            const dG = ndl * att * cAO * glassKeep * sm * 0.26;
+            const sG = ggxScalar(nx, ny, nz, vx, vy, vz, lx, ly, lz, rough, f0) * att * cAO * sm * 0.30;
+            softAddR += spillR * (albR * dG + sG);
+            softAddG += spillG * (albG * dG + sG);
+            softAddB += spillB * (albB * dG + sG);
+          }
+
+          if (softAddR > 0.0002 || softAddG > 0.0002 || softAddB > 0.0002) {
+            r += softAddR; g += softAddG; b += softAddB;
+            const lm = Math.max(r, g, b);
+            if (lm > 0.78) {
+              const ex = lm - 0.78;
+              const sc = (0.78 + (ex / (ex * 2.8 + 1.0)) * 0.24) / lm;
+              r *= sc; g *= sc; b *= sc;
+            }
           }
 
           if (orbOn) {
+            let addR = 0, addG = 0, addB = 0;
             const dx = orbPx - px3, dy = orbPy - py3, dz = orbPz - pz3;
             const dist = Math.hypot(dx, dy, dz) || 0.04;
             const lx = dx / dist, ly = dy / dist, lz = dz / dist;
 
-            // Fast 8-step depth contact shadow raymarch in Canvas 2D!
             let oShad = 1.0;
             const marchScale = Math.min(1.0, 2.2 / Math.max(dist, 0.1));
-            for (let s = 1; s <= 8; s++) {
-              const t = s / 8;
+            for (let s = 0; s < 10; s++) {
+              const uStep = (s + 0.5) / 10;
+              const t = uStep * uStep;
               const sx3 = px3 + dx * marchScale * t;
               const sy3 = py3 + dy * marchScale * t;
               const szRay = Math.max(-(pz3 + dz * marchScale * t), 0.25);
@@ -956,32 +1062,34 @@ export class Canvas2DSceneRenderer {
                 const sxi = clamp((su * WORK_W) | 0, 0, WORK_W - 1);
                 const syi = clamp(((1 - sv) * WORK_H) | 0, 0, WORK_H - 1);
                 const dzHit = szRay - intZ[syi * WORK_W + sxi];
-                if (dzHit > 0.038 && dzHit < 0.88) {
-                  const hit = smoothstep(0.038, 0.135, dzHit) * smoothstep(0.88, 0.28, dzHit);
-                  oShad *= 1 - hit * 0.46 * smoothstep(1.0, 0.82, t);
+                const nearT = smoothstep(0.0, 0.22, t);
+                const dzLo = lerp(0.012, 0.036, nearT);
+                const dzHi = lerp(0.065, 0.135, nearT);
+                if (dzHit > dzLo && dzHit < 0.88) {
+                  const hit = smoothstep(dzLo, dzHi, dzHit) * smoothstep(0.88, 0.28, dzHit);
+                  oShad *= 1 - hit * 0.42 * smoothstep(1.0, 0.82, t);
                 }
               }
             }
 
             const att = 1 / (dist * dist * 1.45 + 0.16);
             const rawDot = nx * lx + ny * ly + nz * lz;
-            const ndl = Math.max(rawDot, 0) + Math.max((rawDot + 0.10) / 1.10, 0) * 0.12;
-            const dG = ndl * att * oShad * orbInt * 1.65;
-            const sG = ggxScalar(nx, ny, nz, vx, vy, vz, lx, ly, lz, rough, f0) * att * oShad * orbInt * 1.38;
+            const ndl = Math.max(rawDot, 0) + Math.max((rawDot + 0.10) / 1.10, 0) * 0.08;
+            const dG = ndl * att * oShad * cAO * glassKeep * orbInt * 1.75;
+            const sG = ggxScalar(nx, ny, nz, vx, vy, vz, lx, ly, lz, rough, f0) * att * oShad * cAO * orbInt * 1.35;
 
             const isCounter = smoothstep(0.72, 0.90, ny) * smoothstep(0.54, 0.44, pv);
             let rG = 0;
             if (isCounter > 0.01 && pv < orbUvY + 0.02) {
               const dxO = Math.abs(pu - orbUvX) * ASPECT;
               const dyO = Math.abs(pv - orbUvY);
-              rG = Math.exp(dxO * -28) * Math.exp(dyO * -3.2) * isCounter * smoothstep(orbUvY + 0.02, orbUvY - 0.06, pv) * oShad * orbInt * 0.55;
+              rG = Math.exp(dxO * -28) * Math.exp(dyO * -3.2) * isCounter * smoothstep(orbUvY + 0.02, orbUvY - 0.06, pv) * oShad * cAO * orbInt * 0.55;
             }
 
             addR += orbCR * (albR * dG + sG + rG);
             addG += orbCG * (albG * dG + sG + rG);
             addB += orbCB * (albB * dG + sG + rG);
 
-            // Visible depth-occluded luminous orb + halo
             const dScr = Math.hypot((pu - orbUvX) * ASPECT, pv - orbUvY);
             if (dScr < 0.32 * perspR) {
               const inFront = smoothstep(-0.08, 0.10, zM - orbZPos);
@@ -991,35 +1099,35 @@ export class Canvas2DSceneRenderer {
               addG += (orbCG * halo + lerp(orbCG, 0.98, 0.72) * core) * orbInt;
               addB += (orbCB * halo + lerp(orbCB, 0.94, 0.72) * core) * orbInt;
             }
-          }
 
-          if (addR > 0.0005 || addG > 0.0005 || addB > 0.0005) {
-            const l0 = Math.max(r, g, b);
-            const invS = 1 / Math.max(1 - l0 * 0.97, 0.03);
-            const hr = r * invS + addR, hg = g * invS + addG, hb = b * invS + addB;
-            const fwdS = 1 / (1 + Math.max(hr, hg, hb) * 0.97);
-            r = hr * fwdS; g = hg * fwdS; b = hb * fwdS;
+            if (addR > 0.0005 || addG > 0.0005 || addB > 0.0005) {
+              const l0 = Math.max(r, g, b);
+              const invS = 1 / Math.max(1 - l0 * 0.97, 0.03);
+              const hr = r * invS + addR, hg = g * invS + addG, hb = b * invS + addB;
+              const fwdS = 1 / (1 + Math.max(hr, hg, hb) * 0.97);
+              r = hr * fwdS; g = hg * fwdS; b = hb * fwdS;
+            }
           }
         }
 
-        // Exact mathematical background color decontamination all the way to alpha=0 (outermost bokeh fringe!)
+        // Exact mathematical background color decontamination using true DoF-matched NB3 background!
         if (aByte < 254 && aByte > 1 && relightBlend > 0.005 && x < EXT_W && y < EXT_H) {
           const a = aByte / 255;
-          const edgeW = smoothstep(0.99, 0.72, a) * relightBlend;
+          const edgeW = smoothstep(0.99, 0.65, a) * relightBlend;
           if (edgeW > 0.005) {
             const ep4 = (y * EXT_W + x) * 4;
-            const bR = SRGB_TO_LIN[this.extCleanRGBA[ep4]];
-            const bG = SRGB_TO_LIN[this.extCleanRGBA[ep4 + 1]];
-            const bB = SRGB_TO_LIN[this.extCleanRGBA[ep4 + 2]];
+            const bR = SRGB_TO_LIN[this.extDofBgRGBA[ep4]];
+            const bG = SRGB_TO_LIN[this.extDofBgRGBA[ep4 + 1]];
+            const bB = SRGB_TO_LIN[this.extDofBgRGBA[ep4 + 2]];
             const invA = 1 / Math.max(a, 0.28);
-            const flR = Math.min(pR * 0.32, 0.032), flG = Math.min(pG * 0.32, 0.028), flB = Math.min(pB * 0.32, 0.014);
-            const tFringe = smoothstep(0.04, 0.30, a);
+            const flR = Math.min(pR * 0.22, 0.020), flG = Math.min(pG * 0.22, 0.018), flB = Math.min(pB * 0.22, 0.008);
+            const tFringe = smoothstep(0.08, 0.42, a);
             const fR = lerp(flR, clamp(Math.max((pR - (1 - a) * bR) * invA, flR), 0, 1), tFringe);
             const fG = lerp(flG, clamp(Math.max((pG - (1 - a) * bG) * invA, flG), 0, 1), tFringe);
             const fB = lerp(flB, clamp(Math.max((pB - (1 - a) * bB) * invA, flB), 0, 1), tFringe);
-            r = lerp(r, r * clamp(fR / Math.max(pR, 0.006), 0.10, 1.05), edgeW);
-            g = lerp(g, g * clamp(fG / Math.max(pG, 0.006), 0.10, 1.05), edgeW);
-            b = lerp(b, b * clamp(fB / Math.max(pB, 0.006), 0.10, 1.05), edgeW);
+            r = lerp(r, r * clamp(fR / Math.max(pR, 0.005), 0.06, 1.03), edgeW);
+            g = lerp(g, g * clamp(fG / Math.max(pG, 0.005), 0.06, 1.03), edgeW);
+            b = lerp(b, b * clamp(fB / Math.max(pB, 0.005), 0.06, 1.03), edgeW);
           }
         }
 
@@ -1541,25 +1649,15 @@ export class Canvas2DSceneRenderer {
     // LAYER 0: Sky & Moving Sun Dome
     this._drawLayer0Sky(ctx, L, simTime);
 
-    // LAYER 1: Pure Exterior Buildings + Normal/Depth Sun Relighting + 3D Light Sources & Spill
+    // LAYER 1: Sharp Lit Exterior -> Shallow Optical DoF Blur ONLY at Display AFTER Lighting, ONLY Outside!
     this._updateExteriorRelit(L, rainAmt, snowAmt, extEmitBoost, extClusters);
+    ctx.save();
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
+    ctx.filter = "blur(1.8px)";
     ctx.drawImage(this.extRelitCanvas, 0, 0);
-
-    if (extEmitBoost > 0.005) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = clamp(extEmitBoost, 0, 1);
-      const extScaleW = (768 / 2720) * WORK_W;
-      const extScaleH = (768 / 1530) * WORK_H;
-      ctx.drawImage(this.extWinRenderer.canvas, 0, 0, extScaleW, extScaleH);
-      if (rainAmt > 0.05) {
-        ctx.globalAlpha = clamp(extEmitBoost * rainAmt * 0.34, 0, 0.52);
-        ctx.drawImage(this.extWinRenderer.canvas, 0, 420, 768, 220, 0, (530 / 1530) * WORK_H, extScaleW, (160 / 1530) * WORK_H);
-      }
-      ctx.restore();
-    }
+    ctx.filter = "none";
+    ctx.restore();
 
     // LAYER 2a: Exterior Atmospheric Depth Fog
     const fogAlpha = clamp(Math.max(rainAmt * 0.22, snowAmt * 0.26) + L.golden * 0.04 + L.nightness * 0.035, 0, 0.42);

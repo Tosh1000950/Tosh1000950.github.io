@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Jazz Bar Real-Time Relighting (NB3 + WebGPU / WebGL2 / Canvas 2D)</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css?v=20261211-6" />
+  <link rel="stylesheet" href="./styles.css?v=20261211-7" />
 </head>
 <body>
   <div id="stage-wrap">
@@ -187,7 +187,7 @@
   <!-- Pre-module inline boot guard: catches module load/syntax errors before app.js starts and guarantees name + message + stack first line (never "undefined") -->
   <script>
     (function () {
-      var EXPECTED_VERSION = "20261211-6";
+      var EXPECTED_VERSION = "20261211-7";
       window.__JAZZBAR_EXPECTED_VERSION__ = EXPECTED_VERSION;
 
       function sanitizeText(val, fallback) {
@@ -308,8 +308,8 @@
   <script
     id="app-module-script"
     type="module"
-    src="./app.js?v=20261211-6"
-    onerror="window.__JAZZBAR_SHOW_BOOT_ERROR__ && window.__JAZZBAR_SHOW_BOOT_ERROR__(new Error('Failed to load ./app.js?v=20261211-6'), 'スクリプト読込エラー (Script Load Error)', 'at index.html:<script src=./app.js?v=20261211-6>')"
+    src="./app.js?v=20261211-7"
+    onerror="window.__JAZZBAR_SHOW_BOOT_ERROR__ && window.__JAZZBAR_SHOW_BOOT_ERROR__(new Error('Failed to load ./app.js?v=20261211-7'), 'スクリプト読込エラー (Script Load Error)', 'at index.html:<script src=./app.js?v=20261211-7>')"
   ></script>
 </body>
 </html>

@@ -406,3 +406,93 @@ Surface 実機 Chrome ではなく、**WebGPU／GPU を無効化したヘッド�
 > - ルート直下：`index.html`, `styles.css`, `app.js`, `canvas2d_renderer.js`
 > - `assets/` フォルダ **全18ファイル**（新規追加の **`material_map.png`**、および刷新された `interior_alpha.png`, `depth_masks.png`, `exterior_clean.jpg`, `window_glass_refl.png`, `normal.png`, `record_disc.png`, `record_specular.png`, `record_masks.png`, `light_*.png`, `sunny_original.jpg`, `scene_config.json`, `exterior_windows.json`）
 > - `vendor/` フォルダ一式（変更なし）
+
+
+---
+
+## 10. 第4回フォローアップ：`CONSULT.md` ハイブリッド計画の本実装およびオーナー動画比較質問（室内モヤモヤ原因）への完全回答（`v=20261211-7`）
+
+オーナー様にご承認いただいた [`CONSULT.md`](CONSULT.md) のハイブリッド計画（窓外クリーン高画質化＋専用256階調Depth・シャープNormal・観葉植物光学ボケマット・室内シェーダ/マップ根本修正・窓外ライト深度順レイヤー化）に加え、動画比較でご指摘いただいた **「旧版より室内ラベル・部屋全体がモヤモヤして画質が落ちた原因の特定と除去」** を一括実装・定量検証した。
+
+### 10.1 設計・再構築判断
+
+- **判断：実証済みの3段フォールバック（WebGPU → WebGL2 → Canvas 2D）と5層Z構造を維持しつつ、窓外パイプラインを「2パス構成（Pass 1: 1024×1024 シャープ物理照明＆深度順ライト合成 → Pass 2: 表示時のみ窓外限定の浅い光学DoFボケ）」へ全面刷新し、さらにアセット生成（[`scripts/build_assets.py`](scripts/build_assets.py) v7）と Layer 4 室内ライティング式（[`app.js`](app.js), [`canvas2d_renderer.js`](canvas2d_renderer.js)）を根本改修した。**
+- **室内RGB非破壊の徹底**：ボトル・カウンター小物・観葉植物のRGB（`sunny_original.jpg` 2720×1530）は1ピクセルも描き直さず、昼 12:30 の室内再現精度 **MAE `0.40 / 255`（中央値 `0.00 / 255`）** を完全維持した。
+
+---
+
+### 10.2 オーナー動画比較質問への明示的回答：なぜ現行版（v6）の室内ラベルと部屋全体がモヤモヤ・画質劣化していたのか？
+
+> **質問**：旧版（v5）では室内がもっとクリーンでシャープだったが、現行版（v6）ではボトルラベルや部屋全体がモヤモヤ・霞んで見え、画質が落ちている。どのエフェクトが原因か特定し、元のシャープさを維持するよう除去・制限せよ。
+
+#### 特定した根本原因（v6で導入された3つの複合要因）
+
+v5（[`screenshots/fallback_webgl2_02_sunset.png`](screenshots/fallback_webgl2_02_sunset.png) 相当）と v6（バックアップ済みの `05_night.png`, `04b_dusk.png`, `05f_night_ceiling_light_only.png`）および各分解レイヤーをピクセル単位で比較解析した結果、画質劣化の犯人は以下の **3点の連鎖** と完全に特定された：
+
+1. **【主犯①】夜間 `RoomFill`（実写ベース間接光）の86〜96%強制削減（[`app.js`](app.js) 旧2034行）**
+   - v5 では `Room Ambient` がネイティブ `2720×1530` の実写ベース光 `RoomFill` を直接スケールしていたため、`RoomFill + C_lamps ≡ P` の恒等式により元写真本来のシャープなラベル・木目・ガラス透明感が保たれていた。
+   - ところが v6 では、夜間の `nightRoomScale` 上限を **`0.14`（14%）** へ大幅削減した（`05_night.png` の `45%` 設定時はわずか **`4.4%`**！）。
+2. **【主犯②】`RoomFill` の代替として室内全面へ被せた「合成3D天井ライト」による白濁ベール＆Reinhardコントラスト潰れ（旧2089〜2142行）**
+   - 削った `RoomFill` の代わりに、v6 は夕方（`uGolden * 0.18`）〜夜間に合成3D天井ライト（`ceilDiff * 1.12 + ceilSpec * 0.85`）を室内全面へ加算した。
+   - この計算が **(a) `albedoEst = pow(max(mix(P_no_lamps, P, 0.26), vec3(0.018)), vec3(0.88))`**（暗部・接地影・透明グラスを sRGB `48/255` の濁った灰褐色へ底上げ＋ガンマ圧縮）、**(b) 半解像度 `1344×756` の `normal.png`（2〜5pxズレ）**、**(c) 棚の背壁・棚板・紙ラベルまで光沢ガラス `rough=0.16, spec=0.72` に誤分類した `material_map.png`**、**(d) 中間調のラベルや木目まで一括圧縮する `reinhardFwd(reinhardInv(D) + ceilDiff + ceilSpec)`** を通ったことで、部屋全体にモヤモヤした白濁ベール（ベールグレア）とプラスチック様の霞みが掛かっていた。
+3. **【主犯③】`RoomFill` 削減により露出した半解像度 `1344×756` NB3 差分（`light_bounce.png`）のオレンジ滲み**
+   - NB3 生成の `all_lights_off_v2` は半解像度（`1344×756`）かつ色味がわずかに青寄りだったため、`P - sum4 - A_off` で抽出した `light_bounce.png` がボトル棚上で **ほぼ赤橙単色（`R=41.4, G=9.9, B=1.5`）＋ラベル細部の半解像度差分ムラ** を持っていた。
+   - `RoomFill` が十分残っていれば `RoomFill + C_lamps = P` で差分ムラが相殺されていたが、v6 で `RoomFill` を `4.4〜14%` へ切り捨てた瞬間に相殺が崩れ、ボトルラベル上に直接モヤモヤしたオレンジ色の滲みが露出していた。
+
+#### 実施した根本修正（v7）と定量回復結果
+
+1. **ネイティブ 2720×1530 実写 `RoomFill` を夜間室内ベース光の主役へ復帰**（`nightRoomScale`: 0%時は `0.00018` の極暗漆黒を維持しつつ、100%時は `0.86` へ回復、色味も濁った茶橙から自然な暖中立へ校正）。
+2. **`scripts/build_assets.py` での周波数保持シャープ `A_off_sharp` / `light_bounce.png` 抽出**：電球直下を除く室内拡散面で `all_lights_off_v2` の低周波照度比・色温度を厳密に保ちつつ `sunny_original.jpg` ネイティブ `2720×1530` の高周波ディテール（ボトルラベル文字・木目・エッジ）を保持。消灯時・暗部時でもラベルが半解像度ボケせず、オレンジ差分ムラも消滅。
+3. **合成3D天井ライトのモヤモヤ要因を完全除去・限定**：
+   - 夕方への漏れ込み（`+ uGolden * 0.18`）を削除し、夜間のみ起動（`smoothstep(0.18, 0.85, uNightness)`）。
+   - `albedoEst` の `0.018` 底上げと `pow(0.88)` を撤廃（リニア下限 `0.001`）。
+   - 中間調のラベル・木目コントラストを潰す全面 Reinhard 加算を廃止し、リニア輝度 `0.78` 以下で **100.0% 恒等写像となるハイライト専用ソフトショルダー（`softShoulder`）** へ置換。
+   - 合成天井拡散項を `1.12`＋`wrapCeil` から **`0.22`（`wrapCeil` 撤廃・`contactAO`＆透明グラスマスク厳格適用）** へ抑制し、主役割を「実写 `RoomFill` に対する自然な3D棚下・ボトル下コンタクトシャドウ彫刻」へ限定。
+   - `material_map.png` の誤分類を修正し、紙ラベル（`rough=0.82, spec=0.06`）・木製背壁・木製棚板（`rough=0.74`）に余計な鏡面霞みが出ないよう分離。
+4. **定量改善（比較エビデンス：[`screenshots/v7_verify_05_interior_sharpness_compare.png`](screenshots/v7_verify_05_interior_sharpness_compare.png)）**：
+   - 夜間通常（`05_night.png`）：ボトル棚コントラスト（p95−p5） **`80.7` → `97.3`**（`+16.6` 改善）、ラベル青赤比 `B/R` **`0.111`（濁った単色橙）→ `0.201`（自然なクリーム白ラベル）** へほぼ倍増回復。
+   - 夜間天井灯のみ（`05f_night_ceiling_light_only.png`）：ボトル棚コントラスト **`70.4` → `96.2`**（`+25.8` 改善）、白濁粘土調を完全解消。
+   - 睡眠ジャズ全消灯（`05d_night_dim_ext_off.png`）：奥棚輝度 **`0.0 / 255`**、深夜窓外全消灯平均 **`9.8 / 255`** の極暗を維持。
+
+---
+
+### 10.3 全5要件の項目別 実施ステータス・定量検証結果（`v=20261211-7`）
+
+| # | 要件（承認済みバンドル） | ステータス | 実施内容・定量検証 |
+|---|---|---|---|
+| **1** | **窓外（NB3クリーン高画質・位置不変・下層配置・専用256階調Depth・シャープNormal・フライングピクセル修正・表示時のみ窓外限定DoF）** | **DONE（完了）** | ・`sunny_original.jpg` 左上 `768×768` クロップから NB3 独立分岐で `exterior_hq_clean.jpg`（1024×1024、窓枠・縦桟・植物・ランプ・反射ゼロ）を生成。4段階位置検証で **未遮蔽グローバル位相相関 `dx=-0.02px, dy=+0.03px`**、29窓ポリゴン＋街灯/信号重ね合わせ＆64×64チェッカーボードすべて1px未満で一致合格。<br>・合格済み `exterior_hq_clean` から独立分岐で **窓外専用256階調Depth**（空=`0`、非空は227階調に拡張：ビルB=`35..41`, ビルA=`46`, 街路樹=`59`, 副ポール=`77`, ゴミ箱=`91`, 街灯/信号=`98..106`, ビルC=`98..187`, 路面=`100..255`）と **窓外専用シャープNormal**（グローバルX極性補正、17pxぼかし全廃）を生成し Sobel RGB 1px一致を確認。<br>・`exterior_hq_depth_sky.png`（`A=255` 完全不透明）を **`THREE.NearestFilter`** でサンプル＋3D光源最小離隔 `dist >= 4.2m`＋深度不連続ガードによりフライングピクセル発光を根絶（縁石エッジ最大輝度 **`190.0 → 72.0 / 255`**）。<br>・Pass 1 オフスクリーン `RenderTarget`（1024×1024 `HalfFloatType`）でシャープな物理照明＆深度遮蔽を完了後、Pass 2（Layer 1 のみ）で **13タップ同心円盤 浅い光学DoFボケ**（近景ビルC `2.3px`〜遠景ビルA/B `4.2px`）を表示時のみ窓外限定で適用（室内ピクセルへは一切非干渉）。 |
+| **2** | **観葉植物（RGB無変更＋2K光学ボケアルファマット精密分離）** | **DONE（完了）** | ・葉のRGB（`sunny_original.jpg`）は一切変更せず、NB3光学ボケマット（`plant_window_matte_hq`：左ガラス平均 `0.0007`・ガラス反射パッチ完全黒抜き `0.0007`）を厳密な透視ガラス四辺形マスクと統合してネイティブ `2720×1530` の `interior_alpha.png` を生成。<br>・葉エッジの VFX Un-premultiplication 真背景 $B$ を従来の滲みインペイントから **DoF整合済みの真のNB3 `exterior_hq_clean`** へ置換し、夜間の紫色滲み・白縁・黒縁を解消（[`screenshots/v7_verify_04_plant_window_boundary.png`](screenshots/v7_verify_04_plant_window_boundary.png)）。 |
+| **3** | **ボトル＆カウンター小物（RGB描き直し無し＋`CONSULT.md` シェーダ/マップ修正＋室内Depth/Normal更新）** | **DONE（完了）** | ・室内RGB描き直し無し。NB3 で室内 Depth（`interior_depth_hq`）とグローバルX極性一貫・底面エッジ精度向上版 Normal（`interior_normal_hq`）へアップグレード。<br>・`albedoEst` 下限を `0.018`→**`0.001`**（`pow(0.88)` 撤廃）、写真暗部＋水平/垂直底面シーム検出による **`interior_ao_masks.png`**（`R=Contact AO [min 0.060]`, `G=下段透明グラスマスク`, `B=木枠マスク`）を新設。<br>・`ceilShad`（14段）＆`orbShad`（18段）を **二乗近接ステップ `t=((i+0.5)/N)^2`**（初手 `~0.25cm`・適応 `dz` 閾値 `1.2cm`〜）へ改修し、銅ピッチャー底の白い浮き線・ボトル浮き・下段グラスの茶色い粘土化を完全解消。<br>・`material_map.png` を `MinFilter` 奥壁基準＋円柱曲率判定で修正し、木製背壁・木製棚板をマット木（`rough=0.74`）、ボトル紙ラベルをマット紙（`rough=0.82, spec=0.06`）、ガラス瓶胴体・透明グラス・金属シェーカーのみを適切に分離。<br>・`depth_masks.png` を **`A=255` 完全不透明PNG** へ変更し、Canvas 2D のプリマルチプライドアルファによる窓外データ消失バグも根絶。 |
+| **4** | **窓外ライトの深度順レイヤー化（`B0S`, `B2L` 等遠景ビル光を街灯の背後へ・灯具手前にグローを被せない）** | **DONE（完了）** | ・`ExteriorWindowRenderer` を3系統の深度別キャンバス（**遠景 `farCanvas/farSpillCanvas`＝ビルA/B**、**近景 `nearCanvas/nearSpillCanvas`＝ビルC**、**灯具 `fixtureCanvas`＝`SL_MAIN` 下面ディフューザ `[131,301]` ＆ `SL_TRAF` 上部琥珀レンズ `[50,389]`**）へ分離。<br>・256階調シャープ深度から生成した `farWallMask`（ビルA/B のみ `1.0`、街路樹・副ポール・標識・ゴミ箱・街灯ポール/アーム/フード・信号・ビルC では **`0.0`**）により、`B0S`, `B2L`, `B3L`, `B4L`, `A0S` の発光・スピルすべてを街灯や手前構造物の **100% 背後** に厳密配置。<br>・さらに不透明金属灯具シルエットマスク `fixtureMask` により、街灯上部金属フード・湾曲アーム・ポール・信号機筐体上のグローを `94%` 遮蔽し、灯具手前にグローが被らない物理表現を実現。<br>・**実測（全31灯点灯 `05g_night_ext_all_on.png` および `05_night.png`）**：`B2L` 手前の街灯ポール輝度 **`87.5 → 48.9`**（背後 `B2L` 窓 `83.5` の手前に明確な暗シルエット）、`B0S` 手前のポール輝度 **`87.1 → 55.5`**（背後 `B0S` 窓 `82.6` の手前に明確分離）。 |
+| **5** | **室内モヤモヤ・画質劣化の原因特定とオリジナル鮮鋭度の回復** | **DONE（完了）** | ・10.2節に原因3点・修正4点・定量回復結果（ボトル棚コントラスト `80.7→97.3`、天井灯のみ `70.4→96.2`、ラベル `B/R` `0.111→0.201`）を明示回答済み（[`screenshots/v7_verify_05_interior_sharpness_compare.png`](screenshots/v7_verify_05_interior_sharpness_compare.png)）。 |
+| **継続** | **3段バックエンド整合・キャッシュバスト・エラー表示** | **DONE（完了）** | ・統一キャッシュバスターを **`v=20261211-7`** へ更新。[`scripts/verify_fallback.mjs`](scripts/verify_fallback.mjs) の全8自動スイート **100% PASS（終了コード 0）**。WebGPU・WebGL2・Canvas 2D の全3バックエンドで窓外 `extRT` 上下方向・深度順ライト・浅いDoF・室内シャープネスの一致を目視＆定量確認。 |
+
+---
+
+### 10.4 v7 必須検証スクリーンショット一覧 & 3バックエンド定量一致度
+
+#### 3バックエンド間の一致度（1600×900 全画面比較・`v=20261211-7`）
+
+| 検証シーン | WebGPU vs WebGL2 Fallback | WebGPU vs Canvas 2D Software Fallback |
+|---|---|---|
+| 昼 12:30 室内 vs 元写真 `sunny_original.jpg` | WebGPU 室内 MAE **`0.40 / 255`**（中央値 **`0.00`**） | — |
+| 夕方（太陽再照明・シャープ窓外＋DoF・非染色木枠） | **MAE `0.058 / 255`** | **MAE `2.12 / 255`** |
+| 夜・極暗睡眠モード（Amb 0%・窓外スピル有） | **MAE `0.007 / 255`** | **MAE `0.70 / 255`** |
+| 夜＋雨（10層3D視差雨・濡れ路面反射） | **MAE `0.188 / 255`** | **MAE `2.13 / 255`** |
+| 夜＋雪（3D円形ボケ雪片） | **MAE `0.175 / 255`** | **MAE `1.90 / 255`** |
+
+#### 必須5種検証比較シート＋主要シーン（すべて直接目視確認済み）
+
+| 検証カテゴリ | ファイル名 | 確認結果 |
+|---|---|---|
+| **① 夜の窓外ライト（前後比較＋全31灯＋深夜全消灯）** | [`screenshots/v7_verify_01_night_exterior_lights.png`](screenshots/v7_verify_01_night_exterior_lights.png)<br>([`05_night.png`](screenshots/05_night.png), [`05g_night_ext_all_on.png`](screenshots/05g_night_ext_all_on.png), [`11_night_ext_off.png`](screenshots/11_night_ext_off.png)) | フライングピクセルによるポール・信号・ゴミ箱・縁石のネオン縁発光が完全消滅。`B0S`/`B2L`/`B3L`/`B4L` の窓光とスピルが街灯ポール・標識・ゴミ箱の100%背後に収まり、街灯金属フード・信号筐体手前にグローが被らず、表示時のみの浅いDoFボケで自然に馴染む |
+| **② ボトル拡大比較（元昼 vs v6 vs v7 夜・天井灯・光の玉）** | [`screenshots/v7_verify_02_bottles_close.png`](screenshots/v7_verify_02_bottles_close.png) | `05_night` および `05f` 天井灯のみで白濁粘土調・浮き・オレンジムラが消滅。紙ラベルはマットで鮮明、木製棚板はマット木材、ボトル底は自然な暗色接地影で棚に密着、3D光の玉下でも破綻ゼロ |
+| **③ カウンター小物拡大比較（シェーカー・銅ピッチャー・下段グラス）** | [`screenshots/v7_verify_03_counter_items.png`](screenshots/v7_verify_03_counter_items.png) | 銅ピッチャー底の白い浮き線が完全消滅し、シェーカー・ジガー・銅ピッチャーがマホガニーカウンターに重厚に接地。下段グラス群も茶色い不透明カップ化が解消され透明ガラスの質感を回復 |
+| **④ 植物／窓境界比較（NB3マット＋真窓外背景）** | [`screenshots/v7_verify_04_plant_window_boundary.png`](screenshots/v7_verify_04_plant_window_boundary.png)<br>([`13_plant_window_closeup.png`](screenshots/13_plant_window_closeup.png)) | 葉のRGB無変更のまま、背後の紫滲みインペイントが完全に消え、真のNB3レンガ/石壁がボケ葉の隙間から自然に見える。木枠は100%不透明・白縁/黒縁ゼロ |
+| **⑤ 室内シャープネス比較（元昼 vs v6モヤモヤ vs v7回復）** | [`screenshots/v7_verify_05_interior_sharpness_compare.png`](screenshots/v7_verify_05_interior_sharpness_compare.png) | ボトルラベル2倍拡大＋室内全景の3列比較で、v6の霞み・モヤモヤ（オレンジ滲み＆白濁ベール）が除去され、元写真本来のシャープさ・透明感・立体コントラストが完全に復元されたことを実証 |
+| **非WebGPU／完全非GPUフォールバック（v7）** | [`screenshots/fallback_webgl2_02_sunset.png`](screenshots/fallback_webgl2_02_sunset.png), [`fallback_webgl2_03_night.png`](screenshots/fallback_webgl2_03_night.png), [`fallback_webgl2_06_lights_partial_record.png`](screenshots/fallback_webgl2_06_lights_partial_record.png)<br>[`screenshots/fallback_canvas2d_03_night.png`](screenshots/fallback_canvas2d_03_night.png), [`fallback_canvas2d_06_lights_partial_record.png`](screenshots/fallback_canvas2d_06_lights_partial_record.png) | WebGL2 Fallback（MAE `0.007〜0.188/255`）および GPU/WebGL2 完全無効 Canvas 2D Fallback（MAE `0.70〜2.13/255`）の双方で、窓外深度順ライト・浅いDoF・不透明 `depth_masks` 修正・室内シャープネス・接地影・3D光の玉・全盤回転レコードが正常動作 |
+
+> **GitHub Pages 再公開チェックリスト（最新版：`v=20261211-7`）**：`https://tosh1000950.github.io/jazzbar-scene/` を更新する際は、以下のすべてをアップロードしてください：
+> - ルート直下：`index.html`, `styles.css`, `app.js`, `canvas2d_renderer.js`
+> - `assets/` フォルダ **全22ファイル**（v7新規追加の **`exterior_hq_clean.jpg`, `exterior_hq_depth_sky.png`, `exterior_hq_normal.png`, `interior_ao_masks.png`**、および刷新された `interior_alpha.png`, `depth_masks.png` [A=255不透明], `normal.png`, `material_map.png`, `exterior_clean.jpg`, `light_bounce.png`, `light_*.png`, `exterior_windows.json`, `scene_config.json`, `record_*.png`, `window_glass_refl.png`, `sunny_original.jpg`）
+> - `vendor/` フォルダ一式（変更なし）

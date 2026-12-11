@@ -1,13 +1,19 @@
 // ============================================================================
 // Jazz Bar Real-Time Relighting — 3-Tier Engine (WebGPU -> WebGL2 -> Canvas 2D)
-// v6: Pure Unlit/Albedo Record Disc + Stationary 3D Anisotropic Light Specular,
-//     Thin Fast Backlit 10-Layer Rain & Fine Soft Slow 3D Snow,
-//     Real 3D Off-Screen Ceiling Room Light (14-Step Contact Shadows + GGX)
-//     & True Near-Pitch-Black All-Lights-Off Mode,
-//     Refined Moody Exterior Night Lighting (DoF-Smooth Normals, No Blowout),
-//     and Color-Line Optical Bokeh Plant/Window Separation with Decontamination.
+// v7 (CONSULT.md Approved Hybrid Plan):
+//   1) Exterior: NB3 HQ Clean Plate + 256-Level SHARP Depth (NearestFilter) + SHARP Normal,
+//      Flying-Pixel Fix, Strictly Depth-Ordered Exterior Light Layers (Far Bldg A/B behind
+//      nearer streetlights/poles/fixtures; glow never over opaque metal fixtures),
+//      and Shallow-DoF Optical Blur applied ONLY at display AFTER lighting, ONLY outside!
+//   2) Plant: Original RGB untouched + NB3 optical-bokeh alpha matte + true-BG decontamination.
+//   3) Bottles/Counter: No RGB redraw; albedoEst floor fixed (0.001, linear), photo+geometry
+//      Contact AO, transparent glassware handling, quadratic near-contact ceilShad/orbShad,
+//      fixed material_map (matte wood shelves/back wall & paper labels), upgraded interior maps.
+//   4) Interior Sharpness Restored (Item 5): Restored crisp 2720x1530 photographic RoomFill
+//      as primary night room ambient, removed hazy sunset/night synthetic ceiling veil &
+//      midtone Reinhard compression, and frequency-preserved sharp light_bounce.png.
 // ============================================================================
-const APP_VERSION = "20261211-6";
+const APP_VERSION = "20261211-7";
 window.__JAZZBAR_BOOTED__ = true;
 window.__JAZZBAR_VERSION__ = APP_VERSION;
 
@@ -53,8 +59,11 @@ function mulRgb(c, s) {
 function depthRawToMetersInterior(dRaw) {
   return 1.35 / (0.12 + 0.88 * Math.max(dRaw, 0.18));
 }
-function depthRawToMetersExterior(dRaw) {
-  return 1.85 / Math.max(dRaw, 0.032);
+function depthRawToMetersExterior(dExt256) {
+  // Maps 256-level remapped exterior depth (Bldg B/A ~0.15-0.19, pole/signal ~0.40, Bldg C ~0.39-0.74, road ~0.40-1.0)
+  // monotonically to real-world distance: 35m (far buildings) -> 24m (streetlamp) -> 19-12m (Bldg C & foreground road)
+  const d = clamp(dExt256, 0.08, 1.0);
+  return lerp(42.0, 8.5, Math.pow(d, 0.72));
 }
 function unproject3D(u, v, zMeters) {
   return {
@@ -181,11 +190,11 @@ function computeLightingFromTime(hour, weather, weatherInt) {
     smoothRange(-3.0, 10.0, altDeg) * (1.0 - overcast * 0.82)
   );
 
-  // Deep moody nocturnal exterior ambient (balanced charcoal-navy so dark brick never turns oversaturated purple!)
+  // Deep nocturnal exterior ambient (genuinely dark midnight city when all exterior lights are OFF!)
   const extAmbDay = rgb(0.42, 0.46, 0.52);
   const extAmbGold = rgb(0.44, 0.28, 0.22);
-  const extAmbDusk = rgb(0.056, 0.078, 0.160);
-  const extAmbNight = rgb(0.015, 0.020, 0.034);
+  const extAmbDusk = rgb(0.052, 0.072, 0.148);
+  const extAmbNight = rgb(0.011, 0.015, 0.026);
   let extAmb = lerpRgb(extAmbNight, extAmbDusk, twilight);
   extAmb = lerpRgb(extAmb, extAmbDay, sunUp);
   extAmb = lerpRgb(extAmb, extAmbGold, golden * 0.60);
@@ -258,26 +267,55 @@ function kelvinToLinRGB(kelvin) {
 }
 
 // ============================================================================
-// Dual-Layer Exterior Window & Streetlight Renderer + Live 3D Light Cluster Flux
-// Produces:
-//   1) `canvas` (768x768): Crisp individual glowing windows + luminaire hot cores & bloom
-//   2) `spillCanvas` (384x384): Wide soft surface-relighting radiance spill field around every lit source
-//   3) `clusters`: Real-time 3D light-source flux for Building A/B/C, SL_MAIN, SL_TRAF, and Interior Window Spill!
+// Depth-Ordered Exterior Window & Streetlight Renderer + Live 3D Light Cluster Flux (v7)
+// Strictly separates exterior emitters into depth-ordered layers so far building lights
+// (Bldg A & B: B0S, B2L, B3L, B4L, A0S...) are 100% BEHIND nearer streetlights/poles/fixtures:
+//   1) `farCanvas` (768x768) & `farSpillCanvas` (384x384): ONLY Bldg A & Bldg B windows
+//   2) `nearCanvas` (768x768) & `nearSpillCanvas` (384x384): ONLY Bldg C windows
+//   3) `fixtureCanvas` (768x768): ONLY SL_MAIN (downward diffuser lens + cone) & SL_TRAF (amber lens)
+//   4) `canvas` (768x768) & `spillCanvas` (384x384): combined radiance for Rain/Snow atmospheric scatter
+//   5) `clusters`: Real-time 3D light-source flux for Bldg A/B/C, SL_MAIN, SL_TRAF & Interior Window Spill
 // ============================================================================
 class ExteriorWindowRenderer {
   constructor(extData) {
     this.data = extData;
     this.size = 768;
-    this.canvas = document.createElement("canvas");
-    this.canvas.width = this.size;
-    this.canvas.height = this.size;
-    this.ctx = this.canvas.getContext("2d");
-
     this.spillSize = 384;
-    this.spillCanvas = document.createElement("canvas");
-    this.spillCanvas.width = this.spillSize;
-    this.spillCanvas.height = this.spillSize;
-    this.spillCtx = this.spillCanvas.getContext("2d");
+
+    const makeC = (sz) => {
+      const c = document.createElement("canvas");
+      c.width = sz;
+      c.height = sz;
+      return { c, ctx: c.getContext("2d") };
+    };
+
+    const farW = makeC(this.size);
+    this.farCanvas = farW.c;
+    this.farCtx = farW.ctx;
+
+    const farS = makeC(this.spillSize);
+    this.farSpillCanvas = farS.c;
+    this.farSpillCtx = farS.ctx;
+
+    const nearW = makeC(this.size);
+    this.nearCanvas = nearW.c;
+    this.nearCtx = nearW.ctx;
+
+    const nearS = makeC(this.spillSize);
+    this.nearSpillCanvas = nearS.c;
+    this.nearSpillCtx = nearS.ctx;
+
+    const fixW = makeC(this.size);
+    this.fixtureCanvas = fixW.c;
+    this.fixtureCtx = fixW.ctx;
+
+    const combW = makeC(this.size);
+    this.canvas = combW.c;
+    this.ctx = combW.ctx;
+
+    const combS = makeC(this.spillSize);
+    this.spillCanvas = combS.c;
+    this.spillCtx = combS.ctx;
 
     this.onRedraw = null;
 
@@ -296,7 +334,7 @@ class ExteriorWindowRenderer {
         area: Math.max(400, wSpan * hSpan),
         curtain: (idx * 37) % 10 > 5,
         shadeFrac: 0.22 + ((idx * 19) % 7) * 0.05,
-        intensity: 0.80 + ((idx * 29) % 5) * 0.07,
+        intensity: 0.82 + ((idx * 29) % 5) * 0.06,
       };
     });
 
@@ -316,24 +354,26 @@ class ExteriorWindowRenderer {
     };
   }
 
+  _clearBlack(ctx, sz) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.filter = "none";
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, sz, sz);
+  }
+
   redraw(extStates, nightVisibility, streetGlowScale) {
-    const ctx = this.ctx;
-    const sctx = this.spillCtx;
     const S = this.size;
     const SS = this.spillSize;
 
     // Solid opaque black backgrounds (zero premultiplied alpha halos on WebGPU/WebGL2/Canvas2D!)
-    ctx.globalCompositeOperation = "source-over";
-    ctx.filter = "none";
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, S, S);
+    this._clearBlack(this.farCtx, S);
+    this._clearBlack(this.farSpillCtx, SS);
+    this._clearBlack(this.nearCtx, S);
+    this._clearBlack(this.nearSpillCtx, SS);
+    this._clearBlack(this.fixtureCtx, S);
+    this._clearBlack(this.ctx, S);
+    this._clearBlack(this.spillCtx, SS);
 
-    sctx.globalCompositeOperation = "source-over";
-    sctx.filter = "none";
-    sctx.fillStyle = "#000000";
-    sctx.fillRect(0, 0, SS, SS);
-
-    // Reset live 3D light cluster aggregators
     const acc = {
       A: { w: 0, x: 0, y: 0, r: 0, g: 0, b: 0 },
       B: { w: 0, x: 0, y: 0, r: 0, g: 0, b: 0 },
@@ -354,23 +394,24 @@ class ExteriorWindowRenderer {
       return;
     }
 
-    // 1) Wide surface-relighting radiance spill field (`spillCanvas`) + brick-sill bounce around EVERY lit window
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    sctx.save();
-    sctx.globalCompositeOperation = "lighter";
-
+    // 1) Draw individual lit building windows STRICTLY separated into Far (Bldg A/B) vs Near (Bldg C)!
+    //    NOTE: Sharp window geometry is drawn BEFORE the display-time optical DoF pass so depth occlusion
+    //    behind poles/signals/trees is razor-sharp!
     for (const w of this.data.windows) {
       if (!extStates[w.id]) continue;
+      const isFar = w.layer === "far" || w.bldg === "A" || w.bldg === "B";
+      const wctx = isFar ? this.farCtx : this.nearCtx;
+      const sctx = isFar ? this.farSpillCtx : this.nearSpillCtx;
+
       const [r, g, b] = kelvinToRGB(w.temp);
       const lin = kelvinToLinRGB(w.temp);
       const seed = this.roomSeeds[w.id];
       const vis = Math.min(1.0, nightVisibility * seed.intensity);
       const cx = seed.cx;
       const cy = seed.cy;
-      const rad = Math.min(54, Math.max(seed.wSpan, seed.hSpan) * 0.95);
+      const rad = Math.min(48, Math.max(seed.wSpan, seed.hSpan) * 0.85);
 
-      // Accumulate into live 3D building cluster light + interior window portal radiance
+      // Accumulate live 3D cluster & interior window portal radiance
       const flux = vis * Math.sqrt(seed.area / 2800.0);
       const gAcc = acc[w.bldg];
       if (gAcc) {
@@ -381,33 +422,37 @@ class ExteriorWindowRenderer {
         gAcc.g += lin.g * flux;
         gAcc.b += lin.b * flux;
       }
-      // Building C is closest across the street -> contributes subtle warm light into Jazz Bar window!
       const bldgInGain = w.bldg === "C" ? 0.032 : w.bldg === "B" ? 0.016 : 0.008;
       spillInR += lin.r * flux * bldgInGain;
       spillInG += lin.g * flux * bldgInGain;
       spillInB += lin.b * flux * bldgInGain;
 
-      // Restrained local sill & reveal bloom on core canvas (keeps brick detail sharp, zero blowout!)
-      const grd = ctx.createRadialGradient(cx, cy, rad * 0.06, cx, cy, rad * 0.66);
-      grd.addColorStop(0.0, `rgba(${r},${g},${b},${(0.15 * vis).toFixed(3)})`);
-      grd.addColorStop(0.45, `rgba(${r},${Math.round(g * 0.76)},${Math.round(b * 0.45)},${(0.055 * vis).toFixed(3)})`);
+      // Subtle local brick reveal halo on the window's OWN depth layer
+      wctx.save();
+      wctx.globalCompositeOperation = "lighter";
+      const grd = wctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad * 0.62);
+      grd.addColorStop(0.0, `rgba(${r},${g},${b},${(0.14 * vis).toFixed(3)})`);
+      grd.addColorStop(0.45, `rgba(${r},${Math.round(g * 0.76)},${Math.round(b * 0.45)},${(0.048 * vis).toFixed(3)})`);
       grd.addColorStop(1.0, "rgba(0,0,0,0)");
-      ctx.fillStyle = grd;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad * 0.66, 0, Math.PI * 2);
-      ctx.fill();
+      wctx.fillStyle = grd;
+      wctx.beginPath();
+      wctx.arc(cx, cy, rad * 0.62, 0, Math.PI * 2);
+      wctx.fill();
+      wctx.restore();
 
-      // Focused directional light-spill lobe on spillCanvas (subtle local brick reveal & sidewalk warmth without brightening whole street!)
+      // Surface-relighting radiance spill lobe on this depth layer's spillCanvas
+      sctx.save();
+      sctx.globalCompositeOperation = "lighter";
       const sx = cx * 0.5;
       const sy = cy * 0.5;
       const isShop = w.id.endsWith("S") || w.id.startsWith("C1_");
       const spillRad = isShop
-        ? Math.min(54, Math.max(seed.wSpan, seed.hSpan) * 0.52)
-        : Math.min(34, Math.max(seed.wSpan, seed.hSpan) * 0.48);
+        ? Math.min(50, Math.max(seed.wSpan, seed.hSpan) * 0.50)
+        : Math.min(32, Math.max(seed.wSpan, seed.hSpan) * 0.45);
       const syOff = sy + spillRad * (isShop ? 0.22 : 0.12);
       const sg = sctx.createRadialGradient(sx, syOff, spillRad * 0.08, sx, syOff, spillRad);
-      const spAlpha = (isShop ? 0.21 : 0.14) * vis;
-      sg.addColorStop(0.0, `rgba(${r},${g},${b},${Math.min(0.45, spAlpha).toFixed(3)})`);
+      const spAlpha = (isShop ? 0.22 : 0.15) * vis;
+      sg.addColorStop(0.0, `rgba(${r},${g},${b},${Math.min(0.48, spAlpha).toFixed(3)})`);
       sg.addColorStop(0.42, `rgba(${r},${Math.round(g * 0.72)},${Math.round(b * 0.40)},${(spAlpha * 0.38).toFixed(3)})`);
       sg.addColorStop(0.78, `rgba(${r},${Math.round(g * 0.58)},${Math.round(b * 0.24)},${(spAlpha * 0.09).toFixed(3)})`);
       sg.addColorStop(1.0, "rgba(0,0,0,0)");
@@ -415,128 +460,107 @@ class ExteriorWindowRenderer {
       sctx.beginPath();
       sctx.ellipse(sx, syOff, spillRad * (isShop ? 1.05 : 0.85), spillRad * 0.95, 0, 0, Math.PI * 2);
       sctx.fill();
-    }
-    ctx.restore();
-    sctx.restore();
+      sctx.restore();
 
-    // 2) Crisp individual lit building windows matching exact quad geometry & camera bokeh
-    for (const w of this.data.windows) {
-      if (!extStates[w.id]) continue;
-      const [r, g, b] = kelvinToRGB(w.temp);
-      const seed = this.roomSeeds[w.id];
-      const vis = Math.min(1.0, nightVisibility * seed.intensity);
+      // Crisp individual glowing window pane matching exact quad geometry
       const pts = w.quad;
       const minY = Math.min(pts[0][1], pts[1][1]);
       const maxY = Math.max(pts[2][1], pts[3][1]);
       const midX = seed.cx;
-
       const inset = pts.map(([px, py]) => [
         px + (midX - px) * 0.05,
         py + ((minY + maxY) * 0.5 - py) * 0.04,
       ]);
 
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      ctx.filter = `blur(${(w.blur * 0.60).toFixed(1)}px)`;
-      ctx.beginPath();
-      ctx.moveTo(inset[0][0], inset[0][1]);
-      ctx.lineTo(inset[1][0], inset[1][1]);
-      ctx.lineTo(inset[2][0], inset[2][1]);
-      ctx.lineTo(inset[3][0], inset[3][1]);
-      ctx.closePath();
+      wctx.save();
+      wctx.globalCompositeOperation = "screen";
+      wctx.filter = `blur(${Math.max(0.8, w.blur * 0.52).toFixed(1)}px)`;
+      wctx.beginPath();
+      wctx.moveTo(inset[0][0], inset[0][1]);
+      wctx.lineTo(inset[1][0], inset[1][1]);
+      wctx.lineTo(inset[2][0], inset[2][1]);
+      wctx.lineTo(inset[3][0], inset[3][1]);
+      wctx.closePath();
 
-      const grad = ctx.createLinearGradient(midX, minY, midX, maxY);
-      grad.addColorStop(0.0, `rgba(${r},${Math.min(255, g + 26)},${Math.min(255, b + 38)},${(0.84 * vis).toFixed(3)})`);
-      grad.addColorStop(0.48, `rgba(${r},${Math.min(255, g + 10)},${Math.min(255, b + 12)},${(0.72 * vis).toFixed(3)})`);
-      grad.addColorStop(1.0, `rgba(${Math.round(r * 0.80)},${Math.round(g * 0.62)},${Math.round(b * 0.38)},${(0.46 * vis).toFixed(3)})`);
-      ctx.fillStyle = grad;
-      ctx.fill();
+      const grad = wctx.createLinearGradient(midX, minY, midX, maxY);
+      grad.addColorStop(0.0, `rgba(${r},${Math.min(255, g + 26)},${Math.min(255, b + 38)},${(0.88 * vis).toFixed(3)})`);
+      grad.addColorStop(0.48, `rgba(${r},${Math.min(255, g + 10)},${Math.min(255, b + 12)},${(0.76 * vis).toFixed(3)})`);
+      grad.addColorStop(1.0, `rgba(${Math.round(r * 0.80)},${Math.round(g * 0.62)},${Math.round(b * 0.38)},${(0.48 * vis).toFixed(3)})`);
+      wctx.fillStyle = grad;
+      wctx.fill();
 
-      ctx.clip();
-      ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = `rgba(18, 10, 6, ${(0.48 * vis).toFixed(3)})`;
+      wctx.clip();
+      wctx.globalCompositeOperation = "source-over";
+      wctx.fillStyle = `rgba(18, 10, 6, ${(0.48 * vis).toFixed(3)})`;
       const midY = (minY + maxY) * 0.5;
-      ctx.fillRect(0, midY - 1.5, S, 3);
+      wctx.fillRect(0, midY - 1.4, S, 2.8);
       if (seed.curtain) {
-        ctx.fillStyle = `rgba(16, 10, 6, ${(0.38 * vis).toFixed(3)})`;
-        ctx.fillRect(0, minY, S, (maxY - minY) * seed.shadeFrac);
+        wctx.fillStyle = `rgba(16, 10, 6, ${(0.38 * vis).toFixed(3)})`;
+        wctx.fillRect(0, minY, S, (maxY - minY) * seed.shadeFrac);
       }
-      ctx.restore();
+      wctx.restore();
     }
 
-    // 3) Street Lamp (SL_MAIN): Moody nocturnal sodium-amber luminaire + delicate halo + focused street pool (no daytime blowout!)
+    // 2) Street Lamp (SL_MAIN) on dedicated `fixtureCanvas` (IN FRONT of far Bldg A/B,
+    //    emits strictly DOWNWARD from underside diffuser lens (131, 301) — shader masks out metal top hood & pole!)
+    const fctx = this.fixtureCtx;
     const slMain = this.data.street_lights.find((s) => s.id === "SL_MAIN");
     if (slMain && extStates["SL_MAIN"]) {
-      const [sx, sy] = slMain.pos;
+      const [sx, sy] = slMain.pos; // [131, 301] = underside glass diffuser lens!
       const sv = Math.min(1.0, nightVisibility * streetGlowScale);
       slMainPower = sv;
 
-      // Subtle warm amber radiance entering Jazz Bar window (localized near-window spill!)
       spillInR += 0.22 * sv;
       spillInG += 0.135 * sv;
       spillInB += 0.048 * sv;
 
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      fctx.save();
+      fctx.globalCompositeOperation = "lighter";
 
-      // Subtle atmospheric light cone descending onto the street & sidewalk
-      ctx.filter = "blur(16px)";
-      const cone = ctx.createLinearGradient(sx, sy, sx + 8, 645);
-      cone.addColorStop(0.0, `rgba(255, 214, 138, ${(0.16 * sv).toFixed(3)})`);
-      cone.addColorStop(0.38, `rgba(255, 178, 88, ${(0.055 * sv).toFixed(3)})`);
-      cone.addColorStop(1.0, `rgba(255, 155, 68, ${(0.018 * sv).toFixed(3)})`);
-      ctx.fillStyle = cone;
-      ctx.beginPath();
-      ctx.moveTo(sx - 8, sy + 2);
-      ctx.lineTo(sx + 10, sy + 2);
-      ctx.lineTo(sx + 84, 650);
-      ctx.lineTo(sx - 74, 650);
-      ctx.closePath();
-      ctx.fill();
+      // Subtle atmospheric downward light cone strictly below luminaire lens
+      fctx.filter = "blur(14px)";
+      const cone = fctx.createLinearGradient(sx, sy + 1, sx + 4, 645);
+      cone.addColorStop(0.0, `rgba(255, 214, 138, ${(0.17 * sv).toFixed(3)})`);
+      cone.addColorStop(0.36, `rgba(255, 178, 88, ${(0.055 * sv).toFixed(3)})`);
+      cone.addColorStop(1.0, `rgba(255, 155, 68, ${(0.015 * sv).toFixed(3)})`);
+      fctx.fillStyle = cone;
+      fctx.beginPath();
+      fctx.moveTo(sx - 7, sy + 1);
+      fctx.lineTo(sx + 8, sy + 1);
+      fctx.lineTo(sx + 82, 650);
+      fctx.lineTo(sx - 74, 650);
+      fctx.closePath();
+      fctx.fill();
 
-      // Atmospheric optical bloom halo around luminaire head (controlled radius, rich nocturnal contrast!)
-      ctx.filter = "blur(8px)";
-      const bloom = ctx.createRadialGradient(sx, sy, 2, sx, sy, 54);
-      bloom.addColorStop(0.0, `rgba(255, 228, 172, ${(0.42 * sv).toFixed(3)})`);
-      bloom.addColorStop(0.34, `rgba(255, 184, 92, ${(0.14 * sv).toFixed(3)})`);
-      bloom.addColorStop(0.72, `rgba(255, 148, 56, ${(0.03 * sv).toFixed(3)})`);
+      // Downward-biased optical glow around diffuser (clipped mostly below top metal hood!)
+      fctx.filter = "blur(6px)";
+      const bloom = fctx.createRadialGradient(sx, sy + 3, 2, sx, sy + 5, 44);
+      bloom.addColorStop(0.0, `rgba(255, 232, 176, ${(0.44 * sv).toFixed(3)})`);
+      bloom.addColorStop(0.36, `rgba(255, 186, 94, ${(0.14 * sv).toFixed(3)})`);
+      bloom.addColorStop(0.75, `rgba(255, 148, 56, ${(0.025 * sv).toFixed(3)})`);
       bloom.addColorStop(1.0, "rgba(0,0,0,0)");
-      ctx.fillStyle = bloom;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 54, 0, Math.PI * 2);
-      ctx.fill();
+      fctx.fillStyle = bloom;
+      fctx.beginPath();
+      fctx.ellipse(sx, sy + 5, 42, 34, 0, 0, Math.PI * 2);
+      fctx.fill();
 
-      // Incandescent hot core
-      ctx.filter = "blur(1.8px)";
-      const core = ctx.createRadialGradient(sx, sy, 1.2, sx, sy, 20);
-      core.addColorStop(0.0, `rgba(255, 252, 236, ${Math.min(0.95, 0.92 * sv).toFixed(3)})`);
-      core.addColorStop(0.30, `rgba(255, 224, 154, ${(0.76 * sv).toFixed(3)})`);
-      core.addColorStop(0.64, `rgba(255, 176, 82, ${(0.20 * sv).toFixed(3)})`);
+      // Crisp incandescent underside glass diffuser core
+      fctx.filter = "blur(1.2px)";
+      const core = fctx.createRadialGradient(sx, sy + 0.5, 1.0, sx, sy + 1.0, 12);
+      core.addColorStop(0.0, `rgba(255, 252, 238, ${Math.min(0.98, 0.96 * sv).toFixed(3)})`);
+      core.addColorStop(0.45, `rgba(255, 224, 152, ${(0.74 * sv).toFixed(3)})`);
       core.addColorStop(1.0, "rgba(0,0,0,0)");
-      ctx.fillStyle = core;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 20, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Focused streetlamp spill on spillCanvas
-      sctx.save();
-      sctx.globalCompositeOperation = "lighter";
-      const spg = sctx.createRadialGradient(sx * 0.5, sy * 0.5 + 28, 6, sx * 0.5, sy * 0.5 + 40, 76);
-      spg.addColorStop(0.0, `rgba(255, 206, 122, ${(0.24 * sv).toFixed(3)})`);
-      spg.addColorStop(0.48, `rgba(255, 170, 78, ${(0.09 * sv).toFixed(3)})`);
-      spg.addColorStop(1.0, "rgba(0,0,0,0)");
-      sctx.fillStyle = spg;
-      sctx.beginPath();
-      sctx.arc(sx * 0.5, sy * 0.5 + 40, 76, 0, Math.PI * 2);
-      sctx.fill();
-      sctx.restore();
+      fctx.fillStyle = core;
+      fctx.beginPath();
+      fctx.ellipse(sx, sy + 1.0, 11.5, 6.2, 0, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.restore();
     }
 
-    // 4) Traffic Signal (SL_TRAF): Restrained amber signal + gentle foliage warmth
+    // 3) Traffic Signal (SL_TRAF) on dedicated `fixtureCanvas` (strictly centered on upper amber lens (50, 389)!)
     const slTraf = this.data.street_lights.find((s) => s.id === "SL_TRAF");
     if (slTraf && extStates["SL_TRAF"]) {
-      const [tx, ty] = slTraf.pos;
+      const [tx, ty] = slTraf.pos; // [50, 389] = upper amber circular lens!
       const tv = Math.min(1.0, Math.max(0.35, nightVisibility) * streetGlowScale);
       slTrafPower = tv;
 
@@ -544,41 +568,55 @@ class ExteriorWindowRenderer {
       spillInG += 0.026 * tv;
       spillInB += 0.006 * tv;
 
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.filter = "blur(5px)";
-      const tHalo = ctx.createRadialGradient(tx, ty, 2, tx, ty, 30);
-      tHalo.addColorStop(0.0, `rgba(255, 204, 98, ${(0.40 * tv).toFixed(3)})`);
-      tHalo.addColorStop(0.45, `rgba(255, 136, 24, ${(0.14 * tv).toFixed(3)})`);
+      fctx.save();
+      fctx.globalCompositeOperation = "lighter";
+      fctx.filter = "blur(4px)";
+      const tHalo = fctx.createRadialGradient(tx, ty, 2, tx, ty, 22);
+      tHalo.addColorStop(0.0, `rgba(255, 204, 98, ${(0.36 * tv).toFixed(3)})`);
+      tHalo.addColorStop(0.48, `rgba(255, 136, 24, ${(0.12 * tv).toFixed(3)})`);
       tHalo.addColorStop(1.0, "rgba(0,0,0,0)");
-      ctx.fillStyle = tHalo;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 30, 0, Math.PI * 2);
-      ctx.fill();
+      fctx.fillStyle = tHalo;
+      fctx.beginPath();
+      fctx.arc(tx, ty, 22, 0, Math.PI * 2);
+      fctx.fill();
 
-      ctx.filter = "blur(1.8px)";
-      const tg = ctx.createRadialGradient(tx, ty, 1.0, tx, ty, 13);
-      tg.addColorStop(0.0, `rgba(255, 232, 138, ${(0.88 * tv).toFixed(3)})`);
-      tg.addColorStop(0.40, `rgba(255, 148, 28, ${(0.48 * tv).toFixed(3)})`);
+      fctx.filter = "blur(1.0px)";
+      const tg = fctx.createRadialGradient(tx, ty, 0.8, tx, ty, 6.8);
+      tg.addColorStop(0.0, `rgba(255, 236, 148, ${(0.95 * tv).toFixed(3)})`);
+      tg.addColorStop(0.55, `rgba(255, 152, 28, ${(0.62 * tv).toFixed(3)})`);
       tg.addColorStop(1.0, "rgba(0,0,0,0)");
-      ctx.fillStyle = tg;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      sctx.save();
-      sctx.globalCompositeOperation = "lighter";
-      const tsp = sctx.createRadialGradient(tx * 0.5, ty * 0.5 + 6, 4, tx * 0.5, ty * 0.5 + 8, 46);
-      tsp.addColorStop(0.0, `rgba(255, 162, 42, ${(0.26 * tv).toFixed(3)})`);
-      tsp.addColorStop(0.55, `rgba(255, 120, 20, ${(0.09 * tv).toFixed(3)})`);
-      tsp.addColorStop(1.0, "rgba(0,0,0,0)");
-      sctx.fillStyle = tsp;
-      sctx.beginPath();
-      sctx.arc(tx * 0.5, ty * 0.5 + 8, 46, 0, Math.PI * 2);
-      sctx.fill();
-      sctx.restore();
+      fctx.fillStyle = tg;
+      fctx.beginPath();
+      fctx.arc(tx, ty, 6.8, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.restore();
     }
+
+    // 4) Combined radiance canvases strictly for Layer 2 Rain/Snow atmospheric scatter
+    this.ctx.save();
+    this.ctx.globalCompositeOperation = "lighter";
+    this.ctx.drawImage(this.farCanvas, 0, 0);
+    this.ctx.drawImage(this.nearCanvas, 0, 0);
+    this.ctx.drawImage(this.fixtureCanvas, 0, 0);
+    this.ctx.restore();
+
+    this.spillCtx.save();
+    this.spillCtx.globalCompositeOperation = "lighter";
+    this.spillCtx.drawImage(this.farSpillCanvas, 0, 0);
+    this.spillCtx.drawImage(this.nearSpillCanvas, 0, 0);
+    if (slMain && extStates["SL_MAIN"]) {
+      const [sx, sy] = slMain.pos;
+      const sv = slMainPower;
+      const spg = this.spillCtx.createRadialGradient(sx * 0.5, sy * 0.5 + 32, 6, sx * 0.5, sy * 0.5 + 42, 72);
+      spg.addColorStop(0.0, `rgba(255, 206, 122, ${(0.24 * sv).toFixed(3)})`);
+      spg.addColorStop(0.48, `rgba(255, 170, 78, ${(0.09 * sv).toFixed(3)})`);
+      spg.addColorStop(1.0, "rgba(0,0,0,0)");
+      this.spillCtx.fillStyle = spg;
+      this.spillCtx.beginPath();
+      this.spillCtx.arc(sx * 0.5, sy * 0.5 + 42, 72, 0, Math.PI * 2);
+      this.spillCtx.fill();
+    }
+    this.spillCtx.restore();
 
     // Finalize live 3D cluster positions & powers
     const finalizeCluster = (g, defUv) => {
@@ -606,13 +644,13 @@ class ExteriorWindowRenderer {
     this.clusters.bldgCPower = cC.power;
     this.clusters.bldgCPosUv = cC.uv;
     this.clusters.bldgCCol = cC.col;
-    // Soft-compress interior spill so toggling even a few windows or SL_MAIN produces clear, realistic warm spill into the bar!
     this.clusters.interiorSpill = rgb(
       clamp(spillInR, 0, 1.35),
       clamp(spillInG, 0, 1.05),
       clamp(spillInB, 0, 0.65)
     );
 
+    this._redrawSerial = (this._redrawSerial || 0) + 1;
     if (this.onRedraw) this.onRedraw();
   }
 }
@@ -624,37 +662,45 @@ function planeSizeAtZ(z) {
   return [w, h];
 }
 
-// Lightweight CPU depth sampler (340x191) for positioning the Mouse-Movable 3D Light Orb accurately in 3D space!
-function createCpuDepthSampler(depthMasksImg) {
+// Lightweight CPU depth sampler (340x191) reading opaque depth_masks.png (R=interior, G=ext256)
+// and separate interior_alpha.png (fixes Canvas 2D premultiplied-alpha wipeout of exterior depth!)
+function createCpuDepthSampler(depthMasksImg, intAlphaImg) {
   const W = 340, H = 191;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(depthMasksImg, 0, 0, W, H);
-  const data = ctx.getImageData(0, 0, W, H).data;
+  const readC = (img) => {
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, W, H);
+    return ctx.getImageData(0, 0, W, H).data;
+  };
+  const dmData = readC(depthMasksImg);
+  const iaData = readC(intAlphaImg);
   const depthR = new Float32Array(W * H);
+  const extG = new Float32Array(W * H);
   const intA = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) {
-    depthR[i] = data[i * 4] / 255.0;
-    intA[i] = data[i * 4 + 3] / 255.0;
+    depthR[i] = dmData[i * 4] / 255.0;
+    extG[i] = dmData[i * 4 + 1] / 255.0;
+    intA[i] = iaData[i * 4] / 255.0;
   }
   return function sampleAtUv(u, v) {
-    // u in [0..1] left->right, v in [0..1] bottom->top
     const cx = clamp(Math.round(u * (W - 1)), 0, W - 1);
     const cy = clamp(Math.round((1.0 - v) * (H - 1)), 0, H - 1);
-    let dSum = 0, aSum = 0, cnt = 0;
+    let dSum = 0, eSum = 0, aSum = 0, cnt = 0;
     for (let dy = -1; dy <= 1; dy++) {
       const y = clamp(cy + dy, 0, H - 1);
       for (let dx = -1; dx <= 1; dx++) {
         const x = clamp(cx + dx, 0, W - 1);
         const idx = y * W + x;
         dSum += depthR[idx];
+        eSum += extG[idx];
         aSum += intA[idx];
         cnt++;
       }
     }
-    return { depth: dSum / cnt, isInterior: aSum / cnt > 0.5 };
+    const isInterior = aSum / cnt > 0.5;
+    return { depth: isInterior ? dSum / cnt : eSum / cnt, isInterior };
   };
 }
 
@@ -1144,11 +1190,11 @@ async function loadThreeModules() {
   return cachedThreeModules;
 }
 
-function makeThreeTexture(THREE, img, isColor = true) {
+function makeThreeTexture(THREE, img, isColor = true, nearest = false) {
   const t = new THREE.Texture(img);
   t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.minFilter = THREE.LinearFilter;
-  t.magFilter = THREE.LinearFilter;
+  t.minFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter;
+  t.magFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter;
   t.generateMipmaps = false;
   t.wrapS = THREE.ClampToEdgeWrapping;
   t.wrapT = THREE.ClampToEdgeWrapping;
@@ -1175,6 +1221,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   const texDepthMasks = makeThreeTexture(THREE, images.depthMasks, false);
   const texNormal = makeThreeTexture(THREE, images.normal, false);
   const texMaterial = makeThreeTexture(THREE, images.material, false);
+  const texIntAoMasks = makeThreeTexture(THREE, images.intAoMasks, false);
   const texGlassRefl = makeThreeTexture(THREE, images.glassRefl, true);
   const texLightL = makeThreeTexture(THREE, images.lightL, true);
   const texLightC = makeThreeTexture(THREE, images.lightC, true);
@@ -1185,27 +1232,56 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   const texRecDisc = makeThreeTexture(THREE, images.recDisc, true);
   const texRecMasks = makeThreeTexture(THREE, images.recMasks, false);
 
-  const extWinTex = new THREE.CanvasTexture(extWinRenderer.canvas);
-  extWinTex.colorSpace = THREE.SRGBColorSpace;
-  extWinTex.minFilter = THREE.LinearFilter;
-  extWinTex.magFilter = THREE.LinearFilter;
-  extWinTex.generateMipmaps = false;
+  // Dedicated crisp 1024x1024 exterior maps (texExtHqDepthSky strictly NearestFilter -> ZERO flying-pixel interpolation!)
+  const texExtHqClean = makeThreeTexture(THREE, images.extHqClean, true, false);
+  const texExtHqDepthSky = makeThreeTexture(THREE, images.extHqDepthSky, false, true);
+  const texExtHqNormal = makeThreeTexture(THREE, images.extHqNormal, false, false);
 
-  const extSpillTex = new THREE.CanvasTexture(extWinRenderer.spillCanvas);
-  extSpillTex.colorSpace = THREE.SRGBColorSpace;
-  extSpillTex.minFilter = THREE.LinearFilter;
-  extSpillTex.magFilter = THREE.LinearFilter;
-  extSpillTex.generateMipmaps = false;
+  const makeCanvasTex = (c) => {
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = false;
+    t.wrapS = THREE.ClampToEdgeWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  };
+  const extFarWinTex = makeCanvasTex(extWinRenderer.farCanvas);
+  const extFarSpillTex = makeCanvasTex(extWinRenderer.farSpillCanvas);
+  const extNearWinTex = makeCanvasTex(extWinRenderer.nearCanvas);
+  const extNearSpillTex = makeCanvasTex(extWinRenderer.nearSpillCanvas);
+  const extFixtureTex = makeCanvasTex(extWinRenderer.fixtureCanvas);
+  const extWinTex = makeCanvasTex(extWinRenderer.canvas);
+  const extSpillTex = makeCanvasTex(extWinRenderer.spillCanvas);
 
   extWinRenderer.onRedraw = () => {
+    extFarWinTex.needsUpdate = true;
+    extFarSpillTex.needsUpdate = true;
+    extNearWinTex.needsUpdate = true;
+    extNearSpillTex.needsUpdate = true;
+    extFixtureTex.needsUpdate = true;
     extWinTex.needsUpdate = true;
     extSpillTex.needsUpdate = true;
   };
 
+  // Offscreen RenderTarget (1024x1024 linear) for Pass 1 sharp exterior lighting -> Pass 2 display-only shallow DoF blur!
+  const extRT = new THREE.RenderTarget(1024, 1024, {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+    generateMipmaps: false,
+  });
+  extRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+
   const allTextures = [
-    texOrig, texIntAlpha, texExtClean, texDepthMasks, texNormal, texMaterial, texGlassRefl,
+    texOrig, texIntAlpha, texExtClean, texDepthMasks, texNormal, texMaterial, texIntAoMasks, texGlassRefl,
     texLightL, texLightC, texLightR, texLightG, texLightBounce, texLightDay,
-    texRecDisc, texRecMasks, extWinTex, extSpillTex,
+    texRecDisc, texRecMasks, texExtHqClean, texExtHqDepthSky, texExtHqNormal,
+    extFarWinTex, extFarSpillTex, extNearWinTex, extNearSpillTex, extFixtureTex,
+    extWinTex, extSpillTex,
   ];
 
   // Shared Real-Time Uniforms
@@ -1330,22 +1406,47 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     return c.div(float(1.0).add(l.mul(k)));
   });
 
+  // Highlight-only soft shoulder: 100.0% identity for luma <= 0.78 (preserves exact photographic midtone contrast & sharp labels!)
+  const softShoulder = Fn(([c]) => {
+    const l = max(max(c.r, c.g), c.b);
+    const knee = float(0.78);
+    const excess = max(l.sub(knee), float(0.0));
+    const compressed = knee.add(excess.div(excess.mul(2.8).add(1.0)).mul(0.24));
+    const scale = compressed.div(max(l, float(0.0001)));
+    return mix(c, c.mul(scale), smoothstep(knee, knee.add(0.02), l));
+  });
+
   const filamentColor = Fn(([k]) => {
     const t = tslClamp(k, 0.0, 1.0);
     return vec3(pow(t, float(0.84)), pow(t, float(1.12)), pow(t, float(1.52)));
   });
 
   // ==========================================================================
-  // LAYER 0 (Z = -10.0, renderOrder = 0): Dynamic Exterior Sky & Moving Sun Dome
-  // Strictly behind the exterior buildings AND behind the interior wooden window frame!
+  // EXTERIOR PASS 1 (Offscreen 1024x1024 RenderTarget `extRT`):
+  //   - Renders Sky + SHARP NB3 Exterior Clean Plate + 256-Level SHARP Depth (NearestFilter!)
+  //     + SHARP OpenGL Normal (ZERO 17px blur!) + Flying-Pixel Fix (no intermediate depth edges,
+  //     minimum 3D standoff distance >= 4.2m) + STRICTLY DEPTH-ORDERED LIGHT LAYERS:
+  //       * Layer E1 (Far Bldg A & B: B0S, B2L, B3L, B4L, A0S...) strictly behind nearer poles/fixtures/tree/Bldg C!
+  //       * Layer E2 (Near Bldg C: C3_1..C1_R) strictly on Bldg C & adjacent sidewalk!
+  //       * Layer E3 (SL_MAIN & SL_TRAF) strictly in front of Bldg A/B, masked by opaque metal `fixtureMask`
+  //         so glow NEVER sits in front of the metal cobra hood, curved arm, pole, or traffic signal housing!
+  //   - Zero DoF blur here! Shallow optical DoF blur is applied ONLY at Pass 2 display AFTER lighting!
   // ==========================================================================
-  const [w0, h0] = planeSizeAtZ(-10.0);
-  const matSky = new THREE.MeshBasicNodeMaterial({ depthWrite: false, depthTest: true });
-  matSky.colorNode = Fn(() => {
-    const p = uv();
+  const extScene = new THREE.Scene();
+  const extCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  extCamera.position.z = 1;
+
+  const matExtSharp = new THREE.MeshBasicNodeMaterial({ depthWrite: false, depthTest: false });
+  matExtSharp.colorNode = Fn(() => {
+    const eUv = uv(); // [0..1] over (0..768, 0..768) of 2720x1530, eUv.y=1 is top (vPx=0), eUv.y=0 is bottom (vPx=768)
+    const p = vec2(
+      eUv.x.mul(768.0 / 2720.0),
+      float(1.0).sub(float(1.0).sub(eUv.y).mul(768.0 / 1530.0))
+    );
+
+    // 0) Dynamic procedural sky (matched seamlessly with skyAlpha from 256-level depth)
     const skyY = tslClamp(p.y.sub(0.76).div(0.24), 0.0, 1.0);
     const skyCol = mix(uSkyHorizon, uSkyZenith, pow(skyY, float(0.62))).toVar();
-
     const aspectVec = vec2(p.x.sub(uSunUv.x).mul(ASPECT), p.y.sub(uSunUv.y));
     const sunDist = length(aspectVec);
     const mieGlow = exp(sunDist.mul(-7.5)).mul(0.85).add(exp(sunDist.mul(-28.0)).mul(1.8));
@@ -1367,7 +1468,6 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     );
     skyCol.assign(mix(skyCol, cloudBright, cloudMask.mul(mix(float(0.32), float(0.78), uOvercast))));
 
-    // Soft pinpoint circular stars (never blocky squares!)
     const starUv = p.mul(vec2(380.0, 215.0));
     const starGrid = floor(starUv);
     const starCell = fract(starUv).sub(0.5);
@@ -1377,233 +1477,272 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const isStar = smoothstep(0.986, 0.998, starRnd).mul(starPin).mul(twinkle).mul(skyY);
     skyCol.addAssign(vec3(0.82, 0.88, 1.0).mul(isStar).mul(uNightness).mul(float(1.0).sub(uOvercast)).mul(0.75));
 
-    const origSky = texture(texExtClean, p).rgb;
-    return mix(origSky, skyCol, uRelightBlend);
-  })();
-  const meshSky = new THREE.Mesh(new THREE.PlaneGeometry(w0, h0), matSky);
-  meshSky.position.z = -10.0;
-  meshSky.renderOrder = 0;
-  scene.add(meshSky);
+    // 1) Crisp 1024x1024 NB3 Exterior Clean Plate + Nearest-Sampled 256-Level Depth + Sharp Normal
+    const baseRgb = texture(texExtHqClean, eUv).rgb;
+    const ds = texture(texExtHqDepthSky, eUv); // NearestFilter -> ZERO depth edge interpolation / ZERO flying pixels!
+    const extDepth = ds.r; // 0=sky, 0.146..0.193=Bldg B/A, 0.239=tree, 0.308..0.421=poles/trash/SL/signal, 0.389..1.0=Bldg C & road
+    const skyAlpha = ds.g;
+    const fixtureMask = ds.b; // 1.0 on opaque metal cobra hood, arm, pole, secondary pole, signs, trash bin, traffic housing!
+    const N = normalize(texture(texExtHqNormal, eUv).rgb.mul(2.0).sub(1.0));
 
-  // ==========================================================================
-  // LAYER 1 (Z = -8.0, renderOrder = 1): Pure Exterior Buildings & Street
-  //   - Contains ZERO window frame or glass pixels!
-  //   - Real 3D Depth+Normal Sun Relighting (12-step depth contact shadows)
-  //   - Real 3D Exterior Light Sources (SL_MAIN, SL_TRAF, and 29 lit building windows)
-  //     with normal-mapped wall/street illumination, contact shadows, GGX wet/dry street specular, and bloom!
-  // ==========================================================================
-  const [w1, h1] = planeSizeAtZ(-8.0);
-  const matBuildings = new THREE.MeshBasicNodeMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: true,
-  });
-  matBuildings.colorNode = Fn(() => {
-    const p = uv();
-    const baseRgb = texture(texExtClean, p).rgb;
-    const dm = texture(texDepthMasks, p);
-    const rawDepth = dm.r;
-    const extDepth = dm.g;
-    const skyAlpha = dm.b;
+    const finalSky = mix(baseRgb, skyCol, uRelightBlend);
 
-    const N = normalize(texture(texNormal, p).rgb.mul(2.0).sub(1.0));
-    const mat = texture(texMaterial, p);
-
-    // 1) 12-step depth-map sun contact shadows
+    // 2) 12-Step Sharp Sun Contact Shadows (using 256-level crisp extDepth!)
     const shadowVis = float(1.0).toVar();
-    const stepDir = vec2(uSunDir.x.div(ASPECT), uSunDir.y).mul(0.0042);
+    const sunStepE = vec2(uSunDir.x, uSunDir.y).mul(0.0135);
     Loop(12, ({ i }) => {
       const fi = float(i).add(1.0);
-      const sp = tslClamp(p.add(stepDir.mul(fi)), vec2(0.001), vec2(0.28, 0.999));
-      const sDepth = texture(texDepthMasks, sp).g;
-      const occ = smoothstep(0.032, 0.135, sDepth.sub(extDepth).sub(fi.mul(0.0038)));
-      shadowVis.mulAssign(float(1.0).sub(occ.mul(0.17)));
+      const sp = tslClamp(eUv.add(sunStepE.mul(fi)), vec2(0.001), vec2(0.999));
+      const sDepth = texture(texExtHqDepthSky, sp).r;
+      const occ = smoothstep(0.025, 0.11, sDepth.sub(extDepth).sub(fi.mul(0.0035)));
+      shadowVis.mulAssign(float(1.0).sub(occ.mul(0.16)));
     });
 
     const ndlOrig = max(dot(N, uOrigSunDir), 0.0);
     const irrOrig = vec3(0.45, 0.48, 0.53).add(vec3(0.95, 0.92, 0.88).mul(ndlOrig));
-
     const hemi = float(0.65).add(float(0.35).mul(N.y));
     const ndlNew = max(dot(N, uSunDir), 0.0);
     const irrNew = uExtAmb.mul(hemi).add(uSunCol.mul(ndlNew).mul(shadowVis));
 
-    const ratio = tslClamp(irrNew.div(max(irrOrig, vec3(0.22))), vec3(0.012), vec3(2.4));
+    const ratio = tslClamp(irrNew.div(max(irrOrig, vec3(0.22))), vec3(0.009), vec3(2.4));
     const relit = baseRgb.mul(mix(vec3(1.0), ratio, uRelightBlend)).toVar();
 
-    // Wet street darkening & snow accumulation on horizontal ledges
-    const isStreet = smoothstep(0.60, 0.82, N.y).mul(smoothstep(0.66, 0.56, p.y));
+    // Horizontal road/sidewalk detection directly from SHARP exterior_hq_normal (razor-sharp curb/facade seam!)
+    const isStreet = smoothstep(0.65, 0.88, N.y).mul(smoothstep(0.36, 0.22, eUv.y));
     relit.mulAssign(float(1.0).sub(uRainAmount.mul(0.28).mul(float(0.35).add(isStreet.mul(0.65)))));
 
-    const snowLedge = smoothstep(0.55, 0.88, N.y).mul(uSnowAmount).mul(0.14);
+    const snowLedge = smoothstep(0.58, 0.90, N.y).mul(uSnowAmount).mul(0.14);
     relit.addAssign(
       mix(uSkyHorizon, vec3(0.75, 0.82, 0.92), 0.5)
         .mul(snowLedge)
         .mul(float(0.22).add(float(0.78).mul(float(1.0).sub(uNightness))))
     );
 
-    // 2) Exterior 3D Position Reconstruction from PURE Dilated DoF-Smooth Exterior Depth (never leaks interior leaf/frame depth!)
-    const rawExtD = max(extDepth.mul(0.145), float(0.032));
-    const zExt = float(1.85).div(rawExtD);
+    // 3) Calibrated 3D Metric Position from 256-Level SHARP extDepth + Flying-Pixel Guard!
+    const dClamped = tslClamp(extDepth, 0.08, 1.0);
+    const zExt = mix(float(42.0), float(8.5), pow(dClamped, float(0.72)));
     const Pext = vec3(
       p.x.sub(0.5).mul(FULL_W_UNIT).mul(zExt),
       p.y.sub(0.5).mul(FULL_H_UNIT).mul(zExt),
       zExt.negate()
     );
     const Vext = normalize(Pext.negate());
-    // Wet street drops roughness down to 0.09 (KANA spec!) for crisp vertical road specular reflections
-    const extRough = mix(mat.r, float(0.09), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
-    const extF0 = mix(mat.g, float(0.62), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
 
-    // Authentic exterior brick/street albedo (preserves deep mortar & shadow contrast, never lifts darks to flat gray!)
-    const extAlbedo = max(baseRgb, vec3(0.012));
+    // Local depth-discontinuity guard (extra protection on 1px silhouette transitions)
+    const tx = float(1.0 / 1024.0);
+    const dR = texture(texExtHqDepthSky, eUv.add(vec2(tx, 0.0))).r;
+    const dL = texture(texExtHqDepthSky, eUv.sub(vec2(tx, 0.0))).r;
+    const dU = texture(texExtHqDepthSky, eUv.add(vec2(0.0, tx))).r;
+    const dD = texture(texExtHqDepthSky, eUv.sub(vec2(0.0, tx))).r;
+    const dJump = max(max(abs(dR.sub(extDepth)), abs(dL.sub(extDepth))), max(abs(dU.sub(extDepth)), abs(dD.sub(extDepth))));
+    const edgeSafe = float(1.0).sub(smoothstep(0.06, 0.18, dJump).mul(0.55));
 
-    const uPx = p.x.mul(2720.0);
-    const vPx = float(1.0).sub(p.y).mul(1530.0);
-    const inExtCanvas = smoothstep(768.0, 758.0, uPx).mul(smoothstep(768.0, 758.0, vPx));
-    const eUv = vec2(tslClamp(uPx.div(768.0), 0.0, 1.0), tslClamp(float(1.0).sub(vPx.div(768.0)), 0.0, 1.0));
+    const extRough = mix(mix(float(0.85), float(0.32), isStreet), float(0.09), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
+    const extF0 = mix(mix(float(0.08), float(0.42), isStreet), float(0.62), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
+    const extAlbedo = max(baseRgb, vec3(0.008));
 
-    // 3) REAL 3D LIGHT SOURCES ON EXTERIOR SCENE (Moody nocturnal exposure — detailed, smooth, NEVER blown out!)
-    If(uExtEmitBoost.greaterThan(0.005).and(inExtCanvas.greaterThan(0.01)), () => {
+    // Strict depth-layer visibility masks (Item 4: Far Bldg A/B strictly behind nearer poles/fixtures/tree/Bldg C!):
+    //   Bldg B (0.146..0.169) & Bldg A (0.193) -> farWallMask = 1.0
+    //   Tree (0.239), Secondary pole (0.308), Trash bin (0.362), Streetlamp/Signal (0.389..0.421), Bldg C (0.389+) -> 0.0!
+    const notSky = float(1.0).sub(skyAlpha);
+    const farWallMask = smoothstep(0.228, 0.198, extDepth).mul(float(1.0).sub(fixtureMask)).mul(notSky);
+    const farRoadMask = isStreet.mul(smoothstep(0.58, 0.36, extDepth)).mul(float(1.0).sub(fixtureMask)).mul(notSky);
+    const nearBldgMask = smoothstep(0.33, 0.38, extDepth).mul(float(1.0).sub(fixtureMask)).mul(notSky);
+
+    // 4) DEPTH-ORDERED EXTERIOR LIGHTING (E1: Far Bldg A/B -> E2: Near Bldg C -> E3: Nearer Streetlights SL_MAIN & SL_TRAF!)
+    If(uExtEmitBoost.greaterThan(0.005).and(notSky.greaterThan(0.01)), () => {
       const spillAcc = vec3(0.0).toVar();
 
-      // (a) Street Lamp SL_MAIN as a TRUE 3D sodium-amber light source with focused pool & smooth soft shadows
-      If(uSlMainPower.greaterThan(0.01), () => {
-        const slUv = vec2(132.0 / 2720.0, 1.0 - 297.0 / 1530.0);
-        const zSL = float(21.5);
-        const Psl = vec3(
-          slUv.x.sub(0.5).mul(FULL_W_UNIT).mul(zSL),
-          slUv.y.sub(0.5).mul(FULL_H_UNIT).mul(zSL),
-          zSL.negate()
-        );
-        const toSL = Psl.sub(Pext);
-        const distSL = length(toSL);
-        const Lsl = toSL.div(max(distSL, float(0.5)));
+      // --- LAYER E1: FAR BUILDINGS A & B (B0S, B2L, B3L, B4L, A0S...) ---
+      // Strictly masked by farWallMask so ZERO far window light or spill ever appears on nearer poles/trash/signal/tree!
+      const farSpill = texture(extFarSpillTex, eUv).rgb;
+      const farRelief = float(0.66).add(max(N.y, 0.0).mul(0.36));
+      spillAcc.addAssign(extAlbedo.mul(farSpill).mul(farRelief).mul(farWallMask).mul(0.42));
+      // Subtle far shopfront light pool onto the far horizontal sidewalk/road ONLY (never onto pole/trash bin!)
+      spillAcc.addAssign(extAlbedo.mul(farSpill).mul(farRoadMask).mul(0.24));
 
-        // Smooth 10-step depth contact shadow toward SL_MAIN (soft DoF depth -> zero hard silhouette around pole!)
-        const slShad = float(1.0).toVar();
-        const uvToSL = slUv.sub(p).mul(0.085);
-        Loop(10, ({ i }) => {
-          const fi = float(i).add(1.0);
-          const sp = tslClamp(p.add(uvToSL.mul(fi)), vec2(0.001), vec2(0.28, 0.999));
-          const sd = texture(texDepthMasks, sp).g;
-          const rayD = mix(extDepth, float(0.58), fi.mul(0.09));
-          const hit = smoothstep(0.095, 0.26, sd.sub(rayD));
-          slShad.mulAssign(float(1.0).sub(hit.mul(0.065)));
-        });
+      // --- LAYER E2: NEAR BUILDING C (C3_1..C1_R) ---
+      const nearSpill = texture(extNearSpillTex, eUv).rgb;
+      spillAcc.addAssign(extAlbedo.mul(nearSpill).mul(farRelief).mul(nearBldgMask).mul(0.42));
 
-        // Focused luminaire downward pool (keeps surrounding night city moody & detailed!)
-        const downBias = smoothstep(-0.28, 0.48, Lsl.y.negate().add(0.28));
-        const attSL = float(1.0).div(distSL.mul(distSL).mul(0.052).add(1.0));
-        const ndlSL = max(dot(N, Lsl), 0.0).add(0.04);
-        const slCol = vec3(1.0, 0.66, 0.28);
-
-        const slDiff = extAlbedo.mul(slCol).mul(ndlSL).mul(attSL).mul(downBias).mul(slShad).mul(0.46);
-        const slSpec = slCol.mul(ggxSpec(N, Vext, Lsl, extRough, extF0)).mul(attSL).mul(slShad).mul(0.48);
-        const dxRoad = abs(p.x.sub(slUv.x)).mul(ASPECT);
-        const belowSL = smoothstep(slUv.y.add(0.02), slUv.y.sub(0.10), p.y);
-        const roadStreak = exp(dxRoad.mul(-52.0)).mul(isStreet).mul(belowSL).mul(float(0.08).add(uRainAmount.mul(0.58)));
-        const slRoadRefl = slCol.mul(roadStreak).mul(0.42);
-
-        spillAcc.addAssign(slDiff.add(slSpec).add(slRoadRefl).mul(uSlMainPower));
-      });
-
-      // (b) Traffic Signal SL_TRAF as a subtle 3D amber point light
-      If(uSlTrafPower.greaterThan(0.01), () => {
-        const tfUv = vec2(48.0 / 2720.0, 1.0 - 388.0 / 1530.0);
-        const zTF = float(24.0);
-        const Ptf = vec3(
-          tfUv.x.sub(0.5).mul(FULL_W_UNIT).mul(zTF),
-          tfUv.y.sub(0.5).mul(FULL_H_UNIT).mul(zTF),
-          zTF.negate()
-        );
-        const toTF = Ptf.sub(Pext);
-        const distTF = length(toTF);
-        const Ltf = toTF.div(max(distTF, float(0.5)));
-        const attTF = float(1.0).div(distTF.mul(distTF).mul(0.092).add(1.0));
-        const ndlTF = max(dot(N, Ltf), 0.0).add(0.08);
-        const tfCol = vec3(1.0, 0.44, 0.08);
-        spillAcc.addAssign(extAlbedo.mul(tfCol).mul(ndlTF).mul(attTF).mul(0.36).mul(uSlTrafPower));
-      });
-
-      // (c) Restrained Albedo+Normal-Modulated Light Spill from ALL 29 Individual Lit Building Windows!
-      const rawSpill = texture(extSpillTex, eUv).rgb.mul(inExtCanvas);
-      const reliefGain = float(0.68).add(max(N.y, 0.0).mul(0.34));
-      spillAcc.addAssign(extAlbedo.mul(rawSpill).mul(reliefGain).mul(0.36));
-
-      // (d) Delicate cross-street 3D bounce (preserves rich dark brick contrast!)
-      If(uBldgBPower.greaterThan(0.01), () => {
-        const zB = float(28.0);
-        const Pb = vec3(
-          uBldgBPos.x.sub(0.5).mul(FULL_W_UNIT).mul(zB),
-          uBldgBPos.y.sub(0.5).mul(FULL_H_UNIT).mul(zB),
-          zB.negate()
-        );
-        const toB = Pb.sub(Pext);
-        const dB = length(toB);
-        const Lb = toB.div(max(dB, float(0.5)));
-        const attB = float(1.0).div(dB.mul(dB).mul(0.042).add(1.0));
-        const ndlB = max(dot(N, Lb), 0.0);
-        spillAcc.addAssign(extAlbedo.mul(vec3(1.0, 0.65, 0.28)).mul(ndlB).mul(attB).mul(uBldgBPower).mul(0.13));
-      });
       If(uBldgCPower.greaterThan(0.01), () => {
-        const zC = float(15.5);
+        const zC = float(16.5);
         const Pc = vec3(
           uBldgCPos.x.sub(0.5).mul(FULL_W_UNIT).mul(zC),
           uBldgCPos.y.sub(0.5).mul(FULL_H_UNIT).mul(zC),
           zC.negate()
         );
         const toC = Pc.sub(Pext);
-        const dC = length(toC);
-        const Lc = toC.div(max(dC, float(0.5)));
-        const attC = float(1.0).div(dC.mul(dC).mul(0.045).add(1.0));
+        const dC = max(length(toC), float(3.8));
+        const Lc = toC.div(dC);
+        const attC = float(1.0).div(dC.mul(dC).mul(0.048).add(1.0));
         const ndlC = max(dot(N, Lc), 0.0);
         const cCol = vec3(1.0, 0.66, 0.30);
-        spillAcc.addAssign(extAlbedo.mul(cCol).mul(ndlC).mul(attC).mul(uBldgCPower).mul(0.15));
-        spillAcc.addAssign(cCol.mul(ggxSpec(N, Vext, Lc, extRough, extF0)).mul(isStreet).mul(attC).mul(uBldgCPower).mul(0.28));
+        spillAcc.addAssign(extAlbedo.mul(cCol).mul(ndlC).mul(attC).mul(uBldgCPower).mul(nearBldgMask).mul(0.16));
+        spillAcc.addAssign(cCol.mul(ggxSpec(N, Vext, Lc, extRough, extF0)).mul(isStreet).mul(attC).mul(uBldgCPower).mul(0.26));
       });
 
-      // Soft HDR addition so bright brick/street spill never clips flat
-      const hdrSpill = reinhardInv(relit).add(spillAcc.mul(uExtEmitBoost));
-      relit.assign(reinhardFwd(hdrSpill));
+      // --- LAYER E3: NEARER STREETLIGHTS (SL_MAIN & SL_TRAF) WITH FLYING-PIXEL FIX ---
+      If(uSlMainPower.greaterThan(0.01), () => {
+        const slUv = vec2(131.0 / 2720.0, 1.0 - 301.0 / 1530.0);
+        const slEuv = vec2(131.0 / 768.0, 1.0 - 301.0 / 768.0);
+        const zSL = float(23.2);
+        const Psl = vec3(
+          slUv.x.sub(0.5).mul(FULL_W_UNIT).mul(zSL),
+          slUv.y.sub(0.5).mul(FULL_H_UNIT).mul(zSL),
+          zSL.negate()
+        );
+        const toSL = Psl.sub(Pext);
+        const distSLRaw = length(toSL);
+        // Flying-pixel fix: enforce physical >= 4.2m minimum standoff so attSL NEVER spikes 11x at depth edges!
+        const distSL = max(distSLRaw, float(4.2));
+        const Lsl = toSL.div(max(distSLRaw, float(0.8)));
 
-      // (e) Crisp Glowing Windows + Streetlight Cores (occluded cleanly behind foreground streetlamp pole!)
-      const extEmit = texture(extWinTex, eUv).rgb.mul(inExtCanvas);
-      const inPoleBand = smoothstep(182.0, 190.0, uPx)
-        .mul(smoothstep(206.0, 198.0, uPx))
-        .mul(smoothstep(300.0, 315.0, vPx));
-      const isPole = inPoleBand.mul(smoothstep(0.55, 0.72, extDepth));
-      const emitOccluded = extEmit.mul(float(1.0).sub(isPole.mul(0.75)));
-      relit.assign(reinhardFwd(reinhardInv(relit).add(emitOccluded.mul(uExtEmitBoost).mul(0.88))));
+        // Sharp 10-step depth contact shadow toward SL_MAIN (quadratic near-step)
+        const slShad = float(1.0).toVar();
+        const eToSL = slEuv.sub(eUv);
+        Loop(10, ({ i }) => {
+          const t = float(i).add(0.5).div(10.0);
+          const sp = tslClamp(eUv.add(eToSL.mul(t.mul(0.82))), vec2(0.001), vec2(0.999));
+          const sd = texture(texExtHqDepthSky, sp).r;
+          const rayD = mix(extDepth, float(0.41), t.mul(0.82));
+          const hit = smoothstep(0.06, 0.16, sd.sub(rayD));
+          slShad.mulAssign(float(1.0).sub(hit.mul(0.08)));
+        });
 
-      // (f) Vertical Street Reflections directly beneath lit storefronts & streetlamp (ultra-subtle dry, vivid in rain!)
+        // Downward luminaire pool (illumination strictly below luminaire head; opaque metal top hood & pole stay natural!)
+        const downBias = smoothstep(-0.18, 0.52, Lsl.y.negate().add(0.24));
+        const attSL = float(1.0).div(distSL.mul(distSL).mul(0.044).add(1.0)).mul(edgeSafe);
+        const ndlSL = max(dot(N, Lsl), 0.0).add(0.03);
+        const slCol = vec3(1.0, 0.68, 0.30);
+
+        // Restrained metallic rim on pole/fixture itself (NEVER neon-white outline!)
+        const fixAtten = mix(float(1.0), float(0.32), fixtureMask);
+        const slDiff = extAlbedo.mul(slCol).mul(ndlSL).mul(attSL).mul(downBias).mul(slShad).mul(fixAtten).mul(0.58);
+        const slSpec = slCol.mul(ggxSpec(N, Vext, Lsl, extRough, extF0)).mul(attSL).mul(slShad).mul(fixAtten).mul(0.44);
+
+        const dxRoad = abs(p.x.sub(slUv.x)).mul(ASPECT);
+        const belowSL = smoothstep(slUv.y.add(0.01), slUv.y.sub(0.12), p.y);
+        const roadStreak = exp(dxRoad.mul(-52.0)).mul(isStreet).mul(belowSL).mul(float(0.08).add(uRainAmount.mul(0.56)));
+        const slRoadRefl = slCol.mul(roadStreak).mul(0.42);
+
+        spillAcc.addAssign(slDiff.add(slSpec).add(slRoadRefl).mul(uSlMainPower));
+      });
+
+      If(uSlTrafPower.greaterThan(0.01), () => {
+        const tfUv = vec2(50.0 / 2720.0, 1.0 - 389.0 / 1530.0);
+        const zTF = float(24.5);
+        const Ptf = vec3(
+          tfUv.x.sub(0.5).mul(FULL_W_UNIT).mul(zTF),
+          tfUv.y.sub(0.5).mul(FULL_H_UNIT).mul(zTF),
+          zTF.negate()
+        );
+        const toTF = Ptf.sub(Pext);
+        const distTFRaw = length(toTF);
+        const distTF = max(distTFRaw, float(3.2));
+        const Ltf = toTF.div(max(distTFRaw, float(0.6)));
+        const attTF = float(1.0).div(distTF.mul(distTF).mul(0.085).add(1.0)).mul(edgeSafe);
+        const ndlTF = max(dot(N, Ltf), 0.0).add(0.06);
+        const tfCol = vec3(1.0, 0.46, 0.09);
+        const fixAtten = mix(float(1.0), float(0.28), fixtureMask);
+        spillAcc.addAssign(extAlbedo.mul(tfCol).mul(ndlTF).mul(attTF).mul(fixAtten).mul(0.36).mul(uSlTrafPower));
+      });
+
+      // Apply surface relighting spill
+      relit.assign(reinhardFwd(reinhardInv(relit).add(spillAcc.mul(uExtEmitBoost))));
+
+      // --- STRICT DEPTH-ORDERED EMISSIVE COMPOSITE (Back-to-Front!) ---
+      // 1) Far Bldg A & B glowing windows (B0S, B2L, B3L, B4L, A0S...) -> STRICTLY multiplied by farWallMask (0 on poles/fixtures/tree/Bldg C!)
+      const farEmit = texture(extFarWinTex, eUv).rgb.mul(farWallMask);
+      // 2) Near Bldg C glowing windows -> STRICTLY on Building C (0 on poles/fixtures/far buildings!)
+      const nearEmit = texture(extNearWinTex, eUv).rgb.mul(nearBldgMask);
+      // 3) Streetlight SL_MAIN & Traffic Signal SL_TRAF emitters -> IN FRONT of far buildings,
+      //    and STRICTLY masked by (1 - fixtureMask * 0.94) so glow NEVER sits in front of the metal hood/arm/pole/signal housing!
+      const fixEmit = texture(extFixtureTex, eUv).rgb.mul(float(1.0).sub(fixtureMask.mul(0.94)));
+
+      const totalEmit = farEmit.add(nearEmit).add(fixEmit).mul(uExtEmitBoost).mul(0.92);
+      relit.assign(reinhardFwd(reinhardInv(relit).add(totalEmit)));
+
+      // Vertical wet/dry street reflections strictly on road (never over pole or trash bin!)
       const reflUv = vec2(eUv.x, tslClamp(eUv.y.add(0.14), 0.0, 1.0));
-      const reflBase = texture(extSpillTex, reflUv).rgb.add(texture(extWinTex, reflUv).rgb.mul(0.42));
+      const reflBase = texture(extFarSpillTex, reflUv).rgb.mul(0.65)
+        .add(texture(extNearSpillTex, reflUv).rgb)
+        .add(texture(extNearWinTex, reflUv).rgb.mul(0.35))
+        .add(texture(extFixtureTex, reflUv).rgb.mul(0.30));
       const streetReflGain = float(0.05).add(uRainAmount.mul(0.48));
-      relit.addAssign(reflBase.mul(isStreet).mul(inExtCanvas).mul(uExtEmitBoost).mul(streetReflGain));
+      relit.addAssign(reflBase.mul(isStreet).mul(float(1.0).sub(fixtureMask)).mul(uExtEmitBoost).mul(streetReflGain));
     });
 
-    // 4) Interactive 3D Light Orb if moved onto exterior scene!
+    // 5) Interactive 3D Light Orb if moved onto exterior scene!
     If(uOrbEnabled.greaterThan(0.5).and(uOrbIsExt.greaterThan(0.5)), () => {
       const toOrb = uOrbPos.sub(Pext);
-      const dOrb = length(toOrb);
-      const Lorb = toOrb.div(max(dOrb, float(0.4)));
+      const dOrb = max(length(toOrb), float(1.2));
+      const Lorb = toOrb.div(dOrb);
       const attOrb = float(1.0).div(dOrb.mul(dOrb).mul(0.012).add(1.0));
-      const ndlOrb = max(dot(N, Lorb), 0.0).add(0.08);
-      const orbDiff = extAlbedo.mul(uOrbColor).mul(ndlOrb).mul(attOrb).mul(uOrbIntensity).mul(2.2);
-      const orbSp = uOrbColor.mul(ggxSpec(N, Vext, Lorb, extRough, extF0)).mul(attOrb).mul(uOrbIntensity).mul(1.8);
+      const ndlOrb = max(dot(N, Lorb), 0.0).add(0.06);
+      const orbDiff = extAlbedo.mul(uOrbColor).mul(ndlOrb).mul(attOrb).mul(uOrbIntensity).mul(2.0);
+      const orbSp = uOrbColor.mul(ggxSpec(N, Vext, Lorb, extRough, extF0)).mul(attOrb).mul(uOrbIntensity).mul(1.6);
       relit.assign(reinhardFwd(reinhardInv(relit).add(orbDiff).add(orbSp)));
 
-      // Visible luminous orb in exterior space (occluded by sky/buildings depth!)
       const dScreen = length(vec2(p.x.sub(uOrbUv.x).mul(ASPECT), p.y.sub(uOrbUv.y)));
       const orbCore = exp(dScreen.mul(-68.0)).mul(2.5).add(exp(dScreen.mul(-16.0)).mul(0.55));
       relit.addAssign(uOrbColor.add(vec3(0.35)).mul(orbCore).mul(uOrbIntensity));
     });
 
-    return relit.mul(float(1.0).sub(skyAlpha));
+    // Composite sharp sky behind sharp lit exterior!
+    return mix(relit, finalSky, skyAlpha);
   })();
-  matBuildings.opacityNode = Fn(() => {
-    const dm = texture(texDepthMasks, uv());
-    return tslClamp(float(1.0).sub(dm.b), 0.0, 1.0);
+  const meshExtSharp = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matExtSharp);
+  extScene.add(meshExtSharp);
+
+  // ==========================================================================
+  // LAYER 1 DISPLAY (Z = -8.0, renderOrder = 1): SHALLOW-DoF OPTICAL BOKEH DISPLAY PASS
+  //   - Applied ONLY at display AFTER all sharp exterior lighting & depth-ordered occlusion!
+  //   - Applied STRICTLY OUTSIDE (Layer 1, behind Layer 2 Rain/Snow, Layer 3 Glass, Layer 4 Interior)!
+  //   - Zero effect on a single interior pixel!
+  // ==========================================================================
+  const [w1, h1] = planeSizeAtZ(-8.0);
+  const matBuildings = new THREE.MeshBasicNodeMaterial({
+    transparent: false,
+    depthWrite: false,
+    depthTest: true,
+  });
+  matBuildings.colorNode = Fn(() => {
+    const p = uv();
+    const uPx = p.x.mul(2720.0);
+    const vPx = float(1.0).sub(p.y).mul(1530.0);
+    const eUv = vec2(tslClamp(uPx.div(768.0), 0.0, 1.0), tslClamp(float(1.0).sub(vPx.div(768.0)), 0.0, 1.0));
+    const inExt = smoothstep(768.0, 760.0, uPx).mul(smoothstep(768.0, 760.0, vPx));
+
+    // Distance-modulated shallow optical DoF CoC matching sunny_original.jpg's foreground camera focus:
+    //   Near Bldg C / foreground road (~2.3 texels) -> Streetlamp (~3.1 texels) -> Far Bldg A/B (~4.2 texels in 1024 RT)
+    //   NOTE: Flip Y when sampling offscreen RenderTarget extRT.texture so sky is TOP and road is BOTTOM!
+    const extDepth = texture(texExtHqDepthSky, eUv).r;
+    const cocTexels = mix(float(4.2), float(2.3), smoothstep(0.15, 0.72, extDepth));
+    const rOuter = cocTexels.div(1024.0);
+    const rInner = rOuter.mul(0.52);
+    const rtUv = vec2(eUv.x, float(1.0).sub(eUv.y));
+
+    // 13-tap concentric Gaussian disc bokeh kernel (silky circular bokeh, zero grid banding!)
+    const acc = texture(extRT.texture, rtUv).rgb.mul(0.18).toVar();
+    // Inner ring (4 diagonal taps, weight 0.10 each = 0.40)
+    const d1 = rInner.mul(0.7071);
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d1, d1)), vec2(0.001), vec2(0.999))).rgb.mul(0.10));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d1.negate(), d1)), vec2(0.001), vec2(0.999))).rgb.mul(0.10));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d1, d1.negate())), vec2(0.001), vec2(0.999))).rgb.mul(0.10));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d1.negate(), d1.negate())), vec2(0.001), vec2(0.999))).rgb.mul(0.10));
+    // Outer ring (8 compass taps, weight 0.0525 each = 0.42; total weight = 1.00)
+    const d2 = rOuter.mul(0.7071);
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(rOuter, 0.0)), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(rOuter.negate(), 0.0)), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(0.0, rOuter)), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(0.0, rOuter.negate())), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d2, d2)), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d2.negate(), d2)), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d2, d2.negate())), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+    acc.addAssign(texture(extRT.texture, tslClamp(rtUv.add(vec2(d2.negate(), d2.negate())), vec2(0.001), vec2(0.999))).rgb.mul(0.0525));
+
+    return acc.mul(inExt);
   })();
   const meshBuildings = new THREE.Mesh(new THREE.PlaneGeometry(w1, h1), matBuildings);
   meshBuildings.position.z = -8.0;
@@ -1663,12 +1802,12 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const inWin = smoothstep(0.30, 0.26, p.x).mul(smoothstep(0.52, 0.56, p.y));
 
     // Henyey-Greenstein-inspired directional backlight cones from Streetlamp SL_MAIN, Traffic Signal & Lit Windows
-    const slUv = vec2(132.0 / 2720.0, 1.0 - 297.0 / 1530.0);
+    const slUv = vec2(131.0 / 2720.0, 1.0 - 301.0 / 1530.0);
     const slDist = length(vec2(p.x.sub(slUv.x).mul(ASPECT), p.y.sub(slUv.y)));
     const slScatter = exp(slDist.mul(-13.0)).mul(0.72).add(exp(slDist.mul(-4.4)).mul(0.18))
       .mul(uStreetLampOn).mul(uExtEmitBoost);
 
-    const tfUv = vec2(48.0 / 2720.0, 1.0 - 388.0 / 1530.0);
+    const tfUv = vec2(50.0 / 2720.0, 1.0 - 389.0 / 1530.0);
     const tfDist = length(vec2(p.x.sub(tfUv.x).mul(ASPECT), p.y.sub(tfUv.y)));
     const tfScatter = exp(tfDist.mul(-14.5)).mul(0.32).mul(uSlTrafPower).mul(uExtEmitBoost);
 
@@ -1832,7 +1971,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const eUv = vec2(tslClamp(uPx.div(768.0), 0.0, 1.0), tslClamp(float(1.0).sub(vPx.div(768.0)), 0.0, 1.0));
     const winGlow = texture(extSpillTex, eUv).rgb.mul(uExtEmitBoost);
 
-    const slUv = vec2(132.0 / 2720.0, 1.0 - 297.0 / 1530.0);
+    const slUv = vec2(131.0 / 2720.0, 1.0 - 301.0 / 1530.0);
     const slDist = length(vec2(texUv.x.sub(slUv.x).mul(ASPECT), texUv.y.sub(slUv.y)));
     const slLight = exp(slDist.mul(-9.5)).mul(uStreetLampOn).mul(uExtEmitBoost).mul(1.05);
 
@@ -1995,7 +2134,10 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const mat = texture(texMaterial, p);
     const rough = mat.r;
     const specF0 = mat.g;
-    const frameMask = mat.b; // 1.0 on wooden window frame/mullion/jamb/sill
+    const aoM = texture(texIntAoMasks, p);
+    const contactAO = aoM.r;    // Photo + geometric contact-seam occlusion (dark under bottles, glasses, shakers, copper pitcher!)
+    const glassTrans = aoM.g;   // Lower-shelf clear glass tumblers (suppresses opaque diffuse so glass stays translucent!)
+    const frameMask = aoM.b;    // 1.0 on wooden window frame/mullion/jamb/sill
 
     // 1) Exact NB3 Additive-Safe Decomposition: P === RoomFill + L_day_eff + C_lamps_full (0/255 error at midday 100%!)
     const dimL = min(filamentColor(uKL).sub(1.0), vec3(0.0));
@@ -2021,23 +2163,21 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const L_day_eff = min(L_day, P_no_lamps);
     const RoomFill = max(P_no_lamps.sub(L_day_eff), vec3(0.0));
 
-    // 2) True Near-Pitch-Black Floor + Separable Off-Screen Ceiling Room Light Indirect Fill
+    // 2) True Near-Pitch-Black Floor + Sharp Photographic RoomFill Primary Ambient (Item 5 Fix!)
+    //    Restores native 2720x1530 photographic RoomFill (powered by frequency-preserved A_off_sharp!)
+    //    as the primary room light at night instead of v6's 14% cut + hazy CGI ceiling-light replacement.
+    //    At 0% (OFF), drops smoothly to 0.00018 linear (near pitch-black sleep jazz!).
     const nearWinX = smoothstep(0.60, 0.12, p.x);
     const faceWindow = tslClamp(dot(N, normalize(vec3(-0.75, 0.55, 0.35))), 0.0, 1.0);
-    // Ultra-deep near-pitch-black floor when ALL lights (pendants + off-screen ceiling light + exterior) are OFF:
-    // Deep shelves -> ~0.00022 linear (0-1/255 sRGB); window-facing foreground edges -> ~0.0017 linear (4-5/255 sRGB)!
-    const skyLeakFloor = float(0.00022).add(nearWinX.mul(float(0.00045).add(faceWindow.mul(0.0011))));
+    const skyLeakFloor = float(0.00018).add(nearWinX.mul(float(0.00038).add(faceWindow.mul(0.00095))));
     const ceilLevel = tslClamp(uRoomAmbient, 0.0, 1.25);
-    const ceilPow = pow(ceilLevel, float(1.45));
-    // At Night, RoomFill contributes ONLY subtle indirect bounce (~14%) when Ceiling Light is ON,
-    // while the REAL 3D Off-Screen Ceiling Light (section 4b below) provides primary directional relighting + shadows + GGX!
-    const nightRoomScale = mix(skyLeakFloor, float(0.14), ceilPow);
-    // At Midday (uNightness = 0) and Ceiling Light = 1.0, dayRoomScale === 1.000 EXACTLY (0/255 error vs sunny_original!)
+    const nightRoomScale = mix(skyLeakFloor, float(0.86), pow(ceilLevel, float(1.38)));
+    // At Midday (uNightness = 0) and Room Ambient = 1.0, dayRoomScale === 1.000 EXACTLY (0/255 error vs sunny_original!)
     const dayRoomScale = mix(float(0.06), float(1.0), pow(ceilLevel, float(0.92)));
     const roomMul = mix(dayRoomScale, nightRoomScale, uNightness);
     const roomTint = mix(
       vec3(1.0),
-      mix(vec3(0.58, 0.72, 1.02), vec3(1.04, 0.84, 0.62), smoothstep(0.0, 0.35, ceilLevel)),
+      mix(vec3(0.62, 0.74, 1.02), vec3(1.02, 0.94, 0.84), smoothstep(0.0, 0.35, ceilLevel)),
       uNightness
     );
 
@@ -2045,13 +2185,14 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const dayFloorScale = min(dayScale, vec3(1.0));
     const boostDay = max(dayScale.sub(1.0), vec3(0.0));
 
-    // Combine indirect RoomFill + Window Daylight + Individual Pendants/Globe
-    const D = RoomFill.mul(roomMul).mul(roomTint)
+    // Combine sharp photographic RoomFill + Window Daylight + Individual Pendants/Globe
+    const roomTerm = RoomFill.mul(roomMul).mul(roomTint).toVar();
+    const D = roomTerm
       .add(L_day_eff.mul(dayFloorScale))
       .add(C_lamps)
       .toVar();
 
-    // Reversible Reinhard HDR boost for k > 1 or boosted golden daylight
+    // Reversible Reinhard HDR boost strictly when k > 1 or boosted golden daylight
     const boostL = max(uKL.sub(1.0), 0.0);
     const boostC = max(uKC.sub(1.0), 0.0);
     const boostR = max(uKR.sub(1.0), 0.0);
@@ -2073,8 +2214,8 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const goldenBeam = uGolden.mul(float(1.0).sub(uOvercast.mul(0.75))).mul(nearWinX).mul(faceWindow).mul(nonFrame);
     D.addAssign(D.mul(vec3(0.92, 0.36, 0.06)).mul(goldenBeam).mul(0.52));
 
-    // Ultra-subtle cool night-sky rim near window (30x dimmer than v5 -> near pitch-black when all lights OFF!)
-    const moonRim = uNightness.mul(nearWinX).mul(faceWindow).mul(nonFrame).mul(0.0009);
+    // Ultra-subtle cool night-sky rim near window (near pitch-black when all lights OFF!)
+    const moonRim = uNightness.mul(nearWinX).mul(faceWindow).mul(nonFrame).mul(0.0008);
     D.addAssign(vec3(0.28, 0.44, 0.82).mul(moonRim));
 
     // 4) Calibrated 3D Position Reconstruction for Interior Pixel (Depth + Pinhole Camera)
@@ -2085,27 +2226,30 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       zInt.negate()
     );
     const Vint = normalize(Pint.negate());
-    // Physically grounded unlit surface albedo (so dark rooms come alive with authentic color & texture under real 3D lights!)
-    const albedoEst = pow(max(mix(P_no_lamps, P, float(0.26)), vec3(0.018)), vec3(0.88));
+    // v7 CONSULT.md FIX (Items 3 & 5): Removed vec3(0.018) gray fog floor & pow(0.88) gamma lift!
+    // Pure linear unlit albedo preserves deep black contact shadows & crisp bottle label micro-contrast!
+    const albedoEst = max(mix(P_no_lamps, P, float(0.32)), vec3(0.001));
+    const glassDiffKeep = float(1.0).sub(glassTrans.mul(0.82)); // Clear tumblers stay translucent glass, never opaque clay!
 
-    // 4b) REAL 3D OFF-SCREEN CEILING ROOM LIGHT (Depth + Normal + 14-Step Contact Shadows + GGX Specular!)
-    //     Active whenever off-screen Ceiling Room Light is ON during dusk/night/evening (0 at midday 12:30 -> exact photo fidelity!).
-    //     When Ceiling Room Light = 0%, this contribution is identically 0.0 -> pitch-black room!
-    const ceilRealMix = tslClamp(smoothstep(0.0, 0.72, uNightness).add(uGolden.mul(0.18)), 0.0, 1.0);
+    // 4b) RESTRAINED, CONTACT-AO-PROTECTED 3D CEILING DIRECTIONAL SCULPTING (Items 3 & 5 Fix!)
+    //     - ZERO bleed during Daytime/Sunset (removed v6's +uGolden*0.18!)
+    //     - Quadratic near-contact 14-step raymarch t = ((i+0.5)/14)^2 captures 0.5cm..3cm micro contact shadows!
+    //     - Multiplied by photo+geometry contactAO & glassDiffKeep so bottles/shakers/copper pitcher NEVER float!
+    //     - Highlight-only softShoulder preserves 100% of midtone photographic bottle-label sharpness (ZERO haze!)
+    const ceilRealMix = smoothstep(0.18, 0.85, uNightness);
     const ceilPower = ceilLevel.mul(ceilRealMix);
     If(ceilPower.greaterThan(0.005), () => {
-      // Off-screen recessed ceiling downlight fixture above & slightly center-left of the bar counter
       const Pceil = vec3(-0.24, 1.85, -2.10);
       const toCeil = Pceil.sub(Pint);
       const distCeil = length(toCeil);
       const Lceil = toCeil.div(max(distCeil, float(0.15)));
 
-      // 14-step 3D depth-map contact shadow raymarch upward toward the off-screen ceiling fixture!
-      // Pendant domes, upper bottle shelves, liquor bottles & shakers cast real downward contact shadows!
+      // 14-step QUADRATIC near-contact depth shadow raymarch (t = ((i+0.5)/14)^2 -> samples 0.25cm..3cm first!)
       const ceilShad = float(1.0).toVar();
       const cMarch = toCeil.mul(min(float(1.0), float(1.85).div(max(distCeil, float(0.2)))));
       Loop(14, ({ i }) => {
-        const t = float(i).add(1.0).div(14.0);
+        const uStep = float(i).add(0.5).div(14.0);
+        const t = uStep.mul(uStep);
         const S3d = Pint.add(cMarch.mul(t));
         const sRayZ = max(S3d.z.negate(), float(0.25));
         const sUv = vec2(
@@ -2120,38 +2264,40 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
           const sampleDRaw = texture(texDepthMasks, sUv).r;
           const sceneZ = float(1.35).div(float(0.12).add(max(sampleDRaw, float(0.18)).mul(0.88)));
           const dz = sRayZ.sub(sceneZ);
-          const hit = smoothstep(0.042, 0.15, dz).mul(smoothstep(0.92, 0.30, dz));
+          const nearT = smoothstep(0.0, 0.25, t);
+          const dzLo = mix(float(0.012), float(0.038), nearT);
+          const dzHi = mix(float(0.065), float(0.145), nearT);
+          const hit = smoothstep(dzLo, dzHi, dz).mul(smoothstep(0.90, 0.28, dz));
           const endFade = smoothstep(1.0, 0.80, t);
-          ceilShad.mulAssign(float(1.0).sub(hit.mul(0.32).mul(endFade)));
+          ceilShad.mulAssign(float(1.0).sub(hit.mul(0.30).mul(endFade)));
         });
       });
 
-      // Warm bar-ceiling tungsten dimming curve + recessed ceiling downlight cone
-      const ceilWarm = filamentColor(tslClamp(ceilLevel, 0.0, 1.0));
-      const ceilCol = vec3(1.0, 0.80, 0.56).mul(ceilWarm).mul(ceilPower);
-      const ceilSpot = smoothstep(0.05, 0.68, Lceil.y);
-      const attCeil = float(1.0).div(distCeil.mul(distCeil).mul(0.22).add(0.52));
-      const ndlCeil = max(dot(N, Lceil), 0.0);
-      const wrapCeil = max(dot(N, Lceil).add(0.14).div(1.14), 0.0).mul(0.14);
-      const ceilMask = float(1.0).sub(frameMask.mul(0.55));
+      // Gently sculpt photographic RoomFill with genuine 3D downward shelf/pendant/bottle shadows (zero haze!)
+      const shadSculpt = mix(float(1.0), float(0.68).add(ceilShad.mul(0.32)), tslClamp(ceilPower, 0.0, 1.0).mul(0.75));
+      D.subAssign(roomTerm.mul(float(1.0).sub(shadSculpt)));
 
-      const ceilDiff = albedoEst.mul(ceilCol).mul(ndlCeil.add(wrapCeil)).mul(attCeil).mul(ceilSpot).mul(ceilShad).mul(ceilMask).mul(1.12);
-      const ceilSpec = ceilCol.mul(ggxSpec(N, Vint, Lceil, rough, specF0)).mul(attCeil).mul(ceilSpot).mul(ceilShad).mul(ceilMask).mul(0.85);
-      const ceilHdr = reinhardInv(D).add(ceilDiff).add(ceilSpec);
-      D.assign(reinhardFwd(ceilHdr));
+      // Subtle, crisp Contact-AO-protected directional highlight accent (no flat wrapCeil fog, no midtone compression!)
+      const ceilWarm = filamentColor(tslClamp(ceilLevel, 0.0, 1.0));
+      const ceilCol = vec3(1.0, 0.84, 0.64).mul(ceilWarm).mul(ceilPower);
+      const ceilSpot = smoothstep(0.08, 0.72, Lceil.y);
+      const attCeil = float(1.0).div(distCeil.mul(distCeil).mul(0.24).add(0.58));
+      const ndlCeil = max(dot(N, Lceil), 0.0);
+      const ceilMask = float(1.0).sub(frameMask.mul(0.65));
+
+      const ceilDiff = albedoEst.mul(ceilCol).mul(ndlCeil).mul(attCeil).mul(ceilSpot).mul(ceilShad).mul(contactAO).mul(glassDiffKeep).mul(ceilMask).mul(0.22);
+      const ceilSpec = ceilCol.mul(ggxSpec(N, Vint, Lceil, rough, specF0)).mul(attCeil).mul(ceilSpot).mul(ceilShad).mul(contactAO).mul(ceilMask).mul(0.30);
+      D.assign(softShoulder(D.add(ceilDiff).add(ceilSpec)));
     });
 
     // 5) LIVE 3D EXTERIOR LIGHT SPILL ENTERING THE INTERIOR (from SL_MAIN, SL_TRAF & Lit Building Windows!)
-    //    Uses 3D distance, surface normal N, GGX counter specular, and 8-step depth shadow march toward window!
     const spillStrength = max(max(uExtIntSpill.r, uExtIntSpill.g), uExtIntSpill.b);
     If(spillStrength.greaterThan(0.005), () => {
-      // 3D Window Portal Emitter centered in the window opening
       const Pwin = vec3(-1.32, 0.58, -3.15);
       const toWin = Pwin.sub(Pint);
       const distWin = length(toWin);
       const Lwin = toWin.div(max(distWin, float(0.20)));
 
-      // 8-step depth contact shadow march from interior surface toward window opening
       const winShad = float(1.0).toVar();
       const winUv = vec2(0.13, 0.74);
       const uvStep = winUv.sub(p).mul(0.075);
@@ -2166,27 +2312,24 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         winShad.mulAssign(float(1.0).sub(occ.mul(0.14)));
       });
 
-      // Physically localized window spill: deep shelves stay pitch-black, while plant, sill, left counter & nearest stool catch warm glow!
       const winReach = smoothstep(0.62, 0.10, p.x);
       const attWin = float(1.0).div(distWin.mul(distWin).mul(2.05).add(0.58)).mul(winReach);
-      const ndlWin = max(dot(N, Lwin), 0.0).add(0.025);
+      const ndlWin = max(dot(N, Lwin), 0.0).add(0.02);
       const spillMask = float(1.0).sub(frameMask.mul(0.86));
-      const extDiff = albedoEst.mul(uExtIntSpill).mul(ndlWin).mul(attWin).mul(winShad).mul(spillMask).mul(0.26);
-      const extSpec = uExtIntSpill.mul(ggxSpec(N, Vint, Lwin, rough, specF0)).mul(attWin).mul(winShad).mul(spillMask).mul(0.32);
-      const extHdr = reinhardInv(D).add(extDiff).add(extSpec);
-      D.assign(reinhardFwd(extHdr));
+      const extDiff = albedoEst.mul(uExtIntSpill).mul(ndlWin).mul(attWin).mul(winShad).mul(contactAO).mul(glassDiffKeep).mul(spillMask).mul(0.26);
+      const extSpec = uExtIntSpill.mul(ggxSpec(N, Vint, Lwin, rough, specF0)).mul(attWin).mul(winShad).mul(contactAO).mul(spillMask).mul(0.30);
+      D.assign(softShoulder(D.add(extDiff).add(extSpec)));
     });
 
-    // 6) Exact Mathematical Background Color Decontamination along soft-bokeh plant leaves & frame AA boundary
-    //    Active all the way down to alpha=0 (outermost bokeh fringe!) so ZERO bright daytime outline ever remains!
-    const inSemiEdge = smoothstep(0.99, 0.72, alphaInt).mul(uRelightBlend);
+    // 6) Exact Mathematical Background Color Decontamination along NB3 optical-bokeh plant leaves & frame AA boundary
+    //    Uses true DoF-matched NB3 exterior_clean background B_orig -> zero daytime white rim & zero dark cutout!
+    const inSemiEdge = smoothstep(0.99, 0.65, alphaInt).mul(uRelightBlend);
     If(inSemiEdge.greaterThan(0.005).and(alphaInt.greaterThan(0.002)), () => {
       const P_unpre = P.sub(B_orig.mul(float(1.0).sub(alphaInt))).div(max(alphaInt, float(0.28)));
-      const leafSafeFloor = min(P.mul(0.32), vec3(0.032, 0.028, 0.014));
+      const leafSafeFloor = min(P.mul(0.22), vec3(0.020, 0.018, 0.008));
       const F_est = tslClamp(max(P_unpre, leafSafeFloor), vec3(0.0), vec3(1.0));
-      // On outermost very low-alpha bokeh fringes (alpha < 0.28), blend smoothly toward dark foliage core to kill any residual white wall bleed!
-      const F_clean = mix(leafSafeFloor, F_est, smoothstep(0.04, 0.30, alphaInt));
-      const decontamRatio = tslClamp(F_clean.div(max(P, vec3(0.006))), vec3(0.10), vec3(1.05));
+      const F_clean = mix(leafSafeFloor, F_est, smoothstep(0.08, 0.42, alphaInt));
+      const decontamRatio = tslClamp(F_clean.div(max(P, vec3(0.005))), vec3(0.06), vec3(1.03));
       D.assign(mix(D, D.mul(decontamRatio), inSemiEdge));
     });
 
@@ -2356,11 +2499,12 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       const distOrb = length(toOrb);
       const Lorb = toOrb.div(max(distOrb, float(0.04)));
 
-      // 18-step 3D depth-map contact shadow raymarch (exact KANA spec!)
+      // 18-step QUADRATIC near-contact 3D depth-map contact shadow raymarch (t = ((i+0.5)/18)^2 -> catches 0.5cm..3cm base contact!)
       const orbShad = float(1.0).toVar();
       const marchVec = toOrb.mul(min(float(1.0), float(2.2).div(max(distOrb, float(0.1)))));
       Loop(18, ({ i }) => {
-        const t = float(i).add(1.0).div(18.0);
+        const uStep = float(i).add(0.5).div(18.0);
+        const t = uStep.mul(uStep);
         const S3d = Pint.add(marchVec.mul(t));
         const sRayZ = max(S3d.z.negate(), float(0.25));
         const sUv = vec2(
@@ -2375,26 +2519,29 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
           const sampleDRaw = texture(texDepthMasks, sUv).r;
           const sceneZ = float(1.35).div(float(0.12).add(max(sampleDRaw, float(0.18)).mul(0.88)));
           const dz = sRayZ.sub(sceneZ);
-          // Positive dz means a foreground object (bottle, stool, shaker, pendant) sits between pixel & orb!
-          const hit = smoothstep(0.038, 0.135, dz).mul(smoothstep(0.88, 0.28, dz));
+          const nearT = smoothstep(0.0, 0.22, t);
+          const dzLo = mix(float(0.012), float(0.036), nearT);
+          const dzHi = mix(float(0.065), float(0.135), nearT);
+          const hit = smoothstep(dzLo, dzHi, dz).mul(smoothstep(0.88, 0.28, dz));
           const endFade = smoothstep(1.0, 0.85, t);
-          orbShad.mulAssign(float(1.0).sub(hit.mul(0.38).mul(endFade)));
+          orbShad.mulAssign(float(1.0).sub(hit.mul(0.36).mul(endFade)));
         });
       });
 
       const attOrb = float(1.0).div(distOrb.mul(distOrb).mul(1.45).add(0.16));
       const ndlOrb = max(dot(N, Lorb), 0.0);
-      const wrapDiff = max(dot(N, Lorb).add(0.10).div(1.10), 0.0).mul(0.12);
+      const wrapDiff = max(dot(N, Lorb).add(0.10).div(1.10), 0.0).mul(0.08);
       const orbKeep = float(1.0).sub(recVinylSuppressOrb);
-      const orbDiff = albedoEst.mul(uOrbColor).mul(ndlOrb.add(wrapDiff)).mul(attOrb).mul(orbShad).mul(uOrbIntensity).mul(1.65).mul(orbKeep);
+      const orbDiff = albedoEst.mul(uOrbColor).mul(ndlOrb.add(wrapDiff)).mul(attOrb).mul(orbShad).mul(contactAO).mul(glassDiffKeep).mul(uOrbIntensity).mul(1.75).mul(orbKeep);
 
-      // Cook-Torrance GGX Specular on glossy bar counter, bottles, shakers, leather stools & copper pendants (vinyl uses anisotropic above!)
+      // Cook-Torrance GGX Specular on glossy bar counter, bottles, shakers, leather stools & copper pendants (Contact-AO protected!)
       const orbSpec = uOrbColor
         .mul(ggxSpec(N, Vint, Lorb, rough, specF0))
         .mul(attOrb)
         .mul(orbShad)
+        .mul(contactAO)
         .mul(uOrbIntensity)
-        .mul(1.38)
+        .mul(1.35)
         .mul(orbKeep);
 
       // KANA-style vertical reflection streak on the polished mahogany bar counter directly below the floating orb!
@@ -2402,7 +2549,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       const dxOrb = abs(p.x.sub(uOrbUv.x)).mul(ASPECT);
       const belowOrb = smoothstep(uOrbUv.y.add(0.02), uOrbUv.y.sub(0.06), p.y);
       const vDist = abs(p.y.sub(uOrbUv.y));
-      const counterStreak = exp(dxOrb.mul(-28.0)).mul(exp(vDist.mul(-3.2))).mul(isCounter).mul(belowOrb).mul(orbShad);
+      const counterStreak = exp(dxOrb.mul(-28.0)).mul(exp(vDist.mul(-3.2))).mul(isCounter).mul(belowOrb).mul(orbShad).mul(contactAO);
       const orbRefl = uOrbColor.mul(counterStreak).mul(uOrbIntensity).mul(0.55).mul(orbKeep);
 
       const orbHdr = reinhardInv(D).add(orbDiff).add(orbSpec).add(orbRefl);
@@ -2520,6 +2667,12 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     uRecAngle.value = recAngle;
     uRecSpeed.value = recSpeed;
 
+    // Pass 1: Render sharp exterior lighting & depth-ordered window/streetlight occlusion into offscreen 1024x1024 extRT
+    renderer.setRenderTarget(extRT);
+    renderer.render(extScene, extCamera);
+    renderer.setRenderTarget(null);
+
+    // Pass 2: Render main 5-layer scene (Layer 1 applies display-only shallow DoF strictly outside!)
     renderer.render(scene, camera);
   }
 
@@ -2536,6 +2689,9 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   function dispose() {
     stopLoop();
     extWinRenderer.onRedraw = null;
+    try {
+      extRT.dispose();
+    } catch {}
     for (const t of allTextures) {
       try {
         t.dispose();
@@ -2595,8 +2751,8 @@ async function main() {
 
   applyQueryParams();
 
-  // Load all 16 image assets once (shared across WebGPU, WebGL2, and Canvas 2D!)
-  const TOTAL_IMAGES = 16;
+  // Load all 20 image assets once (shared across WebGPU, WebGL2, and Canvas 2D!)
+  const TOTAL_IMAGES = 20;
   let loadedImages = 0;
   setLoadingStatus(`Loading textures (0/${TOTAL_IMAGES})…`);
   const loadImg = async (urlOrList) => {
@@ -2608,16 +2764,21 @@ async function main() {
 
   const vq = `?v=${APP_VERSION}`;
   const [
-    orig, intAlpha, extClean, depthMasks, normal, material, glassRefl,
+    orig, intAlpha, extClean, extHqClean, extHqDepthSky, extHqNormal,
+    depthMasks, normal, material, intAoMasks, glassRefl,
     lightL, lightC, lightR, lightG, lightBounce, lightDay,
     recDisc, recSpec, recMasks,
   ] = await Promise.all([
     loadImg([`./assets/sunny_original.jpg${vq}`, `./sunny_original.jpg${vq}`]),
     loadImg(`./assets/interior_alpha.png${vq}`),
     loadImg(`./assets/exterior_clean.jpg${vq}`),
+    loadImg(`./assets/exterior_hq_clean.jpg${vq}`),
+    loadImg(`./assets/exterior_hq_depth_sky.png${vq}`),
+    loadImg(`./assets/exterior_hq_normal.png${vq}`),
     loadImg(`./assets/depth_masks.png${vq}`),
     loadImg(`./assets/normal.png${vq}`),
     loadImg(`./assets/material_map.png${vq}`),
+    loadImg(`./assets/interior_ao_masks.png${vq}`),
     loadImg(`./assets/window_glass_refl.png${vq}`),
     loadImg(`./assets/light_left.png${vq}`),
     loadImg(`./assets/light_center.png${vq}`),
@@ -2631,12 +2792,13 @@ async function main() {
   ]);
 
   const images = {
-    orig, intAlpha, extClean, depthMasks, normal, material, glassRefl,
+    orig, intAlpha, extClean, extHqClean, extHqDepthSky, extHqNormal,
+    depthMasks, normal, material, intAoMasks, glassRefl,
     lightL, lightC, lightR, lightG, lightBounce, lightDay,
     recDisc, recSpec, recMasks,
   };
 
-  const sampleDepthAtUv = createCpuDepthSampler(depthMasks);
+  const sampleDepthAtUv = createCpuDepthSampler(depthMasks, intAlpha);
   const extWinRenderer = new ExteriorWindowRenderer(extData);
 
   function updateOrbTargetFromUv(u, v) {
