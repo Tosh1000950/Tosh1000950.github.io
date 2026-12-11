@@ -1,0 +1,26 @@
+@KanaWorks_AI (2131000003745517953)  [likes=1, reposts=0, replies=0, bookmarks=0, Thu Dec 10 12:16]
+    @aiclass_g2 本当にそう思います！特に「ほかは何も変えずに、この灯りだけ消して」が通るのが大きくて、生成した1枚が"分解できる素材"になるのが面白いところです。こちらこそいつもありがとうございます☺️
+
+@KanaWorks_AI (2131001201873567790)  [likes=1, reposts=0, replies=1, bookmarks=0, Thu Dec 10 12:20]
+    @hajimeseike 「スイッチがついた」って表現、まさにそれです！ありがとうございます🙌 試すときは、編集のたびに全体が3〜5%暗くなる点だけ注意してください。そこを補正しないと、差分に余計な光が残ってしまいます。結果楽しみにしてます！
+
+@KanaWorks_AI (2131001041282060626)  [likes=0, reposts=0, replies=0, bookmarks=0, Thu Dec 10 12:20]
+    @blueice49810906 ありがとうございます！雨は逆光の粒だけ光るようにしているので、そこが映画っぽさにつながっているのかもしれません🌧️
+
+@KanaWorks_AI (2131001733698711893)  [likes=0, reposts=0, replies=1, bookmarks=0, Thu Dec 10 12:23]
+    @hanlin775125 对！分镜阶段一张图就能试好几种布光，开关、亮度、色温都能实时调，比反复重新生成快多了💡
+
+@KanaWorks_AI (2130999800636289252)  [likes=1, reposts=0, replies=1, bookmarks=0, Thu Dec 10 12:15]
+    @somei_AIcreater ぜひ！最初は「灯りの分解」（差分を取るところ）から試すのがおすすめです。位置合わせと明るさの補正さえ合えば、あとはかなりスムーズです☺️
+
+@KanaWorks_AI (2131001094671364266)  [likes=2, reposts=0, replies=0, bookmarks=1, Thu Dec 10 12:20]
+    @yabaishimarisu まさにそこがポイントです！同じチャットで続けて頼むと、少しずつ絵がずれていくんですよね。毎回同じ地点から分岐すれば、どの画像も「元画像との差分1つだけ」になるので、あとで素直に合成できます。
+
+@KanaWorks_AI (2131000249946865975)  [likes=0, reposts=0, replies=0, bookmarks=0, Thu Dec 10 12:17]
+    @103kunnn ありがとうございます！深度マップと法線マップがあれば、写真1枚でもかなり"3Dっぽく"扱えるんですよね。WebGPUのおかげでブラウザでもサクサク動きます
+
+@KanaWorks_AI (2131001592195551697)  [likes=0, reposts=0, replies=1, bookmarks=0, Thu Dec 10 12:22]
+    @CY160909 思路是我出的，其他大部分是 Claude Code 做的😂 从方案、实现到导出视频都是它负责的，这份技术笔记也是把实际做的时候踩过的坑整理出来的，所以细节比较多。
+
+@KanaWorks_AI (2131000332822184256)  [likes=0, reposts=0, replies=0, bookmarks=0, Thu Dec 10 12:17]
+    @suteraclaude ありがとうございます！Claude Codeでここまで作れるの、本当にわくわくしますよね✨
