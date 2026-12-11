@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Jazz Bar Real-Time Relighting (NB3 + WebGPU / WebGL2 / Canvas 2D)</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css?v=20261211-5" />
+  <link rel="stylesheet" href="./styles.css?v=20261211-6" />
 </head>
 <body>
   <div id="stage-wrap">
@@ -94,24 +94,24 @@
         </div>
       </section>
 
-      <!-- Room Ambient Light (Separable Step Control for Sleep Jazz / Moody Bar) -->
+      <!-- Off-Screen 3D Ceiling Room Light (Real Depth+Normal+Shadow Light; OFF = Near Pitch Black) -->
       <section class="card">
         <div class="card-title">
-          <span>室内ベース照明 (Room Ambient)</span>
+          <span>天井ルームライト (Off-Screen 3D Light)</span>
           <span id="ambient-readout" class="mono small">100%</span>
         </div>
         <div class="step-row" id="ambient-steps">
-          <button class="step-btn" data-ambient="0" title="極暗・睡眠ジャズ向け（窓外の微光のみ）">極暗</button>
+          <button class="step-btn" data-ambient="0" title="天井灯OFF（全消灯でほぼ真っ暗）">OFF</button>
           <button class="step-btn" data-ambient="0.20" title="微暗・深夜バー">微暗</button>
           <button class="step-btn" data-ambient="0.45" title="薄暗・ムーディー">薄暗</button>
           <button class="step-btn" data-ambient="0.75" title="標準・落ち着いた店内">標準</button>
-          <button class="step-btn active" data-ambient="1.0" title="明るめ（元写真ベース）">100%</button>
+          <button class="step-btn active" data-ambient="1.0" title="100%（フル点灯）">100%</button>
         </div>
         <div class="slider-row">
           <label for="ambient-slider">照度</label>
           <input id="ambient-slider" type="range" min="0" max="1.2" step="0.01" value="1.0" />
         </div>
-        <p class="note">※ ペンダント灯・窓外光と独立して室内環境光を極暗（窓外漏れ光のみ）まで段階調光できます。</p>
+        <p class="note">※ 画面外天井の3D光源（深度＋法線＋14段コンタクトシャドウ＋GGX反射）。全消灯時はほぼ真っ暗になります。</p>
       </section>
 
       <!-- Interior Pendant & Globe Lights -->
@@ -187,7 +187,7 @@
   <!-- Pre-module inline boot guard: catches module load/syntax errors before app.js starts and guarantees name + message + stack first line (never "undefined") -->
   <script>
     (function () {
-      var EXPECTED_VERSION = "20261211-5";
+      var EXPECTED_VERSION = "20261211-6";
       window.__JAZZBAR_EXPECTED_VERSION__ = EXPECTED_VERSION;
 
       function sanitizeText(val, fallback) {
@@ -308,8 +308,8 @@
   <script
     id="app-module-script"
     type="module"
-    src="./app.js?v=20261211-5"
-    onerror="window.__JAZZBAR_SHOW_BOOT_ERROR__ && window.__JAZZBAR_SHOW_BOOT_ERROR__(new Error('Failed to load ./app.js?v=20261211-5'), 'スクリプト読込エラー (Script Load Error)', 'at index.html:<script src=./app.js?v=20261211-5>')"
+    src="./app.js?v=20261211-6"
+    onerror="window.__JAZZBAR_SHOW_BOOT_ERROR__ && window.__JAZZBAR_SHOW_BOOT_ERROR__(new Error('Failed to load ./app.js?v=20261211-6'), 'スクリプト読込エラー (Script Load Error)', 'at index.html:<script src=./app.js?v=20261211-6>')"
   ></script>
 </body>
 </html>

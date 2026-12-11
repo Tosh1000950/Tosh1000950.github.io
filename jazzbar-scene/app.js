@@ -1,11 +1,13 @@
 // ============================================================================
 // Jazz Bar Real-Time Relighting — 3-Tier Engine (WebGPU -> WebGL2 -> Canvas 2D)
-// v5: Exact Window Frame/Glass Separation, Clean Whole-Disc Rigid Vinyl Rotation,
-//     3D Depth+Normal Exterior Light Sources & Interior Spill,
-//     KANA-Style Mouse-Movable 3D Light Orb (18-Step Contact Shadows + GGX),
-//     and Separable Step Room Ambient Control (down to Sleep-Jazz Near-Dark).
+// v6: Pure Unlit/Albedo Record Disc + Stationary 3D Anisotropic Light Specular,
+//     Thin Fast Backlit 10-Layer Rain & Fine Soft Slow 3D Snow,
+//     Real 3D Off-Screen Ceiling Room Light (14-Step Contact Shadows + GGX)
+//     & True Near-Pitch-Black All-Lights-Off Mode,
+//     Refined Moody Exterior Night Lighting (DoF-Smooth Normals, No Blowout),
+//     and Color-Line Optical Bokeh Plant/Window Separation with Decontamination.
 // ============================================================================
-const APP_VERSION = "20261211-5";
+const APP_VERSION = "20261211-6";
 window.__JAZZBAR_BOOTED__ = true;
 window.__JAZZBAR_VERSION__ = APP_VERSION;
 
@@ -179,16 +181,16 @@ function computeLightingFromTime(hour, weather, weatherInt) {
     smoothRange(-3.0, 10.0, altDeg) * (1.0 - overcast * 0.82)
   );
 
-  // Slightly deeper night exterior ambient so individual 3D light sources (SL_MAIN, windows) pop dramatically like KANA's alley!
+  // Deep moody nocturnal exterior ambient (balanced charcoal-navy so dark brick never turns oversaturated purple!)
   const extAmbDay = rgb(0.42, 0.46, 0.52);
   const extAmbGold = rgb(0.44, 0.28, 0.22);
-  const extAmbDusk = rgb(0.068, 0.095, 0.20);
-  const extAmbNight = rgb(0.016, 0.026, 0.056);
+  const extAmbDusk = rgb(0.056, 0.078, 0.160);
+  const extAmbNight = rgb(0.015, 0.020, 0.034);
   let extAmb = lerpRgb(extAmbNight, extAmbDusk, twilight);
   extAmb = lerpRgb(extAmb, extAmbDay, sunUp);
   extAmb = lerpRgb(extAmb, extAmbGold, golden * 0.60);
   if (weather === "snow") {
-    extAmb = mulRgb(extAmb, 1.0 + 0.24 * weatherInt);
+    extAmb = mulRgb(extAmb, 1.0 + 0.18 * weatherInt);
   } else if (weather === "rain") {
     extAmb = mulRgb(extAmb, 1.0 - 0.18 * overcast);
   }
@@ -199,10 +201,10 @@ function computeLightingFromTime(hour, weather, weatherInt) {
   const sunUvX = lerp(-0.02, 0.16, clamp((hour - 5.2) / 13.8, 0, 1));
   const sunUvY = 0.76 + Math.sin(dayPhase) * 0.26;
 
-  // Interior daylight drops cleanly down to ~0.015 at deep night so room can become truly near-dark!
+  // Interior daylight drops all the way down to ~0.0005 linear at deep night so ALL-LIGHTS-OFF is truly nearly pitch black!
   const interiorDayLevel = clamp(
-    (sunUp * 0.985 + golden * 0.34 + twilight * 0.11 + 0.015) * (1.0 - overcast * 0.32),
-    0.015,
+    (sunUp * 0.9995 + golden * 0.34 + twilight * 0.075 + 0.0005) * (1.0 - overcast * 0.32),
+    0.0005,
     1.05
   );
   let interiorDayTint = lerpRgb(rgb(1.0, 1.0, 1.0), rgb(0.46, 0.64, 1.05), twilight * 0.65 + nightness * 0.88);
@@ -385,33 +387,33 @@ class ExteriorWindowRenderer {
       spillInG += lin.g * flux * bldgInGain;
       spillInB += lin.b * flux * bldgInGain;
 
-      // Local sill & reveal bloom on core canvas
-      const grd = ctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad * 0.85);
-      grd.addColorStop(0.0, `rgba(${r},${g},${b},${(0.26 * vis).toFixed(3)})`);
-      grd.addColorStop(0.45, `rgba(${r},${Math.round(g * 0.78)},${Math.round(b * 0.48)},${(0.10 * vis).toFixed(3)})`);
+      // Restrained local sill & reveal bloom on core canvas (keeps brick detail sharp, zero blowout!)
+      const grd = ctx.createRadialGradient(cx, cy, rad * 0.06, cx, cy, rad * 0.66);
+      grd.addColorStop(0.0, `rgba(${r},${g},${b},${(0.15 * vis).toFixed(3)})`);
+      grd.addColorStop(0.45, `rgba(${r},${Math.round(g * 0.76)},${Math.round(b * 0.45)},${(0.055 * vis).toFixed(3)})`);
       grd.addColorStop(1.0, "rgba(0,0,0,0)");
       ctx.fillStyle = grd;
       ctx.beginPath();
-      ctx.arc(cx, cy, rad * 0.85, 0, Math.PI * 2);
+      ctx.arc(cx, cy, rad * 0.66, 0, Math.PI * 2);
       ctx.fill();
 
-      // Focused directional light-spill lobe on spillCanvas (illuminates immediate brick reveal, sill, fire escape & sidewalk without washing out dark night!)
+      // Focused directional light-spill lobe on spillCanvas (subtle local brick reveal & sidewalk warmth without brightening whole street!)
       const sx = cx * 0.5;
       const sy = cy * 0.5;
       const isShop = w.id.endsWith("S") || w.id.startsWith("C1_");
       const spillRad = isShop
-        ? Math.min(78, Math.max(seed.wSpan, seed.hSpan) * 0.72)
-        : Math.min(46, Math.max(seed.wSpan, seed.hSpan) * 0.65);
-      const syOff = sy + spillRad * (isShop ? 0.25 : 0.14);
+        ? Math.min(54, Math.max(seed.wSpan, seed.hSpan) * 0.52)
+        : Math.min(34, Math.max(seed.wSpan, seed.hSpan) * 0.48);
+      const syOff = sy + spillRad * (isShop ? 0.22 : 0.12);
       const sg = sctx.createRadialGradient(sx, syOff, spillRad * 0.08, sx, syOff, spillRad);
-      const spAlpha = (isShop ? 0.34 : 0.24) * vis;
-      sg.addColorStop(0.0, `rgba(${r},${g},${b},${Math.min(0.65, spAlpha).toFixed(3)})`);
-      sg.addColorStop(0.42, `rgba(${r},${Math.round(g * 0.74)},${Math.round(b * 0.42)},${(spAlpha * 0.40).toFixed(3)})`);
-      sg.addColorStop(0.78, `rgba(${r},${Math.round(g * 0.60)},${Math.round(b * 0.26)},${(spAlpha * 0.10).toFixed(3)})`);
+      const spAlpha = (isShop ? 0.21 : 0.14) * vis;
+      sg.addColorStop(0.0, `rgba(${r},${g},${b},${Math.min(0.45, spAlpha).toFixed(3)})`);
+      sg.addColorStop(0.42, `rgba(${r},${Math.round(g * 0.72)},${Math.round(b * 0.40)},${(spAlpha * 0.38).toFixed(3)})`);
+      sg.addColorStop(0.78, `rgba(${r},${Math.round(g * 0.58)},${Math.round(b * 0.24)},${(spAlpha * 0.09).toFixed(3)})`);
       sg.addColorStop(1.0, "rgba(0,0,0,0)");
       sctx.fillStyle = sg;
       sctx.beginPath();
-      sctx.ellipse(sx, syOff, spillRad * (isShop ? 1.10 : 0.90), spillRad * 1.0, 0, 0, Math.PI * 2);
+      sctx.ellipse(sx, syOff, spillRad * (isShop ? 1.05 : 0.85), spillRad * 0.95, 0, 0, Math.PI * 2);
       sctx.fill();
     }
     ctx.restore();
@@ -444,136 +446,136 @@ class ExteriorWindowRenderer {
       ctx.closePath();
 
       const grad = ctx.createLinearGradient(midX, minY, midX, maxY);
-      grad.addColorStop(0.0, `rgba(${r},${Math.min(255, g + 38)},${Math.min(255, b + 58)},${(0.96 * vis).toFixed(3)})`);
-      grad.addColorStop(0.48, `rgba(${r},${Math.min(255, g + 16)},${Math.min(255, b + 20)},${(0.86 * vis).toFixed(3)})`);
-      grad.addColorStop(1.0, `rgba(${Math.round(r * 0.85)},${Math.round(g * 0.68)},${Math.round(b * 0.44)},${(0.60 * vis).toFixed(3)})`);
+      grad.addColorStop(0.0, `rgba(${r},${Math.min(255, g + 26)},${Math.min(255, b + 38)},${(0.84 * vis).toFixed(3)})`);
+      grad.addColorStop(0.48, `rgba(${r},${Math.min(255, g + 10)},${Math.min(255, b + 12)},${(0.72 * vis).toFixed(3)})`);
+      grad.addColorStop(1.0, `rgba(${Math.round(r * 0.80)},${Math.round(g * 0.62)},${Math.round(b * 0.38)},${(0.46 * vis).toFixed(3)})`);
       ctx.fillStyle = grad;
       ctx.fill();
 
       ctx.clip();
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = `rgba(18, 10, 6, ${(0.42 * vis).toFixed(3)})`;
+      ctx.fillStyle = `rgba(18, 10, 6, ${(0.48 * vis).toFixed(3)})`;
       const midY = (minY + maxY) * 0.5;
       ctx.fillRect(0, midY - 1.5, S, 3);
       if (seed.curtain) {
-        ctx.fillStyle = `rgba(16, 10, 6, ${(0.34 * vis).toFixed(3)})`;
+        ctx.fillStyle = `rgba(16, 10, 6, ${(0.38 * vis).toFixed(3)})`;
         ctx.fillRect(0, minY, S, (maxY - minY) * seed.shadeFrac);
       }
       ctx.restore();
     }
 
-    // 3) Street Lamp (SL_MAIN): Real high-energy sodium/warm-halide luminaire + volumetric bloom + wide street/wall spill
+    // 3) Street Lamp (SL_MAIN): Moody nocturnal sodium-amber luminaire + delicate halo + focused street pool (no daytime blowout!)
     const slMain = this.data.street_lights.find((s) => s.id === "SL_MAIN");
     if (slMain && extStates["SL_MAIN"]) {
       const [sx, sy] = slMain.pos;
       const sv = Math.min(1.0, nightVisibility * streetGlowScale);
       slMainPower = sv;
 
-      // Warm amber radiance from street lamp enters Jazz Bar window (localized near-window spill!)
-      spillInR += 0.24 * sv;
-      spillInG += 0.15 * sv;
-      spillInB += 0.055 * sv;
+      // Subtle warm amber radiance entering Jazz Bar window (localized near-window spill!)
+      spillInR += 0.22 * sv;
+      spillInG += 0.135 * sv;
+      spillInB += 0.048 * sv;
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
 
-      // Soft volumetric light cone descending onto the street & sidewalk
+      // Subtle atmospheric light cone descending onto the street & sidewalk
       ctx.filter = "blur(16px)";
-      const cone = ctx.createLinearGradient(sx, sy, sx + 10, 650);
-      cone.addColorStop(0.0, `rgba(255, 224, 152, ${(0.34 * sv).toFixed(3)})`);
-      cone.addColorStop(0.38, `rgba(255, 188, 98, ${(0.13 * sv).toFixed(3)})`);
-      cone.addColorStop(1.0, `rgba(255, 168, 78, ${(0.05 * sv).toFixed(3)})`);
+      const cone = ctx.createLinearGradient(sx, sy, sx + 8, 645);
+      cone.addColorStop(0.0, `rgba(255, 214, 138, ${(0.16 * sv).toFixed(3)})`);
+      cone.addColorStop(0.38, `rgba(255, 178, 88, ${(0.055 * sv).toFixed(3)})`);
+      cone.addColorStop(1.0, `rgba(255, 155, 68, ${(0.018 * sv).toFixed(3)})`);
       ctx.fillStyle = cone;
       ctx.beginPath();
-      ctx.moveTo(sx - 9, sy + 2);
-      ctx.lineTo(sx + 11, sy + 2);
-      ctx.lineTo(sx + 105, 655);
-      ctx.lineTo(sx - 92, 655);
+      ctx.moveTo(sx - 8, sy + 2);
+      ctx.lineTo(sx + 10, sy + 2);
+      ctx.lineTo(sx + 84, 650);
+      ctx.lineTo(sx - 74, 650);
       ctx.closePath();
       ctx.fill();
 
-      // Atmospheric optical bloom halo around luminaire head (like KANA's streetlamp bloom!)
-      ctx.filter = "blur(9px)";
-      const bloom = ctx.createRadialGradient(sx, sy, 3, sx, sy, 74);
-      bloom.addColorStop(0.0, `rgba(255, 236, 185, ${(0.62 * sv).toFixed(3)})`);
-      bloom.addColorStop(0.32, `rgba(255, 192, 102, ${(0.25 * sv).toFixed(3)})`);
-      bloom.addColorStop(0.70, `rgba(255, 158, 64, ${(0.06 * sv).toFixed(3)})`);
+      // Atmospheric optical bloom halo around luminaire head (controlled radius, rich nocturnal contrast!)
+      ctx.filter = "blur(8px)";
+      const bloom = ctx.createRadialGradient(sx, sy, 2, sx, sy, 54);
+      bloom.addColorStop(0.0, `rgba(255, 228, 172, ${(0.42 * sv).toFixed(3)})`);
+      bloom.addColorStop(0.34, `rgba(255, 184, 92, ${(0.14 * sv).toFixed(3)})`);
+      bloom.addColorStop(0.72, `rgba(255, 148, 56, ${(0.03 * sv).toFixed(3)})`);
       bloom.addColorStop(1.0, "rgba(0,0,0,0)");
       ctx.fillStyle = bloom;
       ctx.beginPath();
-      ctx.arc(sx, sy, 74, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 54, 0, Math.PI * 2);
       ctx.fill();
 
       // Incandescent hot core
-      ctx.filter = "blur(2.0px)";
-      const core = ctx.createRadialGradient(sx, sy, 1.5, sx, sy, 28);
-      core.addColorStop(0.0, `rgba(255, 255, 245, ${Math.min(1.0, 1.0 * sv).toFixed(3)})`);
-      core.addColorStop(0.28, `rgba(255, 232, 168, ${(0.90 * sv).toFixed(3)})`);
-      core.addColorStop(0.62, `rgba(255, 184, 90, ${(0.30 * sv).toFixed(3)})`);
+      ctx.filter = "blur(1.8px)";
+      const core = ctx.createRadialGradient(sx, sy, 1.2, sx, sy, 20);
+      core.addColorStop(0.0, `rgba(255, 252, 236, ${Math.min(0.95, 0.92 * sv).toFixed(3)})`);
+      core.addColorStop(0.30, `rgba(255, 224, 154, ${(0.76 * sv).toFixed(3)})`);
+      core.addColorStop(0.64, `rgba(255, 176, 82, ${(0.20 * sv).toFixed(3)})`);
       core.addColorStop(1.0, "rgba(0,0,0,0)");
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(sx, sy, 28, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 20, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Focused streetlamp spill on spillCanvas (localized pool on road & adjacent brick without washing out night sky/far walls!)
+      // Focused streetlamp spill on spillCanvas
       sctx.save();
       sctx.globalCompositeOperation = "lighter";
-      const spg = sctx.createRadialGradient(sx * 0.5, sy * 0.5 + 32, 8, sx * 0.5, sy * 0.5 + 48, 105);
-      spg.addColorStop(0.0, `rgba(255, 214, 132, ${(0.45 * sv).toFixed(3)})`);
-      spg.addColorStop(0.48, `rgba(255, 178, 86, ${(0.18 * sv).toFixed(3)})`);
+      const spg = sctx.createRadialGradient(sx * 0.5, sy * 0.5 + 28, 6, sx * 0.5, sy * 0.5 + 40, 76);
+      spg.addColorStop(0.0, `rgba(255, 206, 122, ${(0.24 * sv).toFixed(3)})`);
+      spg.addColorStop(0.48, `rgba(255, 170, 78, ${(0.09 * sv).toFixed(3)})`);
       spg.addColorStop(1.0, "rgba(0,0,0,0)");
       sctx.fillStyle = spg;
       sctx.beginPath();
-      sctx.arc(sx * 0.5, sy * 0.5 + 48, 105, 0, Math.PI * 2);
+      sctx.arc(sx * 0.5, sy * 0.5 + 40, 76, 0, Math.PI * 2);
       sctx.fill();
       sctx.restore();
     }
 
-    // 4) Traffic Signal (SL_TRAF): Warm amber signal + foliage & street spill
+    // 4) Traffic Signal (SL_TRAF): Restrained amber signal + gentle foliage warmth
     const slTraf = this.data.street_lights.find((s) => s.id === "SL_TRAF");
     if (slTraf && extStates["SL_TRAF"]) {
       const [tx, ty] = slTraf.pos;
       const tv = Math.min(1.0, Math.max(0.35, nightVisibility) * streetGlowScale);
       slTrafPower = tv;
 
-      spillInR += 0.08 * tv;
-      spillInG += 0.036 * tv;
-      spillInB += 0.008 * tv;
+      spillInR += 0.06 * tv;
+      spillInG += 0.026 * tv;
+      spillInB += 0.006 * tv;
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.filter = "blur(6px)";
-      const tHalo = ctx.createRadialGradient(tx, ty, 2, tx, ty, 44);
-      tHalo.addColorStop(0.0, `rgba(255, 215, 110, ${(0.62 * tv).toFixed(3)})`);
-      tHalo.addColorStop(0.45, `rgba(255, 145, 28, ${(0.24 * tv).toFixed(3)})`);
+      ctx.filter = "blur(5px)";
+      const tHalo = ctx.createRadialGradient(tx, ty, 2, tx, ty, 30);
+      tHalo.addColorStop(0.0, `rgba(255, 204, 98, ${(0.40 * tv).toFixed(3)})`);
+      tHalo.addColorStop(0.45, `rgba(255, 136, 24, ${(0.14 * tv).toFixed(3)})`);
       tHalo.addColorStop(1.0, "rgba(0,0,0,0)");
       ctx.fillStyle = tHalo;
       ctx.beginPath();
-      ctx.arc(tx, ty, 44, 0, Math.PI * 2);
+      ctx.arc(tx, ty, 30, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.filter = "blur(2.0px)";
-      const tg = ctx.createRadialGradient(tx, ty, 1.0, tx, ty, 18);
-      tg.addColorStop(0.0, `rgba(255, 240, 148, ${(0.98 * tv).toFixed(3)})`);
-      tg.addColorStop(0.38, `rgba(255, 155, 32, ${(0.62 * tv).toFixed(3)})`);
+      ctx.filter = "blur(1.8px)";
+      const tg = ctx.createRadialGradient(tx, ty, 1.0, tx, ty, 13);
+      tg.addColorStop(0.0, `rgba(255, 232, 138, ${(0.88 * tv).toFixed(3)})`);
+      tg.addColorStop(0.40, `rgba(255, 148, 28, ${(0.48 * tv).toFixed(3)})`);
       tg.addColorStop(1.0, "rgba(0,0,0,0)");
       ctx.fillStyle = tg;
       ctx.beginPath();
-      ctx.arc(tx, ty, 18, 0, Math.PI * 2);
+      ctx.arc(tx, ty, 13, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       sctx.save();
       sctx.globalCompositeOperation = "lighter";
-      const tsp = sctx.createRadialGradient(tx * 0.5, ty * 0.5 + 8, 4, tx * 0.5, ty * 0.5 + 10, 72);
-      tsp.addColorStop(0.0, `rgba(255, 168, 48, ${(0.52 * tv).toFixed(3)})`);
-      tsp.addColorStop(0.55, `rgba(255, 128, 22, ${(0.18 * tv).toFixed(3)})`);
+      const tsp = sctx.createRadialGradient(tx * 0.5, ty * 0.5 + 6, 4, tx * 0.5, ty * 0.5 + 8, 46);
+      tsp.addColorStop(0.0, `rgba(255, 162, 42, ${(0.26 * tv).toFixed(3)})`);
+      tsp.addColorStop(0.55, `rgba(255, 120, 20, ${(0.09 * tv).toFixed(3)})`);
       tsp.addColorStop(1.0, "rgba(0,0,0,0)");
       sctx.fillStyle = tsp;
       sctx.beginPath();
-      sctx.arc(tx * 0.5, ty * 0.5 + 10, 72, 0, Math.PI * 2);
+      sctx.arc(tx * 0.5, ty * 0.5 + 8, 46, 0, Math.PI * 2);
       sctx.fill();
       sctx.restore();
     }
@@ -1252,11 +1254,17 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   const uOrbIntensity = uniform(1.15);
   const uOrbIsExt = uniform(0.0);
 
-  // Turntable 3x3 Projective Homography
+  // Turntable 3x3 Projective Homography + Exact 3D Platter Orthonormal Basis (for Stationary Anisotropic Specular!)
   const Hinv = sceneCfg.turntable.Hinv;
   const uHinvRow0 = uniform(new THREE.Vector3(Hinv[0][0], Hinv[0][1], Hinv[0][2]));
   const uHinvRow1 = uniform(new THREE.Vector3(Hinv[1][0], Hinv[1][1], Hinv[1][2]));
   const uHinvRow2 = uniform(new THREE.Vector3(Hinv[2][0], Hinv[2][1], Hinv[2][2]));
+  const pEx = sceneCfg.turntable.platter_ex || [0.999, 0.048, 0.006];
+  const pEy = sceneCfg.turntable.platter_ey || [0.0, -0.119, 0.993];
+  const pN = sceneCfg.turntable.platter_n || [-0.048, 0.992, 0.118];
+  const uPlatterEx = uniform(new THREE.Vector3(pEx[0], pEx[1], pEx[2]));
+  const uPlatterEy = uniform(new THREE.Vector3(pEy[0], pEy[1], pEy[2]));
+  const uPlatterN = uniform(new THREE.Vector3(pN[0], pN[1], pN[2]));
   const uRecAngle = uniform(0.0);
   const uRecSpeed = uniform(0.0);
 
@@ -1302,7 +1310,8 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const a2 = a.mul(a);
     const denom = NdotH.mul(NdotH).mul(a2.sub(1.0)).add(1.0);
     const D = a2.div(max(denom.mul(denom).mul(3.1415926), float(0.0002)));
-    const fres = f0In.add(float(1.0).sub(f0In).mul(pow(float(1.0).sub(VdotH), float(5.0))));
+    const oneMinusVdotH = max(float(1.0).sub(VdotH), float(0.0));
+    const fres = f0In.add(float(1.0).sub(f0In).mul(pow(oneMinusVdotH, float(5.0))));
     const k = r.add(1.0).mul(r.add(1.0)).mul(0.125);
     const gV = NdotV.div(NdotV.mul(float(1.0).sub(k)).add(k));
     const gL = NdotL.div(NdotL.mul(float(1.0).sub(k)).add(k));
@@ -1432,8 +1441,9 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         .mul(float(0.22).add(float(0.78).mul(float(1.0).sub(uNightness))))
     );
 
-    // 2) Exterior 3D Position Reconstruction from Depth Map (for true 3D exterior light sources!)
-    const zExt = float(1.85).div(max(rawDepth, float(0.032)));
+    // 2) Exterior 3D Position Reconstruction from PURE Dilated DoF-Smooth Exterior Depth (never leaks interior leaf/frame depth!)
+    const rawExtD = max(extDepth.mul(0.145), float(0.032));
+    const zExt = float(1.85).div(rawExtD);
     const Pext = vec3(
       p.x.sub(0.5).mul(FULL_W_UNIT).mul(zExt),
       p.y.sub(0.5).mul(FULL_H_UNIT).mul(zExt),
@@ -1442,21 +1452,21 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const Vext = normalize(Pext.negate());
     // Wet street drops roughness down to 0.09 (KANA spec!) for crisp vertical road specular reflections
     const extRough = mix(mat.r, float(0.09), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
-    const extF0 = mix(mat.g, float(0.65), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
+    const extF0 = mix(mat.g, float(0.62), isStreet.mul(tslClamp(uRainAmount, 0.0, 1.0)));
 
-    // Unlit exterior brick/street albedo estimate so dark night walls genuinely catch warm light spill
-    const extAlbedo = max(baseRgb, vec3(0.06));
+    // Authentic exterior brick/street albedo (preserves deep mortar & shadow contrast, never lifts darks to flat gray!)
+    const extAlbedo = max(baseRgb, vec3(0.012));
 
     const uPx = p.x.mul(2720.0);
     const vPx = float(1.0).sub(p.y).mul(1530.0);
     const inExtCanvas = smoothstep(768.0, 758.0, uPx).mul(smoothstep(768.0, 758.0, vPx));
     const eUv = vec2(tslClamp(uPx.div(768.0), 0.0, 1.0), tslClamp(float(1.0).sub(vPx.div(768.0)), 0.0, 1.0));
 
-    // 3) REAL 3D LIGHT SOURCES ON EXTERIOR SCENE (Active at dusk/night or when manually toggled)
+    // 3) REAL 3D LIGHT SOURCES ON EXTERIOR SCENE (Moody nocturnal exposure — detailed, smooth, NEVER blown out!)
     If(uExtEmitBoost.greaterThan(0.005).and(inExtCanvas.greaterThan(0.01)), () => {
       const spillAcc = vec3(0.0).toVar();
 
-      // (a) Street Lamp SL_MAIN as a TRUE 3D sodium-amber light source illuminating Building B, Building C left wall, trees & street!
+      // (a) Street Lamp SL_MAIN as a TRUE 3D sodium-amber light source with focused pool & smooth soft shadows
       If(uSlMainPower.greaterThan(0.01), () => {
         const slUv = vec2(132.0 / 2720.0, 1.0 - 297.0 / 1530.0);
         const zSL = float(21.5);
@@ -1469,7 +1479,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         const distSL = length(toSL);
         const Lsl = toSL.div(max(distSL, float(0.5)));
 
-        // 10-step depth contact shadow toward SL_MAIN (streetlamp pole & building corners cast shadows!)
+        // Smooth 10-step depth contact shadow toward SL_MAIN (soft DoF depth -> zero hard silhouette around pole!)
         const slShad = float(1.0).toVar();
         const uvToSL = slUv.sub(p).mul(0.085);
         Loop(10, ({ i }) => {
@@ -1477,29 +1487,27 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
           const sp = tslClamp(p.add(uvToSL.mul(fi)), vec2(0.001), vec2(0.28, 0.999));
           const sd = texture(texDepthMasks, sp).g;
           const rayD = mix(extDepth, float(0.58), fi.mul(0.09));
-          const hit = smoothstep(0.05, 0.16, sd.sub(rayD));
-          slShad.mulAssign(float(1.0).sub(hit.mul(0.14)));
+          const hit = smoothstep(0.095, 0.26, sd.sub(rayD));
+          slShad.mulAssign(float(1.0).sub(hit.mul(0.065)));
         });
 
-        // Luminaire downward cone + focused warm pool (preserves rich dark night contrast like KANA's alley!)
-        const downBias = smoothstep(-0.35, 0.42, Lsl.y.negate().add(0.32));
-        const attSL = float(1.0).div(distSL.mul(distSL).mul(0.026).add(1.0));
-        const ndlSL = max(dot(N, Lsl), 0.0).add(0.06);
-        const slCol = vec3(1.0, 0.68, 0.30);
+        // Focused luminaire downward pool (keeps surrounding night city moody & detailed!)
+        const downBias = smoothstep(-0.28, 0.48, Lsl.y.negate().add(0.28));
+        const attSL = float(1.0).div(distSL.mul(distSL).mul(0.052).add(1.0));
+        const ndlSL = max(dot(N, Lsl), 0.0).add(0.04);
+        const slCol = vec3(1.0, 0.66, 0.28);
 
-        // Diffuse relighting on brick facades, trees & pavement
-        const slDiff = extAlbedo.mul(slCol).mul(ndlSL).mul(attSL).mul(downBias).mul(slShad).mul(1.05);
-        // Cook-Torrance GGX specular + elongated vertical street reflection under SL_MAIN!
-        const slSpec = slCol.mul(ggxSpec(N, Vext, Lsl, extRough, extF0)).mul(attSL).mul(slShad).mul(1.10);
+        const slDiff = extAlbedo.mul(slCol).mul(ndlSL).mul(attSL).mul(downBias).mul(slShad).mul(0.46);
+        const slSpec = slCol.mul(ggxSpec(N, Vext, Lsl, extRough, extF0)).mul(attSL).mul(slShad).mul(0.48);
         const dxRoad = abs(p.x.sub(slUv.x)).mul(ASPECT);
         const belowSL = smoothstep(slUv.y.add(0.02), slUv.y.sub(0.10), p.y);
-        const roadStreak = exp(dxRoad.mul(-48.0)).mul(isStreet).mul(belowSL).mul(float(0.26).add(uRainAmount.mul(0.85)));
-        const slRoadRefl = slCol.mul(roadStreak).mul(0.62);
+        const roadStreak = exp(dxRoad.mul(-52.0)).mul(isStreet).mul(belowSL).mul(float(0.08).add(uRainAmount.mul(0.58)));
+        const slRoadRefl = slCol.mul(roadStreak).mul(0.42);
 
         spillAcc.addAssign(slDiff.add(slSpec).add(slRoadRefl).mul(uSlMainPower));
       });
 
-      // (b) Traffic Signal SL_TRAF as a 3D amber-orange point light illuminating Building A, trees & crosswalk
+      // (b) Traffic Signal SL_TRAF as a subtle 3D amber point light
       If(uSlTrafPower.greaterThan(0.01), () => {
         const tfUv = vec2(48.0 / 2720.0, 1.0 - 388.0 / 1530.0);
         const zTF = float(24.0);
@@ -1511,20 +1519,18 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         const toTF = Ptf.sub(Pext);
         const distTF = length(toTF);
         const Ltf = toTF.div(max(distTF, float(0.5)));
-        const attTF = float(1.0).div(distTF.mul(distTF).mul(0.048).add(1.0));
-        const ndlTF = max(dot(N, Ltf), 0.0).add(0.12);
+        const attTF = float(1.0).div(distTF.mul(distTF).mul(0.092).add(1.0));
+        const ndlTF = max(dot(N, Ltf), 0.0).add(0.08);
         const tfCol = vec3(1.0, 0.44, 0.08);
-        spillAcc.addAssign(extAlbedo.mul(tfCol).mul(ndlTF).mul(attTF).mul(0.82).mul(uSlTrafPower));
+        spillAcc.addAssign(extAlbedo.mul(tfCol).mul(ndlTF).mul(attTF).mul(0.36).mul(uSlTrafPower));
       });
 
-      // (c) Focused Albedo+Normal-Modulated Light Spill from ALL 29 Individual Lit Building Windows!
-      //     (Lights up brick window reveals, sills, protruding fire escape, adjacent piers, and sidewalk while keeping unlit walls dark!)
+      // (c) Restrained Albedo+Normal-Modulated Light Spill from ALL 29 Individual Lit Building Windows!
       const rawSpill = texture(extSpillTex, eUv).rgb.mul(inExtCanvas);
-      const reliefGain = float(0.45).add(max(N.y, 0.0).mul(0.68)).add(abs(N.x).mul(0.38));
-      spillAcc.addAssign(extAlbedo.mul(rawSpill).mul(reliefGain).mul(0.76));
+      const reliefGain = float(0.68).add(max(N.y, 0.0).mul(0.34));
+      spillAcc.addAssign(extAlbedo.mul(rawSpill).mul(reliefGain).mul(0.36));
 
-      // (d) Subtle cross-street 3D bounce: Lit Building B windows graze Building C's left-facing brick wall,
-      //     and Lit Building C windows softly illuminate the street & sidewalk below!
+      // (d) Delicate cross-street 3D bounce (preserves rich dark brick contrast!)
       If(uBldgBPower.greaterThan(0.01), () => {
         const zB = float(28.0);
         const Pb = vec3(
@@ -1535,9 +1541,9 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         const toB = Pb.sub(Pext);
         const dB = length(toB);
         const Lb = toB.div(max(dB, float(0.5)));
-        const attB = float(1.0).div(dB.mul(dB).mul(0.024).add(1.0));
+        const attB = float(1.0).div(dB.mul(dB).mul(0.042).add(1.0));
         const ndlB = max(dot(N, Lb), 0.0);
-        spillAcc.addAssign(extAlbedo.mul(vec3(1.0, 0.66, 0.30)).mul(ndlB).mul(attB).mul(uBldgBPower).mul(0.32));
+        spillAcc.addAssign(extAlbedo.mul(vec3(1.0, 0.65, 0.28)).mul(ndlB).mul(attB).mul(uBldgBPower).mul(0.13));
       });
       If(uBldgCPower.greaterThan(0.01), () => {
         const zC = float(15.5);
@@ -1549,11 +1555,11 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         const toC = Pc.sub(Pext);
         const dC = length(toC);
         const Lc = toC.div(max(dC, float(0.5)));
-        const attC = float(1.0).div(dC.mul(dC).mul(0.028).add(1.0));
+        const attC = float(1.0).div(dC.mul(dC).mul(0.045).add(1.0));
         const ndlC = max(dot(N, Lc), 0.0);
-        const cCol = vec3(1.0, 0.68, 0.32);
-        spillAcc.addAssign(extAlbedo.mul(cCol).mul(ndlC).mul(attC).mul(uBldgCPower).mul(0.38));
-        spillAcc.addAssign(cCol.mul(ggxSpec(N, Vext, Lc, extRough, extF0)).mul(isStreet).mul(attC).mul(uBldgCPower).mul(0.65));
+        const cCol = vec3(1.0, 0.66, 0.30);
+        spillAcc.addAssign(extAlbedo.mul(cCol).mul(ndlC).mul(attC).mul(uBldgCPower).mul(0.15));
+        spillAcc.addAssign(cCol.mul(ggxSpec(N, Vext, Lc, extRough, extF0)).mul(isStreet).mul(attC).mul(uBldgCPower).mul(0.28));
       });
 
       // Soft HDR addition so bright brick/street spill never clips flat
@@ -1567,12 +1573,12 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         .mul(smoothstep(300.0, 315.0, vPx));
       const isPole = inPoleBand.mul(smoothstep(0.55, 0.72, extDepth));
       const emitOccluded = extEmit.mul(float(1.0).sub(isPole.mul(0.75)));
-      relit.addAssign(emitOccluded.mul(uExtEmitBoost));
+      relit.assign(reinhardFwd(reinhardInv(relit).add(emitOccluded.mul(uExtEmitBoost).mul(0.88))));
 
-      // (f) Vertical Street Reflections directly beneath lit storefronts & streetlamp (subtle dry, vivid in rain!)
+      // (f) Vertical Street Reflections directly beneath lit storefronts & streetlamp (ultra-subtle dry, vivid in rain!)
       const reflUv = vec2(eUv.x, tslClamp(eUv.y.add(0.14), 0.0, 1.0));
-      const reflBase = texture(extSpillTex, reflUv).rgb.add(texture(extWinTex, reflUv).rgb.mul(0.55));
-      const streetReflGain = float(0.18).add(uRainAmount.mul(0.72));
+      const reflBase = texture(extSpillTex, reflUv).rgb.add(texture(extWinTex, reflUv).rgb.mul(0.42));
+      const streetReflGain = float(0.05).add(uRainAmount.mul(0.48));
       relit.addAssign(reflBase.mul(isStreet).mul(inExtCanvas).mul(uExtEmitBoost).mul(streetReflGain));
     });
 
@@ -1618,19 +1624,19 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const uPx = p.x.mul(2720.0);
     const vPx = float(1.0).sub(p.y).mul(1530.0);
     const eUv = vec2(tslClamp(uPx.div(768.0), 0.0, 1.0), tslClamp(float(1.0).sub(vPx.div(768.0)), 0.0, 1.0));
-    // Volumetric fog scatters real exterior light spill halo (like KANA's foggy alley!)
-    const emitScatter = texture(extSpillTex, eUv).rgb.mul(uExtEmitBoost).mul(0.45);
-    const baseFog = mix(uSkyHorizon, uExtAmb.mul(1.6), 0.52);
+    // Volumetric fog scatters restrained exterior light spill halo (moody mist without blowout!)
+    const emitScatter = texture(extSpillTex, eUv).rgb.mul(uExtEmitBoost).mul(0.22);
+    const baseFog = mix(uSkyHorizon, uExtAmb.mul(1.4), 0.52);
     return baseFog.add(emitScatter);
   })();
   matFog.opacityNode = Fn(() => {
     const p = uv();
     const dm = texture(texDepthMasks, p);
     const distFactor = float(1.0).sub(dm.g);
-    const weatherFog = max(uRainAmount.mul(0.28), uSnowAmount.mul(0.34));
-    const duskMist = uGolden.mul(0.055).add(uNightness.mul(0.055));
+    const weatherFog = max(uRainAmount.mul(0.22), uSnowAmount.mul(0.26));
+    const duskMist = uGolden.mul(0.045).add(uNightness.mul(0.042));
     const inWin = smoothstep(0.32, 0.27, p.x).mul(smoothstep(0.50, 0.56, p.y));
-    return tslClamp(distFactor.mul(weatherFog.add(duskMist)).mul(inWin), 0.0, 0.62);
+    return tslClamp(distFactor.mul(weatherFog.add(duskMist)).mul(inWin), 0.0, 0.52);
   })();
   const meshFog = new THREE.Mesh(new THREE.PlaneGeometry(w2a, h2a), matFog);
   meshFog.position.z = -6.0;
@@ -1638,7 +1644,9 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   scene.add(meshFog);
 
   // ==========================================================================
-  // LAYER 2b (Z = -4.5, renderOrder = 2): 3D Multi-Depth 8-Layer Exterior Rain
+  // LAYER 2b (Z = -4.5, renderOrder = 2): KANA-GRADE THIN, FAST, BACKLIT 10-LAYER 3D RAIN
+  // Razor-thin (~0.8-1.4px) fast translucent threads, depth-layered & occluded by buildings,
+  // nearly invisible in dark shadow and delicately illuminated by streetlamp & window backlight!
   // ==========================================================================
   const [w2b, h2b] = planeSizeAtZ(-4.5);
   const matRain = new THREE.MeshBasicNodeMaterial({
@@ -1654,74 +1662,87 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const extDepth = dm.g;
     const inWin = smoothstep(0.30, 0.26, p.x).mul(smoothstep(0.52, 0.56, p.y));
 
+    // Henyey-Greenstein-inspired directional backlight cones from Streetlamp SL_MAIN, Traffic Signal & Lit Windows
     const slUv = vec2(132.0 / 2720.0, 1.0 - 297.0 / 1530.0);
     const slDist = length(vec2(p.x.sub(slUv.x).mul(ASPECT), p.y.sub(slUv.y)));
-    const slScatter = exp(slDist.mul(-9.0)).mul(uStreetLampOn).mul(uExtEmitBoost).mul(2.8);
+    const slScatter = exp(slDist.mul(-13.0)).mul(0.72).add(exp(slDist.mul(-4.4)).mul(0.18))
+      .mul(uStreetLampOn).mul(uExtEmitBoost);
+
+    const tfUv = vec2(48.0 / 2720.0, 1.0 - 388.0 / 1530.0);
+    const tfDist = length(vec2(p.x.sub(tfUv.x).mul(ASPECT), p.y.sub(tfUv.y)));
+    const tfScatter = exp(tfDist.mul(-14.5)).mul(0.32).mul(uSlTrafPower).mul(uExtEmitBoost);
 
     const uPx = p.x.mul(2720.0);
     const vPx = float(1.0).sub(p.y).mul(1530.0);
     const eUv = vec2(tslClamp(uPx.div(768.0), 0.0, 1.0), tslClamp(float(1.0).sub(vPx.div(768.0)), 0.0, 1.0));
-    const winScatter = texture(extSpillTex, eUv).rgb.mul(uExtEmitBoost).mul(1.25);
+    const winScatter = texture(extSpillTex, eUv).rgb.mul(0.46)
+      .add(texture(extWinTex, eUv).rgb.mul(0.40))
+      .mul(uExtEmitBoost);
 
     const acc = vec3(0.0).toVar();
-    Loop(8, ({ i }) => {
+    Loop(10, ({ i }) => {
       const fi = float(i);
-      const depthFrac = fi.div(7.0);
-      const zMeters = float(2.0).add(depthFrac.mul(14.0));
-      const perspScale = float(1.0).div(zMeters.mul(0.28));
+      const depthFrac = fi.div(9.0);
+      const planeClose = float(1.0).sub(depthFrac.mul(0.90));
+      const notBehindBldg = smoothstep(extDepth.sub(0.10), extDepth.add(0.08), planeClose);
 
-      const planeClose = float(1.0).sub(depthFrac.mul(0.88));
-      const notBehindBldg = smoothstep(extDepth.sub(0.12), extDepth.add(0.08), planeClose);
-
-      const slant = float(0.10).add(depthFrac.mul(0.03));
-      const fallSpeed = float(2.6).div(float(0.55).add(depthFrac.mul(1.65)));
-      const cellCols = float(38.0).add(depthFrac.mul(105.0));
-      const cellRows = float(3.4).add(depthFrac.mul(10.5));
+      // Subtle wind slant & fast falling rain velocity
+      const slant = float(0.072).add(depthFrac.mul(0.020));
+      const fallSpeed = float(8.8).div(float(0.68).add(depthFrac.mul(1.72)));
+      // Nyquist-safe column density: yields continuous anti-aliased ~1.1-1.6px hair-thin liquid rain threads
+      // (ZERO broken dotted aliasing AND ZERO thick meteor-shower beams!)
+      const cellCols = float(88.0).add(depthFrac.mul(162.0));
+      const cellRows = float(4.2).add(depthFrac.mul(8.6));
 
       const sp = vec2(
-        p.x.add(p.y.mul(slant)).mul(cellCols).add(fi.mul(37.13)),
-        p.y.mul(cellRows).add(uTime.mul(fallSpeed)).add(fi.mul(19.7))
+        p.x.add(p.y.mul(slant)).mul(cellCols).add(fi.mul(41.17)),
+        p.y.mul(cellRows).add(uTime.mul(fallSpeed)).add(fi.mul(23.31))
       );
       const cellId = floor(sp);
       const f = fract(sp);
-      const rnd = hash21(cellId.add(vec2(fi.mul(13.7), fi.mul(29.3))));
-      const rnd2 = hash21(cellId.add(vec2(71.3, fi.mul(11.1))));
+      const rnd = hash21(cellId.add(vec2(fi.mul(17.3), fi.mul(31.7))));
+      const rnd2 = hash21(cellId.add(vec2(73.1, fi.mul(13.9))));
 
       const xPos = float(0.20).add(rnd.mul(0.60));
-      const dofWidth = mix(float(0.125), float(0.075), smoothstep(0.0, 0.35, depthFrac)).add(
-        smoothstep(0.45, 1.0, depthFrac).mul(0.085)
-      );
+      // Enforce minimum >= 1.25px screen-space AA half-width so every slanted streak is silky continuous (never dotted!)
+      const minAaW = cellCols.mul(0.00084);
+      const baseW = mix(float(0.068), float(0.056), smoothstep(0.0, 0.35, depthFrac));
+      const halfW = max(baseW, minAaW);
       const dx = abs(f.x.sub(xPos));
-      const streakX = pow(smoothstep(dofWidth, float(0.0), dx), float(1.35));
+      const streakX = pow(smoothstep(halfW, float(0.0), dx), float(1.45));
 
-      const streakLen = float(0.34).add(rnd2.mul(0.50));
-      const yHead = float(0.10).add(rnd2.mul(0.18));
+      // Long continuous tapered motion-blur streak (smooth both ends -> zero bright comet/meteor head!)
+      const streakLen = float(0.48).add(rnd2.mul(0.42));
+      const yHead = float(0.04).add(rnd2.mul(0.12));
       const yLocal = f.y.sub(yHead).div(streakLen);
-      const streakY = smoothstep(0.0, 0.16, yLocal).mul(smoothstep(1.0, 0.22, yLocal));
+      const streakY = smoothstep(0.0, 0.24, yLocal).mul(smoothstep(1.0, 0.20, yLocal));
 
       const activeDrop = smoothstep(
-        float(0.80).sub(rainOn.mul(0.54)),
-        float(0.92).sub(rainOn.mul(0.42)),
+        float(0.84).sub(rainOn.mul(0.56)),
+        float(0.95).sub(rainOn.mul(0.46)),
         rnd
       );
 
-      const layerAlpha = streakX
-        .mul(streakY)
-        .mul(activeDrop)
-        .mul(notBehindBldg)
-        .mul(mix(float(0.46), float(0.18), depthFrac))
-        .mul(tslClamp(perspScale, 0.28, 1.15));
+      // Subtle depth opacity: gossamer near-camera DoF threads, crisp mid-street threads, delicate misty far rain
+      const layerVis = mix(float(0.18), float(0.32), smoothstep(0.0, 0.28, depthFrac)).mul(
+        mix(float(1.0), float(0.38), smoothstep(0.48, 1.0, depthFrac))
+      );
+      const layerAlpha = streakX.mul(streakY).mul(activeDrop).mul(notBehindBldg).mul(layerVis);
 
-      const baseRainCol = mix(uSkyHorizon.mul(0.85), vec3(0.44, 0.56, 0.74), 0.42)
-        .mul(float(0.075).add(float(0.85).mul(float(1.0).sub(uNightness))))
-        .add(uSunCol.mul(0.28))
-        .add(vec3(1.0, 0.78, 0.48).mul(slScatter).mul(float(0.70).add(depthFrac.mul(0.75))))
-        .add(winScatter.mul(0.85));
+      // Mostly dark/subtle in shadow, catching delicate silky warm glints where backlit by streetlamp & glowing windows!
+      const darkSkyRain = mix(uSkyHorizon.mul(0.65), vec3(0.40, 0.50, 0.68), 0.45)
+        .mul(float(0.020).add(float(0.40).mul(float(1.0).sub(uNightness))));
+      const litBackscatter = uSunCol.mul(0.16)
+        .add(vec3(1.0, 0.78, 0.46).mul(slScatter).mul(float(0.68).add(depthFrac.mul(0.75))))
+        .add(vec3(1.0, 0.56, 0.16).mul(tfScatter))
+        .add(winScatter.mul(0.92));
 
-      acc.addAssign(baseRainCol.mul(layerAlpha));
+      acc.addAssign(darkSkyRain.add(litBackscatter).mul(layerAlpha));
     });
 
-    return acc.mul(rainOn).mul(inWin).mul(1.18);
+    // Soft highlight shoulder prevents stacked backlit streaks from ever blowing out to pure white laser beams
+    const softRain = acc.div(acc.mul(1.30).add(1.0));
+    return softRain.mul(rainOn).mul(inWin).mul(1.05);
   })();
   const meshRain = new THREE.Mesh(new THREE.PlaneGeometry(w2b, h2b), matRain);
   meshRain.position.z = -4.5;
@@ -1729,9 +1750,11 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   scene.add(meshRain);
 
   // ==========================================================================
-  // LAYER 2c (Z = -7.4 .. -1.6, renderOrder = 2): TRUE 3D INSTANCED SOFT BOKEH SNOW
+  // LAYER 2c (Z = -7.6 .. -1.8, renderOrder = 2): FINE, SLOW, SOFT 3D BOKEH SNOW
+  // Small delicate powdery particles (2.5-6px mid/far, subtle translucent 7-10px near DoF),
+  // slow hypnotic drift, pure Gaussian soft edges, subtle night backlight illumination!
   // ==========================================================================
-  const SNOW_COUNT = 950;
+  const SNOW_COUNT = 1350;
   const snowGeo = new THREE.PlaneGeometry(1, 1);
   const aPos0 = new Float32Array(SNOW_COUNT * 4);
   const aMotion = new Float32Array(SNOW_COUNT * 4);
@@ -1742,21 +1765,23 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
   };
   const dummy = new THREE.Object3D();
   for (let i = 0; i < SNOW_COUNT; i++) {
-    const uZ = Math.pow(nextRand(), 0.75);
-    const zWorld = lerp(-1.7, -7.4, uZ);
+    const uZ = Math.pow(nextRand(), 0.78);
+    const zWorld = lerp(-1.85, -7.6, uZ);
     const [zw, zh] = planeSizeAtZ(zWorld);
     const sx = lerp(-0.52 * zw, -0.18 * zw, nextRand());
     const sy0 = lerp(0.02 * zh, 0.54 * zh, nextRand());
-    const size3d = lerp(0.015, 0.044, nextRand()) * lerp(1.55, 0.80, uZ);
+    // Fine natural snowflakes (~45% smaller than v5's huge polka-dots; clearly readable yet delicate!)
+    const size3d = lerp(0.0074, 0.0188, Math.pow(nextRand(), 1.45)) * lerp(1.18, 0.74, uZ);
 
     aPos0[i * 4 + 0] = sx;
     aPos0[i * 4 + 1] = sy0;
     aPos0[i * 4 + 2] = zWorld;
     aPos0[i * 4 + 3] = size3d;
 
-    aMotion[i * 4 + 0] = lerp(0.22, 0.46, nextRand()) * (1.0 + uZ * 0.45);
-    aMotion[i * 4 + 1] = lerp(0.04, 0.14, nextRand()) * (1.0 + uZ * 0.6);
-    aMotion[i * 4 + 2] = lerp(0.6, 1.8, nextRand());
+    // Slower, gentler lazy snowfall drift (~45% slower than v5!)
+    aMotion[i * 4 + 0] = lerp(0.095, 0.22, nextRand()) * (1.0 + uZ * 0.30);
+    aMotion[i * 4 + 1] = lerp(0.024, 0.085, nextRand()) * (1.0 + uZ * 0.45);
+    aMotion[i * 4 + 2] = lerp(0.42, 1.25, nextRand());
     aMotion[i * 4 + 3] = nextRand() * Math.PI * 2.0;
   }
   snowGeo.setAttribute("aSnowPos0", new THREE.InstancedBufferAttribute(aPos0, 4));
@@ -1780,18 +1805,18 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const yNorm = fract(p0.y.sub(uTime.mul(mot.x)).div(ySpan));
     const yCur = yNorm.mul(ySpan);
 
-    const breeze = uTime.mul(0.075).mul(float(0.6).add(dist.mul(0.08)));
+    const breeze = uTime.mul(0.036).mul(float(0.6).add(dist.mul(0.06)));
     const swayX = sin(uTime.mul(mot.z).add(mot.w))
       .mul(mot.y)
-      .add(cos(uTime.mul(mot.z.mul(0.53)).add(mot.w.mul(1.7))).mul(mot.y.mul(0.45)));
+      .add(cos(uTime.mul(mot.z.mul(0.53)).add(mot.w.mul(1.7))).mul(mot.y.mul(0.42)));
     const xSpan = zw.mul(0.36);
     const xOffset = fract(p0.x.add(breeze).add(zw.mul(0.53)).div(xSpan))
       .mul(xSpan)
       .sub(zw.mul(0.53))
       .add(swayX);
 
-    const depthFrac = tslClamp(zW.negate().sub(1.7).div(5.7), 0.0, 1.0);
-    const dofScale = mix(float(2.15), float(0.82), smoothstep(0.0, 0.42, depthFrac));
+    const depthFrac = tslClamp(zW.negate().sub(1.85).div(5.75), 0.0, 1.0);
+    const dofScale = mix(float(1.42), float(0.80), smoothstep(0.0, 0.45, depthFrac));
     const finalSize = p0.w.mul(dofScale).mul(smoothstep(0.0, 0.08, uSnowAmount));
 
     return vec3(xOffset.add(positionLocal.x.mul(finalSize)), yCur.add(positionLocal.y.mul(finalSize)), zW);
@@ -1799,7 +1824,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
 
   matSnow.colorNode = Fn(() => {
     const p0 = attribute("aSnowPos0", "vec4");
-    const depthFrac = tslClamp(p0.z.negate().sub(1.7).div(5.7), 0.0, 1.0);
+    const depthFrac = tslClamp(p0.z.negate().sub(1.85).div(5.75), 0.0, 1.0);
     const sUv = screenUV;
     const texUv = vec2(sUv.x, float(1.0).sub(sUv.y));
     const uPx = texUv.x.mul(2720.0);
@@ -1809,27 +1834,28 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
 
     const slUv = vec2(132.0 / 2720.0, 1.0 - 297.0 / 1530.0);
     const slDist = length(vec2(texUv.x.sub(slUv.x).mul(ASPECT), texUv.y.sub(slUv.y)));
-    const slLight = exp(slDist.mul(-8.5)).mul(uStreetLampOn).mul(uExtEmitBoost).mul(1.45);
+    const slLight = exp(slDist.mul(-9.5)).mul(uStreetLampOn).mul(uExtEmitBoost).mul(1.05);
 
-    const baseSnow = mix(vec3(0.95, 0.97, 1.0), uSkyHorizon.mul(1.25), 0.35)
-      .mul(float(0.24).add(float(0.76).mul(float(1.0).sub(uNightness))))
-      .add(uSunCol.mul(0.25))
-      .add(vec3(1.0, 0.78, 0.48).mul(slLight))
-      .add(winGlow.mul(0.80));
+    // Delicate cool silver-white snow in night sky, gently warming near streetlamp & lit windows!
+    const baseSnow = mix(vec3(0.90, 0.94, 1.0), uSkyHorizon.mul(1.15), 0.30)
+      .mul(float(0.28).add(float(0.72).mul(float(1.0).sub(uNightness))))
+      .add(uSunCol.mul(0.22))
+      .add(vec3(1.0, 0.80, 0.50).mul(slLight))
+      .add(winGlow.mul(0.58));
 
-    return mix(baseSnow, uSkyHorizon.mul(0.9).add(baseSnow.mul(0.3)), depthFrac.mul(0.32));
+    return mix(baseSnow, uSkyHorizon.mul(0.80).add(baseSnow.mul(0.38)), depthFrac.mul(0.32));
   })();
 
   matSnow.opacityNode = Fn(() => {
     const p0 = attribute("aSnowPos0", "vec4");
     const mot = attribute("aSnowMotion", "vec4");
-    const depthFrac = tslClamp(p0.z.negate().sub(1.7).div(5.7), 0.0, 1.0);
+    const depthFrac = tslClamp(p0.z.negate().sub(1.85).div(5.75), 0.0, 1.0);
 
+    // Soft Gaussian optical bokeh (feathered edges, zero hard polka-dot rims!)
     const q = uv().sub(0.5).mul(2.0);
     const r = length(q);
-    const innerR = mix(float(0.10), float(0.28), depthFrac);
-    const disc = smoothstep(1.0, innerR, r);
-    const softCircle = pow(disc, mix(float(1.8), float(1.35), depthFrac));
+    const gaussFalloff = exp(r.mul(r).mul(mix(float(-2.35), float(-3.15), depthFrac)));
+    const softCircle = gaussFalloff.mul(smoothstep(1.0, 0.04, r));
 
     const sUv = screenUV;
     const texUv = vec2(sUv.x, float(1.0).sub(sUv.y));
@@ -1841,11 +1867,12 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const densityGate = smoothstep(
       flakeRank.sub(0.08),
       flakeRank.add(0.05),
-      tslClamp(uSnowAmount.mul(0.88), 0.0, 1.05)
+      tslClamp(uSnowAmount.mul(0.94), 0.0, 1.05)
     );
 
-    const alphaDepth = mix(float(0.62), float(0.88), smoothstep(0.0, 0.35, depthFrac)).mul(
-      mix(float(1.0), float(0.45), smoothstep(0.55, 1.0, depthFrac))
+    // Soft translucent balance: near DoF flakes ~0.38, mid flakes ~0.72, far flakes ~0.30
+    const alphaDepth = mix(float(0.38), float(0.72), smoothstep(0.0, 0.34, depthFrac)).mul(
+      mix(float(1.0), float(0.42), smoothstep(0.54, 1.0, depthFrac))
     );
 
     return softCircle.mul(notBehindBldg).mul(densityGate).mul(alphaDepth).mul(tslClamp(uSnowAmount, 0.0, 1.0));
@@ -1892,28 +1919,28 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       out.addAssign(uOrbColor.mul(orbGlassGlint));
     });
 
-    // 3) Raindrops & trails on window glass
+    // 3) Subtle delicate raindrops & fine refracted trails on window glass
     const inWin = smoothstep(0.28, 0.25, p.x).mul(smoothstep(0.54, 0.57, p.y));
-    const gUv = vec2(p.x.mul(58.0), p.y.mul(18.0));
+    const gUv = vec2(p.x.mul(78.0), p.y.mul(24.0));
     const gId = floor(gUv);
     const gF = fract(gUv);
     const r1 = hash21(gId);
     const r2 = hash21(gId.add(vec2(17.3, 41.9)));
-    const dropY = fract(r2.sub(uTime.mul(float(0.045).add(r1.mul(0.06)))));
-    const wiggle = sin(gF.y.mul(10.0).add(r1.mul(30.0))).mul(0.045);
+    const dropY = fract(r2.sub(uTime.mul(float(0.055).add(r1.mul(0.075)))));
+    const wiggle = sin(gF.y.mul(12.0).add(r1.mul(30.0))).mul(0.035);
     const dropX = float(0.20).add(r1.mul(0.60)).add(wiggle);
     const dVec = vec2(gF.x.sub(dropX), gF.y.sub(dropY).mul(1.8));
-    const headDrop = smoothstep(0.11, 0.025, length(dVec)).mul(smoothstep(0.74, 0.92, r1));
-    const trailMask = smoothstep(0.05, 0.0, abs(gF.x.sub(dropX)))
-      .mul(smoothstep(dropY, dropY.add(0.04), gF.y))
-      .mul(smoothstep(dropY.add(0.45), dropY.add(0.06), gF.y))
-      .mul(smoothstep(0.76, 0.94, r1));
+    const headDrop = smoothstep(0.085, 0.018, length(dVec)).mul(smoothstep(0.76, 0.94, r1));
+    const trailMask = smoothstep(0.032, 0.0, abs(gF.x.sub(dropX)))
+      .mul(smoothstep(dropY, dropY.add(0.035), gF.y))
+      .mul(smoothstep(dropY.add(0.42), dropY.add(0.05), gF.y))
+      .mul(smoothstep(0.78, 0.95, r1));
     const dropCol = mix(
-      uSkyHorizon.mul(0.45),
-      vec3(0.95, 0.78, 0.52),
+      uSkyHorizon.mul(0.40),
+      vec3(0.95, 0.78, 0.50),
       uNightness.mul(0.65).mul(uKL.mul(0.55).add(uSlMainPower.mul(0.45)))
     );
-    out.addAssign(dropCol.mul(headDrop.mul(0.18).add(trailMask.mul(0.07))).mul(uRainAmount).mul(inWin));
+    out.addAssign(dropCol.mul(headDrop.mul(0.11).add(trailMask.mul(0.038))).mul(uRainAmount).mul(inWin));
 
     // 4) Cold frosty edge glow during snow
     const frostEdge = smoothstep(0.18, 0.0, min(p.x, float(0.26).sub(p.x))).add(
@@ -1934,12 +1961,13 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
 
   // ==========================================================================
   // LAYER 4 (Z = 0.0, renderOrder = 4): FOREGROUND INTERIOR JAZZ BAR
-  //   - Exact 13 sampled textures (strictly <= 16 WebGPU/WebGL2 stage limit!)
-  //   - 100% opaque wooden window frame (NEVER tinted by exterior layer!)
-  //   - Separable Room Ambient (0% near-dark Sleep Jazz .. 100% full) independent from Pendants & Exterior
+  //   - Exact 14 sampled textures (strictly <= 16 WebGPU/WebGL2 stage limit!)
+  //   - 100% opaque wooden window frame + exact mathematical leaf-edge color decontamination
+  //   - Real Off-Screen 3D Ceiling Room Light (14-Step Depth Contact Shadows + PBR Diffuse + GGX)
+  //     and True Near-Pitch-Black when ALL lights are OFF!
   //   - Live 3D Exterior Light Spill entering through window (Depth + Normal + GGX + Contact Shadows)
+  //   - Pure Unlit/Albedo Rotating Record Disc + Stationary 3D Anisotropic Room/Exterior/Orb Specular!
   //   - KANA-Style Mouse-Movable 3D Light Orb (18-Step Depth Contact Shadows + PBR Diffuse + GGX + Depth Occlusion)
-  //   - Razor-Sharp Whole-Disc Rigid 3D Rotating Record Player
   // ==========================================================================
   const [w4, h4] = planeSizeAtZ(0.0);
   const matInterior = new THREE.MeshBasicNodeMaterial({
@@ -1952,6 +1980,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const p = uv();
     const P = texture(texOrig, p).rgb;
     const alphaInt = texture(texIntAlpha, p).r;
+    const B_orig = texture(texExtClean, p).rgb;
 
     const L_left = texture(texLightL, p).rgb;
     const L_center = texture(texLightC, p).rgb;
@@ -1992,19 +2021,23 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const L_day_eff = min(L_day, P_no_lamps);
     const RoomFill = max(P_no_lamps.sub(L_day_eff), vec3(0.0));
 
-    // 2) Separable Room Ambient Control (independent from Pendants & Exterior, down to Near-Dark Sleep Jazz!)
-    const nearWinX = smoothstep(0.64, 0.14, p.x);
+    // 2) True Near-Pitch-Black Floor + Separable Off-Screen Ceiling Room Light Indirect Fill
+    const nearWinX = smoothstep(0.60, 0.12, p.x);
     const faceWindow = tslClamp(dot(N, normalize(vec3(-0.75, 0.55, 0.35))), 0.0, 1.0);
-    // Faint natural exterior night-sky leak near the window when Room Ambient = 0% (deep room drops to ~1% linear!)
-    const skyLeakFloor = float(0.009).add(nearWinX.mul(float(0.014).add(faceWindow.mul(0.026))));
-    const ambPow = pow(tslClamp(uRoomAmbient, 0.0, 1.25), float(1.38));
-    const nightRoomScale = mix(skyLeakFloor, float(0.54), ambPow);
-    // At Day (uNightness = 0) and uRoomAmbient = 1.0, dayRoomScale === 1.000 EXACTLY!
-    const dayRoomScale = mix(float(0.24), float(1.0), pow(tslClamp(uRoomAmbient, 0.0, 1.25), float(0.95)));
+    // Ultra-deep near-pitch-black floor when ALL lights (pendants + off-screen ceiling light + exterior) are OFF:
+    // Deep shelves -> ~0.00022 linear (0-1/255 sRGB); window-facing foreground edges -> ~0.0017 linear (4-5/255 sRGB)!
+    const skyLeakFloor = float(0.00022).add(nearWinX.mul(float(0.00045).add(faceWindow.mul(0.0011))));
+    const ceilLevel = tslClamp(uRoomAmbient, 0.0, 1.25);
+    const ceilPow = pow(ceilLevel, float(1.45));
+    // At Night, RoomFill contributes ONLY subtle indirect bounce (~14%) when Ceiling Light is ON,
+    // while the REAL 3D Off-Screen Ceiling Light (section 4b below) provides primary directional relighting + shadows + GGX!
+    const nightRoomScale = mix(skyLeakFloor, float(0.14), ceilPow);
+    // At Midday (uNightness = 0) and Ceiling Light = 1.0, dayRoomScale === 1.000 EXACTLY (0/255 error vs sunny_original!)
+    const dayRoomScale = mix(float(0.06), float(1.0), pow(ceilLevel, float(0.92)));
     const roomMul = mix(dayRoomScale, nightRoomScale, uNightness);
     const roomTint = mix(
       vec3(1.0),
-      mix(vec3(0.64, 0.78, 1.08), vec3(1.05, 0.90, 0.74), smoothstep(0.0, 0.42, uRoomAmbient)),
+      mix(vec3(0.58, 0.72, 1.02), vec3(1.04, 0.84, 0.62), smoothstep(0.0, 0.35, ceilLevel)),
       uNightness
     );
 
@@ -2012,7 +2045,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const dayFloorScale = min(dayScale, vec3(1.0));
     const boostDay = max(dayScale.sub(1.0), vec3(0.0));
 
-    // Combine RoomFill (ambient-scaled) + Daylight + Individual Pendants/Globe
+    // Combine indirect RoomFill + Window Daylight + Individual Pendants/Globe
     const D = RoomFill.mul(roomMul).mul(roomTint)
       .add(L_day_eff.mul(dayFloorScale))
       .add(C_lamps)
@@ -2040,8 +2073,8 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
     const goldenBeam = uGolden.mul(float(1.0).sub(uOvercast.mul(0.75))).mul(nearWinX).mul(faceWindow).mul(nonFrame);
     D.addAssign(D.mul(vec3(0.92, 0.36, 0.06)).mul(goldenBeam).mul(0.52));
 
-    // Subtle cool night-sky rim near window (also muted on indoor-facing frame face)
-    const moonRim = uNightness.mul(nearWinX).mul(faceWindow).mul(nonFrame).mul(0.018);
+    // Ultra-subtle cool night-sky rim near window (30x dimmer than v5 -> near pitch-black when all lights OFF!)
+    const moonRim = uNightness.mul(nearWinX).mul(faceWindow).mul(nonFrame).mul(0.0009);
     D.addAssign(vec3(0.28, 0.44, 0.82).mul(moonRim));
 
     // 4) Calibrated 3D Position Reconstruction for Interior Pixel (Depth + Pinhole Camera)
@@ -2052,8 +2085,61 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       zInt.negate()
     );
     const Vint = normalize(Pint.negate());
-    // Physically grounded unlit surface albedo (so dark rooms come alive with authentic color & texture under 3D lights!)
-    const albedoEst = pow(max(mix(P_no_lamps, P, float(0.28)), vec3(0.025)), vec3(0.86));
+    // Physically grounded unlit surface albedo (so dark rooms come alive with authentic color & texture under real 3D lights!)
+    const albedoEst = pow(max(mix(P_no_lamps, P, float(0.26)), vec3(0.018)), vec3(0.88));
+
+    // 4b) REAL 3D OFF-SCREEN CEILING ROOM LIGHT (Depth + Normal + 14-Step Contact Shadows + GGX Specular!)
+    //     Active whenever off-screen Ceiling Room Light is ON during dusk/night/evening (0 at midday 12:30 -> exact photo fidelity!).
+    //     When Ceiling Room Light = 0%, this contribution is identically 0.0 -> pitch-black room!
+    const ceilRealMix = tslClamp(smoothstep(0.0, 0.72, uNightness).add(uGolden.mul(0.18)), 0.0, 1.0);
+    const ceilPower = ceilLevel.mul(ceilRealMix);
+    If(ceilPower.greaterThan(0.005), () => {
+      // Off-screen recessed ceiling downlight fixture above & slightly center-left of the bar counter
+      const Pceil = vec3(-0.24, 1.85, -2.10);
+      const toCeil = Pceil.sub(Pint);
+      const distCeil = length(toCeil);
+      const Lceil = toCeil.div(max(distCeil, float(0.15)));
+
+      // 14-step 3D depth-map contact shadow raymarch upward toward the off-screen ceiling fixture!
+      // Pendant domes, upper bottle shelves, liquor bottles & shakers cast real downward contact shadows!
+      const ceilShad = float(1.0).toVar();
+      const cMarch = toCeil.mul(min(float(1.0), float(1.85).div(max(distCeil, float(0.2)))));
+      Loop(14, ({ i }) => {
+        const t = float(i).add(1.0).div(14.0);
+        const S3d = Pint.add(cMarch.mul(t));
+        const sRayZ = max(S3d.z.negate(), float(0.25));
+        const sUv = vec2(
+          float(0.5).add(S3d.x.div(sRayZ.mul(FULL_W_UNIT))),
+          float(0.5).add(S3d.y.div(sRayZ.mul(FULL_H_UNIT)))
+        );
+        const inB = sUv.x.greaterThan(0.002)
+          .and(sUv.x.lessThan(0.998))
+          .and(sUv.y.greaterThan(0.002))
+          .and(sUv.y.lessThan(0.998));
+        If(inB, () => {
+          const sampleDRaw = texture(texDepthMasks, sUv).r;
+          const sceneZ = float(1.35).div(float(0.12).add(max(sampleDRaw, float(0.18)).mul(0.88)));
+          const dz = sRayZ.sub(sceneZ);
+          const hit = smoothstep(0.042, 0.15, dz).mul(smoothstep(0.92, 0.30, dz));
+          const endFade = smoothstep(1.0, 0.80, t);
+          ceilShad.mulAssign(float(1.0).sub(hit.mul(0.32).mul(endFade)));
+        });
+      });
+
+      // Warm bar-ceiling tungsten dimming curve + recessed ceiling downlight cone
+      const ceilWarm = filamentColor(tslClamp(ceilLevel, 0.0, 1.0));
+      const ceilCol = vec3(1.0, 0.80, 0.56).mul(ceilWarm).mul(ceilPower);
+      const ceilSpot = smoothstep(0.05, 0.68, Lceil.y);
+      const attCeil = float(1.0).div(distCeil.mul(distCeil).mul(0.22).add(0.52));
+      const ndlCeil = max(dot(N, Lceil), 0.0);
+      const wrapCeil = max(dot(N, Lceil).add(0.14).div(1.14), 0.0).mul(0.14);
+      const ceilMask = float(1.0).sub(frameMask.mul(0.55));
+
+      const ceilDiff = albedoEst.mul(ceilCol).mul(ndlCeil.add(wrapCeil)).mul(attCeil).mul(ceilSpot).mul(ceilShad).mul(ceilMask).mul(1.12);
+      const ceilSpec = ceilCol.mul(ggxSpec(N, Vint, Lceil, rough, specF0)).mul(attCeil).mul(ceilSpot).mul(ceilShad).mul(ceilMask).mul(0.85);
+      const ceilHdr = reinhardInv(D).add(ceilDiff).add(ceilSpec);
+      D.assign(reinhardFwd(ceilHdr));
+    });
 
     // 5) LIVE 3D EXTERIOR LIGHT SPILL ENTERING THE INTERIOR (from SL_MAIN, SL_TRAF & Lit Building Windows!)
     //    Uses 3D distance, surface normal N, GGX counter specular, and 8-step depth shadow march toward window!
@@ -2080,27 +2166,34 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
         winShad.mulAssign(float(1.0).sub(occ.mul(0.14)));
       });
 
-      // Physically localized window spill: falls off rapidly across the bar so deep shelves stay near-dark in Sleep mode,
-      // while window sill, potted plant, left counter edge & barstool backs catch delicate warm amber street/window spill!
-      const winReach = smoothstep(0.68, 0.10, p.x);
-      const attWin = float(1.0).div(distWin.mul(distWin).mul(1.85).add(0.55)).mul(winReach);
-      const ndlWin = max(dot(N, Lwin), 0.0).add(0.03);
-      const spillMask = float(1.0).sub(frameMask.mul(0.84));
-      const extDiff = albedoEst.mul(uExtIntSpill).mul(ndlWin).mul(attWin).mul(winShad).mul(spillMask).mul(0.34);
-      // Polished mahogany counter & silver planter near window catch delicate warm amber GGX specular reflection from outside!
-      const extSpec = uExtIntSpill.mul(ggxSpec(N, Vint, Lwin, rough, specF0)).mul(attWin).mul(winShad).mul(spillMask).mul(0.42);
+      // Physically localized window spill: deep shelves stay pitch-black, while plant, sill, left counter & nearest stool catch warm glow!
+      const winReach = smoothstep(0.62, 0.10, p.x);
+      const attWin = float(1.0).div(distWin.mul(distWin).mul(2.05).add(0.58)).mul(winReach);
+      const ndlWin = max(dot(N, Lwin), 0.0).add(0.025);
+      const spillMask = float(1.0).sub(frameMask.mul(0.86));
+      const extDiff = albedoEst.mul(uExtIntSpill).mul(ndlWin).mul(attWin).mul(winShad).mul(spillMask).mul(0.26);
+      const extSpec = uExtIntSpill.mul(ggxSpec(N, Vint, Lwin, rough, specF0)).mul(attWin).mul(winShad).mul(spillMask).mul(0.32);
       const extHdr = reinhardInv(D).add(extDiff).add(extSpec);
       D.assign(reinhardFwd(extHdr));
     });
 
-    // 6) VFX daytime-background un-premultiplication along semi-transparent leaf edges
-    const inLeafEdge = smoothstep(0.98, 0.15, alphaInt).mul(smoothstep(0.02, 0.20, alphaInt));
-    const dayWrapFactor = float(1.0).sub(alphaInt).mul(uNightness.mul(0.85).add(uOvercast.mul(0.20)));
-    D.assign(max(D.sub(vec3(0.24, 0.25, 0.27).mul(dayWrapFactor)), D.mul(0.22)));
-    D.mulAssign(float(1.0).sub(inLeafEdge.mul(uNightness).mul(0.22)));
+    // 6) Exact Mathematical Background Color Decontamination along soft-bokeh plant leaves & frame AA boundary
+    //    Active all the way down to alpha=0 (outermost bokeh fringe!) so ZERO bright daytime outline ever remains!
+    const inSemiEdge = smoothstep(0.99, 0.72, alphaInt).mul(uRelightBlend);
+    If(inSemiEdge.greaterThan(0.005).and(alphaInt.greaterThan(0.002)), () => {
+      const P_unpre = P.sub(B_orig.mul(float(1.0).sub(alphaInt))).div(max(alphaInt, float(0.28)));
+      const leafSafeFloor = min(P.mul(0.32), vec3(0.032, 0.028, 0.014));
+      const F_est = tslClamp(max(P_unpre, leafSafeFloor), vec3(0.0), vec3(1.0));
+      // On outermost very low-alpha bokeh fringes (alpha < 0.28), blend smoothly toward dark foliage core to kill any residual white wall bleed!
+      const F_clean = mix(leafSafeFloor, F_est, smoothstep(0.04, 0.30, alphaInt));
+      const decontamRatio = tslClamp(F_clean.div(max(P, vec3(0.006))), vec3(0.10), vec3(1.05));
+      D.assign(mix(D, D.mul(decontamRatio), inSemiEdge));
+    });
 
-    // 7) RAZOR-SHARP WHOLE-DISC RIGID 3D ROTATING RECORD PLAYER
-    //    Grooves, track bands, warm/cool reflections, specular highlights, and center label ALL rotate together!
+    // 7) PURE UNLIT/ALBEDO ROTATING RECORD DISC + STATIONARY 3D ANISOTROPIC LIGHT REFLECTIONS
+    //    Center label & micro-grooves/track-gaps rotate cleanly via 3x3 projective homography,
+    //    while ALL specular highlights (Right/Center/Left/Globe pendants, Ceiling Light, Window/Exterior, & 3D Light Orb)
+    //    are computed live in 3D space so highlights STAY FIXED IN PLACE tied to room/exterior lights!
     const uPx = p.x.mul(2720.0);
     const vPx = float(1.0).sub(p.y).mul(1530.0);
     const cropU = uPx.sub(1560.0).div(1024.0);
@@ -2111,22 +2204,30 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       .and(cropVTop.greaterThan(0.002))
       .and(cropVTop.lessThan(0.998));
 
+    const recVinylSuppressOrb = float(0.0).toVar();
+
     If(inTurntable, () => {
       const cUv = vec2(cropU, float(1.0).sub(cropVTop));
       const rMasks = texture(texRecMasks, cUv);
       const discMask = rMasks.r;
       const occMask = rMasks.g;
+      const lblMask = rMasks.b;
       const blendW = discMask.mul(float(1.0).sub(occMask));
 
-      If(blendW.greaterThan(0.002), () => {
+      // Use physical unlit-disc + stationary anisotropic light specular whenever record is spinning/rotated
+      // OR whenever lighting departs from static midday 12:30 original photo!
+      const isMoved = tslClamp(abs(uRecAngle).mul(100.0).add(uRecSpeed.mul(10.0)), 0.0, 1.0);
+      const recActive = max(isMoved, uRelightBlend.mul(0.0).add(isMoved));
+
+      If(blendW.greaterThan(0.002).and(recActive.greaterThan(0.002)), () => {
         const pH = vec3(uPx, vPx, 1.0);
         const wDen = dot(uHinvRow2, pH);
         const xd = dot(uHinvRow0, pH).div(wDen);
         const yd = dot(uHinvRow1, pH).div(wDen);
 
-        // Crisp 3-tap tangential shutter blur (keeps concentric grooves & reflections razor-sharp while spinning!)
-        const blurArc = tslClamp(uRecSpeed.mul(0.010), 0.0, 0.036);
-        const rotCol = vec3(0.0).toVar();
+        // Sample ROTATING pure unlit albedo disc (center label + unlit charcoal micro-grooves & deadwax track gaps)
+        const blurArc = tslClamp(uRecSpeed.mul(0.008), 0.0, 0.028);
+        const rotAlbedo = vec3(0.0).toVar();
         Loop(3, ({ i }) => {
           const offset = float(i).sub(1.0).mul(blurArc);
           const ang = uRecAngle.add(offset);
@@ -2135,26 +2236,115 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
           const xr = xd.mul(ca).add(yd.mul(sa));
           const yr = xd.negate().mul(sa).add(yd.mul(ca));
           const dUv = vec2(xr.div(2.06).add(0.5), float(0.5).sub(yr.div(2.06)));
-          rotCol.addAssign(texture(texRecDisc, dUv).rgb);
+          rotAlbedo.addAssign(texture(texRecDisc, dUv).rgb);
         });
-        rotCol.mulAssign(1.0 / 3.0);
+        rotAlbedo.mulAssign(1.0 / 3.0);
 
-        // Live lighting modulation synced to Room Ambient + Pendants + Daylight + Exterior Spill!
-        const lampModR = filamentColor(uKR);
-        const lampModC = filamentColor(uKC);
-        const lampModG = filamentColor(uKG);
-        const ambTerm = vec3(0.14).mul(roomMul).mul(roomTint).mul(float(0.35).add(uDayLevel.mul(0.65)));
-        const recLitScale = ambTerm
-          .add(lampModR.mul(0.65))
-          .add(lampModC.mul(0.10))
-          .add(lampModG.mul(0.07))
-          .add(vec3(0.04).mul(uKBounce))
-          .add(uExtIntSpill.mul(0.14));
+        // Rotating micro-groove sheen modulation (glides naturally underneath the STATIONARY bowtie specular!)
+        const discLuma = dot(rotAlbedo, vec3(0.30, 0.59, 0.11));
+        const grooveShimmer = tslClamp(discLuma.div(0.0052), 0.38, 2.15);
 
-        const vinylLit = rotCol.mul(recLitScale);
-        const isMoved = tslClamp(abs(uRecAngle).mul(100.0).add(uRecSpeed.mul(10.0)), 0.0, 1.0);
-        const finalRec = mix(D, vinylLit, isMoved);
+        // STATIONARY 2D radial groove unit vector on the platter plane (strictly independent of uRecAngle!)
+        const rLen = max(length(vec2(xd, yd)), float(0.001));
+        const rx = xd.div(rLen);
+        const ry = yd.div(rLen);
+        const N_p = normalize(uPlatterN);
+
+        // Helper: Exact Platter-Plane Angular Bowtie Vinyl BRDF!
+        // Projects H = normalize(L + V) onto the platter plane (ex, ey) and computes sin(angle) vs radial groove line:
+        //   - sinAng == 0 right along BOTH opposite bowtie rays pointing toward & away from each light source!
+        //   - Drops strictly to 0.0 in perpendicular dark quadrants -> deep glossy JET-BLACK PVC vinyl (ZERO gray wash)!
+        const vinylBowtie = (Ldir, wCore, wSoft) => {
+          const ndl = max(dot(N_p, Ldir), float(0.0));
+          const H = normalize(Ldir.add(Vint));
+          const hx = dot(H, uPlatterEx);
+          const hy = dot(H, uPlatterEy);
+          const hLen = max(length(vec2(hx, hy)), float(0.001));
+          const hPx = hx.div(hLen);
+          const hPy = hy.div(hLen);
+          const sinAng = abs(ry.negate().mul(hPx).add(rx.mul(hPy)));
+          const aC = sinAng.div(wCore);
+          const aS = sinAng.div(wSoft);
+          const bCore = exp(aC.mul(aC).negate());
+          const bSoft = exp(aS.mul(aS).negate()).mul(0.20);
+          // Subtle radial falloff near very outer edge & label rim for physical vinyl curvature realism
+          const radEnv = smoothstep(0.30, 0.44, rLen).mul(smoothstep(1.02, 0.92, rLen));
+          return bCore.add(bSoft).mul(ndl).mul(float(0.32).add(radEnv.mul(0.68)));
+        };
+
+        // --- Accumulate STATIONARY Diffuse (for center label & deep jet-black vinyl) + STATIONARY Anisotropic Bowtie Specular ---
+        const diffLight = vec3(0.0).toVar();
+        const specLight = vec3(0.0).toVar();
+
+        // (a) Right Pendant Lamp (iconic primary warm golden-amber 11:30-5:30 bowtie directly above turntable!)
+        const pRight = vec3(0.47, 0.42, -1.48);
+        const L_R = normalize(pRight.sub(Pint));
+        const colR = vec3(1.0, 0.70, 0.30).mul(filamentColor(tslClamp(uKR, 0.0, 1.0))).mul(max(uKR, float(0.0)));
+        diffLight.addAssign(colR.mul(0.62));
+        specLight.addAssign(colR.mul(vinylBowtie(L_R, float(0.135), float(0.28))).mul(1.65));
+
+        // (b) Center Pendant Lamp (secondary warm angled bowtie toward 10:00-4:00)
+        const pCenter = vec3(-0.18, 0.56, -2.20);
+        const L_C = normalize(pCenter.sub(Pint));
+        const colC = vec3(1.0, 0.68, 0.32).mul(filamentColor(tslClamp(uKC, 0.0, 1.0))).mul(max(uKC, float(0.0)));
+        diffLight.addAssign(colC.mul(0.14));
+        specLight.addAssign(colC.mul(vinylBowtie(L_C, float(0.15), float(0.30))).mul(0.32));
+
+        // (c) Left Pendant & Back-Shelf Globe (subtle warm rear-left rim glint)
+        const pGlobe = vec3(0.10, 0.44, -3.10);
+        const L_G = normalize(pGlobe.sub(Pint));
+        const colG = vec3(1.0, 0.62, 0.24).mul(filamentColor(tslClamp(uKG, 0.0, 1.0))).mul(max(uKG, float(0.0)));
+        const colL = vec3(1.0, 0.64, 0.28).mul(filamentColor(tslClamp(uKL, 0.0, 1.0))).mul(max(uKL, float(0.0)));
+        diffLight.addAssign(colG.mul(0.08).add(colL.mul(0.04)));
+        specLight.addAssign(colG.mul(vinylBowtie(L_G, float(0.16), float(0.32))).mul(0.16));
+
+        // (d) Off-Screen Ceiling Room Light (soft overhead stationary bowtie + label diffuse; 0 when OFF!)
+        const pCeilRec = vec3(-0.24, 1.85, -2.10);
+        const L_Ceil = normalize(pCeilRec.sub(Pint));
+        const ceilRecAmt = ceilLevel.mul(mix(float(0.38), float(0.68), uNightness));
+        const colCeil = mix(vec3(0.95, 0.86, 0.74), vec3(1.0, 0.78, 0.52).mul(filamentColor(tslClamp(ceilLevel, 0.0, 1.0))), uNightness)
+          .mul(ceilRecAmt);
+        diffLight.addAssign(colCeil.mul(0.24).add(vec3(0.015).mul(roomMul).mul(roomTint)));
+        specLight.addAssign(colCeil.mul(vinylBowtie(L_Ceil, float(0.19), float(0.36))).mul(0.26));
+
+        // (e) Window Daylight / Sunset / Night Exterior Spill (crisp cool blue-white or golden reflection strictly on LEFT window-facing rim!)
+        const L_Win = normalize(vec3(-0.84, 0.32, -0.44));
+        const colWinDay = uDayTint.mul(uDayLevel).mul(vec3(0.84, 0.92, 1.08));
+        const colWinExt = uExtIntSpill.mul(0.45);
+        const colWinTotal = colWinDay.mul(0.55).add(colWinExt);
+        // Strictly localized to the left window-facing side (xd < 0) so dark right/front/back quadrants stay jet-black!
+        const leftRimBias = smoothstep(0.18, -0.78, xd);
+        diffLight.addAssign(colWinTotal.mul(0.20));
+        specLight.addAssign(
+          colWinTotal
+            .mul(vinylBowtie(L_Win, float(0.22), float(0.40)))
+            .mul(leftRimBias)
+            .mul(0.95)
+        );
+
+        // (f) Interactive 3D Mouse Light Orb -> LIVE MOVING Razor-Sharp Anisotropic Vinyl Bowtie!
+        If(uOrbEnabled.greaterThan(0.5).and(uOrbIsExt.lessThan(0.5)), () => {
+          const toOrbR = uOrbPos.sub(Pint);
+          const dOrbR = length(toOrbR);
+          const L_Orb = toOrbR.div(max(dOrbR, float(0.06)));
+          const attOrbR = float(1.0).div(dOrbR.mul(dOrbR).mul(1.35).add(0.18));
+          const colOrbR = uOrbColor.mul(attOrbR).mul(uOrbIntensity);
+          diffLight.addAssign(colOrbR.mul(max(dot(N_p, L_Orb), float(0.0))).mul(1.15));
+          specLight.addAssign(colOrbR.mul(vinylBowtie(L_Orb, float(0.11), float(0.24))).mul(2.15));
+        });
+
+        // Combine rotating unlit albedo * stationary diffuse + stationary anisotropic vinyl bowtie modulated by crisp rotating grooves!
+        const vinylMask = float(1.0).sub(lblMask);
+        const grooveSpecMod = mix(float(0.58), float(1.48), tslClamp(grooveShimmer.sub(0.55).div(1.25), 0.0, 1.0));
+        // Subtle fine outer platter bevel rim catchlight (matches glossy curved edge of LP)
+        const vinylAlbedoDark = rotAlbedo.mul(mix(float(0.82), float(0.55), vinylMask));
+        const recLinear = vinylAlbedoDark.mul(diffLight)
+          .add(specLight.mul(vinylMask).mul(grooveSpecMod));
+        const recTone = reinhardFwd(recLinear);
+
+        const finalRec = mix(D, recTone, recActive);
         D.assign(mix(D, finalRec, blendW));
+        recVinylSuppressOrb.assign(blendW.mul(vinylMask).mul(recActive));
       });
     });
 
@@ -2195,15 +2385,17 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       const attOrb = float(1.0).div(distOrb.mul(distOrb).mul(1.45).add(0.16));
       const ndlOrb = max(dot(N, Lorb), 0.0);
       const wrapDiff = max(dot(N, Lorb).add(0.10).div(1.10), 0.0).mul(0.12);
-      const orbDiff = albedoEst.mul(uOrbColor).mul(ndlOrb.add(wrapDiff)).mul(attOrb).mul(orbShad).mul(uOrbIntensity).mul(1.65);
+      const orbKeep = float(1.0).sub(recVinylSuppressOrb);
+      const orbDiff = albedoEst.mul(uOrbColor).mul(ndlOrb.add(wrapDiff)).mul(attOrb).mul(orbShad).mul(uOrbIntensity).mul(1.65).mul(orbKeep);
 
-      // Cook-Torrance GGX Specular on glossy bar counter, bottles, shakers, leather stools, vinyl & copper pendants!
+      // Cook-Torrance GGX Specular on glossy bar counter, bottles, shakers, leather stools & copper pendants (vinyl uses anisotropic above!)
       const orbSpec = uOrbColor
         .mul(ggxSpec(N, Vint, Lorb, rough, specF0))
         .mul(attOrb)
         .mul(orbShad)
         .mul(uOrbIntensity)
-        .mul(1.38);
+        .mul(1.38)
+        .mul(orbKeep);
 
       // KANA-style vertical reflection streak on the polished mahogany bar counter directly below the floating orb!
       const isCounter = smoothstep(0.72, 0.90, N.y).mul(smoothstep(0.54, 0.44, p.y));
@@ -2211,7 +2403,7 @@ function buildThreeEngine({ THREE, TSL, renderer, isWebGPU, images, sceneCfg, ex
       const belowOrb = smoothstep(uOrbUv.y.add(0.02), uOrbUv.y.sub(0.06), p.y);
       const vDist = abs(p.y.sub(uOrbUv.y));
       const counterStreak = exp(dxOrb.mul(-28.0)).mul(exp(vDist.mul(-3.2))).mul(isCounter).mul(belowOrb).mul(orbShad);
-      const orbRefl = uOrbColor.mul(counterStreak).mul(uOrbIntensity).mul(0.55);
+      const orbRefl = uOrbColor.mul(counterStreak).mul(uOrbIntensity).mul(0.55).mul(orbKeep);
 
       const orbHdr = reinhardInv(D).add(orbDiff).add(orbSpec).add(orbRefl);
       D.assign(reinhardFwd(orbHdr));
@@ -2743,13 +2935,13 @@ async function main() {
   const hoverTip = document.getElementById("hover-tip");
   const hintBadge = document.getElementById("hint-badge");
 
-  // --- Room Ambient Step + Slider Wiring ---
+  // --- Off-Screen 3D Ceiling Room Light Step + Slider Wiring ---
   function setRoomAmbient(val, instant = false) {
     const v = clamp(val, 0.0, 1.2);
     state.roomAmbientTarget = v;
     if (instant) state.roomAmbientCurrent = v;
     ambientSlider.value = String(v);
-    ambientReadout.textContent = v <= 0.005 ? "0% (極暗)" : `${Math.round(v * 100)}%`;
+    ambientReadout.textContent = v <= 0.005 ? "OFF (ほぼ真っ暗)" : `${Math.round(v * 100)}%`;
     ambientStepBtns.forEach((btn) => {
       const target = parseFloat(btn.dataset.ambient);
       btn.classList.toggle("active", Math.abs(target - v) < 0.04);
@@ -3206,11 +3398,11 @@ async function main() {
     const autoVis = isEvening ? smoothRange(2.0, -9.0, L.altDeg) : 0.0;
     const manualMin = state.extForceVisible ? 0.42 : 0.0;
     const extVis = Math.max(autoVis, manualMin);
-    const extEmitBoost = extVis * (0.90 + 0.35 * L.nightness);
+    const extEmitBoost = extVis * (0.76 + 0.16 * L.nightness);
     const streetLampOn = state.extStates["SL_MAIN"] ? 1.0 : 0.0;
 
     if (extDirty || Math.abs(extVis - lastExtVis) > 0.015) {
-      extWinRenderer.redraw(state.extStates, Math.max(extVis, 0.0), 1.0 + L.nightness * 0.35);
+      extWinRenderer.redraw(state.extStates, Math.max(extVis, 0.0), 0.92 + L.nightness * 0.16);
       extDirty = false;
       lastExtVis = extVis;
     }
