@@ -489,6 +489,22 @@
     border: 1px solid rgba(255,255,255,0.18);
     font-size: 11px;
   }
+  .chip-item .chip-label {
+    cursor: pointer;
+  }
+  .chip-item .chip-label:hover {
+    color: #fff;
+    text-decoration: underline dotted;
+  }
+  .chip-item .chip-inline-input {
+    background: rgba(15, 12, 32, 0.92);
+    color: #fff;
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 11px;
+    width: 96px;
+  }
   .chip-item button {
     border: none; background: none; color: #ff9da7; cursor: pointer; font-weight: 900; font-size: 12px; line-height: 1;
   }
@@ -835,11 +851,11 @@
     z-index: 6;
     pointer-events: none;
     mix-blend-mode: soft-light;
-    opacity: 0.72;
+    opacity: 0.16;
   }
   .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas,
   .card[data-template="turntable"][data-holo="none"] .fullart-relief-canvas {
-    opacity: 0.36;
+    opacity: 0;
   }
   .card[data-holo-finish="smooth"] .cosmos-canvas,
   .card[data-holo-finish="smooth"] .rainbow-frame-glitter,
@@ -3112,7 +3128,7 @@
           <button type="button" class="theme-pill-btn" data-stars-align="center">◫ 中央揃え</button>
         </div>
       </div>
-      <div class="field kcs-detail-only" id="typeChipsField">
+      <div class="field" id="typeChipsField">
         <label>タイプチップ（最大4つ・1つ目は金枠可）</label>
         <div class="chip-editor" id="chipEditorList"></div>
         <div style="display:flex; gap:6px; margin-top:4px;">
@@ -5290,7 +5306,7 @@
     let pool = cache[baseKey];
     if (!pool) {
       const rng = cosmosMulberry32(cosmosFnv1a(baseKey));
-      const shapeWeights = [0, 1, 1, 2, 3, 4, 5, 6];
+      const shapeWeights = [0, 3, 4, 4, 5, 5, 6, 1];
       const byLayer = [[], [], []];
       const edgeList = [];
       const pushBody = (layer, rMax) => {
@@ -5344,18 +5360,36 @@
         });
       };
       // Base 1.0x sequence first, then up to 2.0x extras deterministically
+      const orderSharpFirst = (arr) => {
+        const sharp = [];
+        const soft = [];
+        for (let i = 0; i < arr.length; i++) {
+          if (arr[i].type === 1 || arr[i].type === 2) soft.push(arr[i]);
+          else sharp.push(arr[i]);
+        }
+        return sharp.concat(soft);
+      };
       for (let layer = 0; layer < 3; layer++) {
         const baseCount = prof.counts[layer];
         const rMax = layer === 2 ? 2 : 3;
         for (let i = 0; i < baseCount; i++) pushBody(layer, rMax);
+        byLayer[layer] = orderSharpFirst(byLayer[layer]);
       }
       const baseEdgeCount = prof.edgeCount || 36;
       for (let i = 0; i < baseEdgeCount; i++) pushEdge(i);
+      const baseEdgesOrdered = orderSharpFirst(edgeList.splice(0, baseEdgeCount));
+      edgeList.push(...baseEdgesOrdered);
       for (let layer = 0; layer < 3; layer++) {
         const extraMax = prof.counts[layer];
+        const startIdx = byLayer[layer].length;
         for (let i = 0; i < extraMax; i++) pushBody(layer, 2);
+        const extras = orderSharpFirst(byLayer[layer].splice(startIdx));
+        byLayer[layer].push(...extras);
       }
+      const extraEdgeStart = edgeList.length;
       for (let i = 0; i < baseEdgeCount; i++) pushEdge(i);
+      const extraEdgesOrdered = orderSharpFirst(edgeList.splice(extraEdgeStart));
+      edgeList.push(...extraEdgesOrdered);
       pool = { byLayer, edgeList, baseEdgeCount };
       cache[baseKey] = pool;
     }
@@ -5698,31 +5732,42 @@
   }
 
   function buildSmoothGlitterFlakes(cardId, rarity = "UR") {
-    const key = `${String(cardId || "kisaragi-001")}:${rarity}:v2`;
+    const key = `${String(cardId || "kisaragi-001")}:${rarity}:v3`;
     const cache = buildSmoothGlitterFlakes._cache || (buildSmoothGlitterFlakes._cache = {});
     if (cache[key]) return cache[key];
-    const seed = cosmosFnv1a(String(cardId || "kisaragi-001") + ":" + rarity + ":smooth-lame");
+    const seed = cosmosFnv1a(String(cardId || "kisaragi-001") + ":" + rarity + ":smooth-sharp-v3");
     const rng = cosmosMulberry32(seed);
     const baseCount = rarity === "UR" ? 190 : rarity === "SR" ? 140 : rarity === "R" ? 100 : 72;
     const maxCount = baseCount * 2;
     const flakes = [];
-    const phi = 0.6180339887498949;
-    let hx = rng();
+    // 2D R2 low-discrepancy sequence so any density prefix [0..activeCount] covers the full card uniformly
+    const g2 = 1.3247179572447460;
+    const a1 = 1 / g2;
+    const a2 = 1 / (g2 * g2);
+    let rx = rng(), ry = rng();
+    const sharpCount1x = Math.round(baseCount * 0.94);
+    const sharpShapes = ["star4", "diamond", "star8", "star4", "shard"];
     for (let i = 0; i < maxCount; i++) {
-      // Low-discrepancy golden-ratio sequence so both 0..1x and 1..2x density stay evenly distributed
-      hx = (hx + phi) % 1;
-      const x = ((hx + (rng() - 0.5) * 0.09) % 1 + 1) % 1;
-      const yFrac = (((i % baseCount) + (i >= baseCount ? 0.25 : 0.5)) / baseCount);
-      const y = ((yFrac + (rng() - 0.5) * 0.07) % 1 + 1) % 1;
-      const isEdge = (i % 6 === 0) && (x < 0.04 || x > 0.96 || y < 0.04 || y > 0.96);
-      const isStar = (rarity === "UR" || rarity === "SR") && (i % 9 === 0);
+      rx = (rx + a1) % 1;
+      ry = (ry + a2) % 1;
+      const x = ((rx + (rng() - 0.5) * 0.045) % 1 + 1) % 1;
+      const y = ((ry + (rng() - 0.5) * 0.045) % 1 + 1) % 1;
+      const localIdx = i % baseCount;
+      // Place rare soft glints at the tail of each 1x block so density drops remove soft grains FIRST
+      const isSharp = localIdx < sharpCount1x;
+      const shape = isSharp ? sharpShapes[localIdx % sharpShapes.length] : "soft";
+      const isStar = shape === "star4" || shape === "star8";
+      const isEdge = (x < 0.045 || x > 0.955 || y < 0.035 || y > 0.965);
+      const size = isStar ? (2.3 + rng() * 1.7) : (isSharp ? (1.7 + rng() * 1.5) : (0.9 + rng() * 0.6));
       flakes.push({
         x,
         y,
         isEdge,
+        isSharp,
         isStar,
+        shape,
         hueOffset: rng() * 12,
-        size: isStar ? (2.8 + rng() * 2.4) : (1.3 + rng() * 2.1),
+        size,
         grooveAngle: rng() * Math.PI,
         tiltX: (rng() - 0.5) * 0.72,
         tiltY: (rng() - 0.5) * 0.72,
@@ -5730,6 +5775,8 @@
       });
     }
     flakes.baseCount = baseCount;
+    flakes.baseSharpCount = sharpCount1x;
+    flakes.baseSoftCount = baseCount - sharpCount1x;
     cache[key] = flakes;
     return flakes;
   }
@@ -5745,36 +5792,111 @@
       const rgb = hues12[i];
       const r = Math.round(rgb[0]), g = Math.round(rgb[1]), b = Math.round(rgb[2]);
       const bc = document.createElement("canvas");
-      bc.width = 24; bc.height = 24;
+      bc.width = 16; bc.height = 16;
       const bctx = bc.getContext("2d");
-      const rg = bctx.createRadialGradient(12, 12, 0, 12, 12, 12);
-      rg.addColorStop(0, `rgba(255,255,255,0.95)`);
-      rg.addColorStop(0.28, `rgba(${r},${g},${b},0.85)`);
-      rg.addColorStop(0.62, `rgba(${r},${g},${b},0.28)`);
+      const rg = bctx.createRadialGradient(8, 8, 0, 8, 8, 6.5);
+      rg.addColorStop(0, "rgba(255,255,255,0.95)");
+      rg.addColorStop(0.55, `rgba(${r},${g},${b},0.85)`);
+      rg.addColorStop(0.85, `rgba(${r},${g},${b},0.22)`);
       rg.addColorStop(1, `rgba(${r},${g},${b},0)`);
       bctx.fillStyle = rg;
-      bctx.fillRect(0, 0, 24, 24);
+      bctx.fillRect(0, 0, 16, 16);
       bokeh.push(bc);
 
       const fc = document.createElement("canvas");
       fc.width = 32; fc.height = 32;
       const fctx = fc.getContext("2d");
-      const frg = fctx.createRadialGradient(16, 16, 0, 16, 16, 14);
-      frg.addColorStop(0, "rgba(255,255,255,0.95)");
-      frg.addColorStop(0.35, `rgba(${r},${g},${b},0.55)`);
-      frg.addColorStop(1, `rgba(${r},${g},${b},0)`);
-      fctx.fillStyle = frg;
-      fctx.fillRect(0, 0, 32, 32);
-      fctx.fillStyle = "rgba(255,255,255,0.90)";
+      fctx.fillStyle = `rgba(${r},${g},${b},0.92)`;
       fctx.beginPath();
-      fctx.moveTo(16, 2); fctx.lineTo(17.7, 14.3); fctx.lineTo(30, 16);
-      fctx.lineTo(17.7, 17.7); fctx.lineTo(16, 30); fctx.lineTo(14.3, 17.7);
-      fctx.lineTo(2, 16); fctx.lineTo(14.3, 14.3); fctx.closePath();
+      fctx.moveTo(16, 2); fctx.lineTo(18.2, 13.8); fctx.lineTo(30, 16);
+      fctx.lineTo(18.2, 18.2); fctx.lineTo(16, 30); fctx.lineTo(13.8, 18.2);
+      fctx.lineTo(2, 16); fctx.lineTo(13.8, 13.8); fctx.closePath();
+      fctx.fill();
+      fctx.fillStyle = "rgba(255,255,255,0.96)";
+      fctx.beginPath();
+      fctx.moveTo(16, 7); fctx.lineTo(17.4, 14.6); fctx.lineTo(25, 16);
+      fctx.lineTo(17.4, 17.4); fctx.lineTo(16, 25); fctx.lineTo(14.6, 17.4);
+      fctx.lineTo(7, 16); fctx.lineTo(14.6, 14.6); fctx.closePath();
       fctx.fill();
       flares.push(fc);
     }
     cache[tKey] = { bokeh, flares };
     return cache[tKey];
+  }
+
+  function drawSmoothSharpSparkle(ctx, cx, cy, rad, shape, angle, rgb, alpha, flareBoost = false) {
+    const rC = Math.round(rgb[0]), gC = Math.round(rgb[1]), bC = Math.round(rgb[2]);
+    const colOuter = `rgb(${rC},${gC},${bC})`;
+    const colInner = "rgb(255,255,255)";
+    ctx.globalAlpha = alpha;
+    if (shape === "star4" || shape === "star8") {
+      const sr = rad * (flareBoost ? 1.85 : 1.50);
+      const waist = Math.max(0.60, sr * 0.16);
+      ctx.fillStyle = colOuter;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - sr);
+      ctx.lineTo(cx + waist, cy - waist);
+      ctx.lineTo(cx + sr, cy);
+      ctx.lineTo(cx + waist, cy + waist);
+      ctx.lineTo(cx, cy + sr);
+      ctx.lineTo(cx - waist, cy + waist);
+      ctx.lineTo(cx - sr, cy);
+      ctx.lineTo(cx - waist, cy - waist);
+      ctx.closePath();
+      if (shape === "star8") {
+        const dr = sr * 0.62;
+        const dw = Math.max(0.45, dr * 0.22);
+        const dd = dr * 0.7071;
+        ctx.moveTo(cx - dd, cy - dd);
+        ctx.lineTo(cx, cy - dw);
+        ctx.lineTo(cx + dd, cy - dd);
+        ctx.lineTo(cx + dw, cy);
+        ctx.lineTo(cx + dd, cy + dd);
+        ctx.lineTo(cx, cy + dw);
+        ctx.lineTo(cx - dd, cy + dd);
+        ctx.lineTo(cx - dw, cy);
+        ctx.closePath();
+      }
+      ctx.fill();
+      const cr = sr * 0.56;
+      const cw = Math.max(0.42, cr * 0.18);
+      ctx.fillStyle = colInner;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - cr);
+      ctx.lineTo(cx + cw, cy - cw);
+      ctx.lineTo(cx + cr, cy);
+      ctx.lineTo(cx + cw, cy + cw);
+      ctx.lineTo(cx, cy + cr);
+      ctx.lineTo(cx - cw, cy + cw);
+      ctx.lineTo(cx - cr, cy);
+      ctx.lineTo(cx - cw, cy - cw);
+      ctx.closePath();
+      ctx.fill();
+      return;
+    }
+    const fr = rad * (flareBoost ? 1.32 : 1.15);
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+    const pt = (lx, ly) => [cx + lx * cosA - ly * sinA, cy + lx * sinA + ly * cosA];
+    ctx.fillStyle = colOuter;
+    ctx.beginPath();
+    if (shape === "shard") {
+      const p0 = pt(0, -fr), p1 = pt(fr * 0.82, -fr * 0.34), p2 = pt(fr * 0.62, fr * 0.78);
+      const p3 = pt(-fr * 0.28, fr * 0.90), p4 = pt(-fr * 0.84, -fr * 0.12);
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+      ctx.lineTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]);
+    } else {
+      const p0 = pt(0, -fr * 1.15), p1 = pt(fr * 0.78, 0), p2 = pt(0, fr * 1.15), p3 = pt(-fr * 0.78, 0);
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = colInner;
+    ctx.beginPath();
+    const c0 = pt(0, -fr * 0.68), c1 = pt(fr * 0.44, 0), c2 = pt(0, fr * 0.68), c3 = pt(-fr * 0.18, 0);
+    ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function renderSmoothFoilCanvas(canvas, cardId, pxNorm, pyNorm, mode, gridW, gridH, opts = {}) {
@@ -5830,6 +5952,7 @@
     const ty = pyNorm - 0.5;
     const bandCenter = 0.48 + tx * 0.72 + ty * 0.48;
     const bandCenter2 = 0.52 - tx * 0.54 + ty * 0.62;
+    const tiltMag = Math.min(1, Math.hypot(tx, ty) * 2.2);
 
     const fMinX = Math.ceil(W * 0.08), fMaxX = Math.floor(W * 0.92);
     const fMinY = Math.ceil(H * 0.06), fMaxY = Math.floor(H * 0.94);
@@ -5872,7 +5995,6 @@
         const nd8 = nd4 * nd4;
         const nd16 = nd8 * nd8;
 
-        // Smooth organic foil waves & continuous iridescent sweep (no discrete grid/dither)
         const waveA = 0.5 + 0.5 * Math.sin(nx * 4.6 - ny * 3.4 + tx * 5.2 + ty * 3.8);
         const waveB = 0.5 + 0.5 * Math.cos(nx * 2.8 + ny * 5.2 - tx * 3.6 + ty * 4.4);
         const d1 = (nx * 0.72 + ny * 0.69 - bandCenter) / 0.23;
@@ -5887,21 +6009,23 @@
         const idx = (y * W + x) * 4;
         if (isOverlay) {
           const focusCore = evalFocusCore(nx, ny);
-          const smoothSoft = 1.0 - focusCore * (pngGlareSafe ? 0.72 : 0.46);
-          const edgeFade = (ny > 0.62 || ny < 0.12) ? 0.76 : 1.0;
-          const sheenEnergy = (0.14 + nd4 * 0.42 + diagRibbon * 0.44 + softAura * 0.18 + nd16 * 0.32)
-            * (0.74 + 0.16 * waveA + 0.10 * waveB)
-            * smoothSoft * edgeFade * glareIntensity;
-          const clampedE = Math.max(0, Math.min(1, sheenEnergy + (peakBoost ? 0.12 * glareIntensity * smoothSoft : 0)));
-          const lift = pngGlareSafe ? Math.round(diagRibbon * 18) : Math.round(diagRibbon * 42 + nd16 * 30);
-          const satGain = 0.58 + 0.42 * clampedE;
-          data[idx] = Math.min(255, Math.round(rgb[0] * satGain + lift));
-          data[idx + 1] = Math.min(255, Math.round(rgb[1] * satGain + lift));
-          data[idx + 2] = Math.min(255, Math.round(rgb[2] * satGain + lift));
-          const maxA = pngGlareSafe ? (peakBoost ? 92 : 76) : (peakBoost ? 148 : 126);
-          data[idx + 3] = pngGlareSafe && glareIntensity <= 0.02
-            ? 0
-            : Math.min(maxA, Math.round(clampedE * maxA));
+          const smoothSoft = 1.0 - focusCore * (pngGlareSafe ? 0.88 : 0.78);
+          const edgeFade = (ny > 0.64 || ny < 0.10) ? 0.55 : 1.0;
+          // No translucent base haze over full-art illustration: only localized specular highlight on tilt outside face/art center
+          const specPeak = Math.max(0, diagRibbon * nd8 * 0.75 + nd16 * 0.38 - 0.58);
+          const sheenEnergy = specPeak * (0.78 + 0.22 * waveA) * tiltMag * smoothSoft * edgeFade * glareIntensity;
+          const clampedE = Math.max(0, Math.min(1, sheenEnergy * 1.75 + (peakBoost && nd16 > 0.46 ? 0.16 * glareIntensity * smoothSoft : 0)));
+          if (clampedE <= 0.015 || (pngGlareSafe && glareIntensity <= 0.02)) {
+            data[idx] = data[idx + 1] = data[idx + 2] = data[idx + 3] = 0;
+          } else {
+            const lift = pngGlareSafe ? Math.round(diagRibbon * 10) : Math.round(diagRibbon * 22 + nd16 * 18);
+            const satGain = 0.68 + 0.32 * clampedE;
+            data[idx] = Math.min(255, Math.round(rgb[0] * satGain + lift));
+            data[idx + 1] = Math.min(255, Math.round(rgb[1] * satGain + lift));
+            data[idx + 2] = Math.min(255, Math.round(rgb[2] * satGain + lift));
+            const maxA = pngGlareSafe ? (peakBoost ? 44 : 32) : (peakBoost ? 64 : 50);
+            data[idx + 3] = Math.min(maxA, Math.round(clampedE * maxA));
+          }
         } else {
           const silkEnergy = Math.max(0, Math.min(1,
             (isFrame ? 0.34 : 0.24) + nd4 * 0.42 + diagRibbon * 0.38 + softAura * 0.16 + nd16 * 0.24
@@ -5923,14 +6047,14 @@
     }
     ctx.putImageData(img, 0, 0);
 
-    // Pass 2: Smooth feathered lamé/bokeh sparkles — density controls COUNT, dotScale controls PARTICLE SIZE
+    // Pass 2: Sharp in-focus surface foil sparkles — density controls COUNT (thinning soft first), dotScale controls GRAIN SIZE cleanly
     if (density > 0.001 && (!pngGlareSafe || glareIntensity > 0.02)) {
       const flakes = buildSmoothGlitterFlakes(cardId, rarity);
       const stamps = getSmoothFoilStamps(themeName);
       const baseCount = flakes.baseCount || Math.floor(flakes.length / 2);
       const activeCount = Math.min(flakes.length, Math.max(0, Math.round(baseCount * density)));
       const scaleNorm = W / 340;
-      const radScale = (0.34 + 1.06 * finenessNorm) * scaleNorm;
+      const radScale = (0.42 + 0.78 * finenessNorm) * scaleNorm;
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < activeCount; i++) {
@@ -5939,33 +6063,32 @@
         const cx = f.x * W;
         const cy = f.y * H;
         const focusCore = isOverlay ? evalFocusCore(f.x, f.y) : 0;
-        if (isOverlay && pngGlareSafe && focusCore > 0.55 && f.isStar) continue;
 
         const tiltProj = (pxNorm - 0.5) * (2.6 + f.tiltX * 2.2) + (pyNorm - 0.5) * (2.2 + f.tiltY * 2.2);
         const glint = 0.5 + 0.5 * Math.cos(f.phase + tiltProj * 2.4 + Math.sin(f.grooveAngle) * 1.4);
         const spark = Math.pow(glint, 2.8);
         if (spark < 0.14 && !peakBoost) continue;
 
-        let alpha = (0.18 + 0.58 * spark) * (0.76 + 0.24 * finenessNorm);
-        if (peakBoost) alpha = Math.max(alpha, 0.36 * (0.76 + 0.24 * finenessNorm));
+        let alpha = (0.24 + 0.64 * spark) * (0.80 + 0.20 * finenessNorm);
+        if (peakBoost) alpha = Math.max(alpha, 0.42 * (0.80 + 0.20 * finenessNorm));
         if (isOverlay) {
-          alpha *= (1.0 - focusCore * (pngGlareSafe ? 0.66 : 0.45));
+          alpha *= (1.0 - focusCore * (pngGlareSafe ? 0.62 : 0.42));
           if (f.y > 0.62 || f.y < 0.12) alpha *= 0.74;
         }
         if (pngGlareSafe) {
-          alpha *= (f.isStar ? 0.46 : 0.56) * glareIntensity;
+          alpha *= (f.isSharp ? 0.62 : 0.48) * glareIntensity;
         }
         if (alpha <= 0.015) continue;
 
         const hIdx = Math.floor((f.hueOffset + tiltProj * 1.8 + 24) % 12);
         const rad = f.size * radScale;
-        ctx.globalAlpha = Math.min(pngGlareSafe ? 0.48 : 0.88, alpha);
-        if (f.isStar && (spark > 0.72 || peakBoost)) {
-          const flRad = rad * 2.15;
-          ctx.drawImage(stamps.flares[hIdx], cx - flRad, cy - flRad, flRad * 2, flRad * 2);
+        const effAlpha = Math.min(pngGlareSafe ? 0.64 : 0.94, alpha);
+        if (!f.isSharp) {
+          ctx.globalAlpha = effAlpha;
+          const sRad = rad * 0.70;
+          ctx.drawImage(stamps.bokeh[hIdx], cx - sRad, cy - sRad, sRad * 2, sRad * 2);
         } else {
-          const bkRad = rad * 1.85;
-          ctx.drawImage(stamps.bokeh[hIdx], cx - bkRad, cy - bkRad, bkRad * 2, bkRad * 2);
+          drawSmoothSharpSparkle(ctx, cx, cy, rad, f.shape, f.grooveAngle, hues12[hIdx], effAlpha, spark > 0.68 || peakBoost);
         }
       }
       ctx.restore();
@@ -6010,7 +6133,7 @@
       const density = Math.max(0, Math.min(2.0, isFinite(rawD) ? rawD : 1.0));
       const finenessNorm = Math.max(0, Math.min(1, ((Number(opts.dotScale ?? 0.55)) - 0.40) / 1.20));
       if (density > 0.001) {
-        const stamps = getSmoothFoilStamps("rainbow");
+        const hues12 = COSMOS_THEMES.rainbow.hues;
         const edgeMotifs = (motifs || []).filter(m => m.isEdge);
         ctx.globalCompositeOperation = "screen";
         for (let i = 0; i < edgeMotifs.length; i++) {
@@ -6024,17 +6147,17 @@
           const hFrac = rawHueShift - hStep0;
           const hIdx0 = ((m.hueShift + hStep0) % 12 + 12) % 12;
           const hIdx1 = (hIdx0 + 1) % 12;
-          const baseAlpha = Math.min(0.78, energy * smoothGate * (0.45 + 0.40 * finenessNorm));
+          const c0 = hues12[hIdx0], c1 = hues12[hIdx1];
+          const rgb = [
+            c0[0] + (c1[0] - c0[0]) * hFrac,
+            c0[1] + (c1[1] - c0[1]) * hFrac,
+            c0[2] + (c1[2] - c0[2]) * hFrac
+          ];
+          const baseAlpha = Math.min(0.86, energy * smoothGate * (0.50 + 0.36 * finenessNorm));
           const mx = (m.x / 170) * W, my = (m.y / 238) * H;
-          const r = (1.6 + finenessNorm * 3.4) * (W / 340);
-          if (hFrac < 0.99) {
-            ctx.globalAlpha = baseAlpha * (1 - hFrac);
-            ctx.drawImage(stamps.bokeh[hIdx0], mx - r, my - r, r * 2, r * 2);
-          }
-          if (hFrac > 0.01) {
-            ctx.globalAlpha = baseAlpha * hFrac;
-            ctx.drawImage(stamps.bokeh[hIdx1], mx - r, my - r, r * 2, r * 2);
-          }
+          const r = (1.3 + finenessNorm * 2.1) * (W / 340);
+          const spShape = (m.type === 4 || m.type === 5) ? "star4" : "diamond";
+          drawSmoothSharpSparkle(ctx, mx, my, r, spShape, m.grooveAngle, rgb, baseAlpha, energy > 0.75 || peakBoost);
         }
       }
       ctx.restore();
@@ -6114,14 +6237,14 @@
       const lx = x * sx, ly = y * sy;
       const dx = lx - 85, dy = ly - 238 * 0.44;
       const rad = Math.hypot(dx * 0.95, dy * 0.85);
-      const contour = Math.sin(rad * 1.15 + Math.sin(lx * 0.14) * 1.3 + Math.cos(ly * 0.14) * 1.3);
-      const cross1 = Math.sin((lx + ly * 0.65) * 1.45);
-      const cross2 = Math.sin((lx * 0.65 - ly) * 1.45);
+      const contour = Math.sin(rad * 1.85 + Math.sin(lx * 0.22) * 1.1 + Math.cos(ly * 0.22) * 1.1);
+      const cross1 = Math.sin((lx + ly * 0.65) * 2.25);
+      const cross2 = Math.sin((lx * 0.65 - ly) * 2.25);
       if (smoothMode) {
-        return contour * 0.48 + cross1 * 0.28 + cross2 * 0.24;
+        return contour * 0.44 + cross1 * 0.28 + cross2 * 0.28;
       }
       const hash = (((x * 374761393 + y * 668265263) ^ (x * y)) & 255) / 255 - 0.5;
-      return contour * 0.45 + cross1 * 0.30 + cross2 * 0.25 + hash * 0.35;
+      return contour * 0.42 + cross1 * 0.29 + cross2 * 0.29 + hash * 0.30;
     };
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
@@ -6155,7 +6278,7 @@
     const ly = -0.55 + frame.N[1] * 1.4;
     const lLen = Math.hypot(lx, ly, 0.7) || 1;
     const ux = lx / lLen, uy = ly / lLen;
-    const gain = opts.pngGlareSafe ? (opts.peakBoost ? 118 : 102) : (opts.peakBoost ? 145 : 115);
+    const gain = opts.pngGlareSafe ? (opts.peakBoost ? 78 : 64) : (opts.peakBoost ? 92 : 70);
 
     for (let i = 0; i < W * H; i++) {
       const shade = gx[i] * ux + gy[i] * uy;
@@ -6163,7 +6286,7 @@
       const p = i * 4;
       data[p] = val;
       data[p + 1] = val;
-      data[p + 2] = Math.min(255, val + 6);
+      data[p + 2] = val;
       data[p + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
@@ -7240,6 +7363,17 @@
       const flakes = buildSmoothGlitterFlakes(state.id, state.rarity || "UR");
       const smoothBaseCount = flakes.baseCount || Math.floor(flakes.length / 2);
       const smoothActiveCount = Math.min(flakes.length, Math.max(0, Math.round(smoothBaseCount * density)));
+      let smoothSharpCount = 0, smoothSoftCount = 0;
+      for (let i = 0; i < smoothActiveCount; i++) {
+        if (flakes[i].isSharp) smoothSharpCount++;
+        else smoothSoftCount++;
+      }
+      const activeMotifs = ensureCosmosMotifs().motifs;
+      let dotSharpCount = 0, dotSoftCount = 0;
+      for (let i = 0; i < activeMotifs.length; i++) {
+        if (activeMotifs[i].type === 1 || activeMotifs[i].type === 2) dotSoftCount++;
+        else dotSharpCount++;
+      }
       const finenessNorm = Math.max(0, Math.min(1, (dotScale - 0.40) / 1.20));
       return {
         dotScale,
@@ -7253,10 +7387,14 @@
         gridArt: gArtFull,
         liveGrids: grids,
         liveTotalCanvasPx: runtime.lastLiveTotalCanvasPx,
-        motifCount: ensureCosmosMotifs().motifs.length,
+        motifCount: activeMotifs.length,
+        dotSharpCount,
+        dotSoftCount,
         smoothBaseCount,
         smoothActiveCount,
-        smoothRadScale: Number((0.34 + 1.06 * finenessNorm).toFixed(4))
+        smoothSharpCount,
+        smoothSoftCount,
+        smoothRadScale: Number((0.42 + 0.78 * finenessNorm).toFixed(4))
       };
     },
     getGifState: () => ({
@@ -7311,6 +7449,40 @@
         pngPxPerGridDot: Number(pngPxPerGridDot.toFixed(3)),
         discCssPx: Number((gridDiameterPx * cssPxPerGridDot).toFixed(2)),
         discPngPx: Number((gridDiameterPx * pngPxPerGridDot).toFixed(2))
+      };
+    },
+    measurePngSmoothFoilSharpness: (dotScale = state.holoDotScale) => {
+      const s = clampNum(Number(dotScale ?? 1.60), 0.40, 1.60);
+      const cv = document.createElement("canvas");
+      renderSmoothFoilCanvas(cv, state.id || "neon-tanuki-001-UR", 0.35, 0.25, "fullart-overlay", 680, 952, {
+        theme: state.holoTheme || "rainbow",
+        rarity: state.rarity || "UR",
+        dotScale: s,
+        holoDensity: clampNum(Number(state.holoDensity ?? 1.0), 0, 2.0),
+        pngGlareSafe: true,
+        glareIntensity: 0.80
+      });
+      const W = cv.width, H = cv.height;
+      const d = cv.getContext("2d").getImageData(0, 0, W, H).data;
+      const val = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        val[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) * (d[i * 4 + 3] / 255);
+      }
+      let sum = 0, cnt = 0, sharp = 0;
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const idx = y * W + x;
+          const g = Math.hypot((val[idx + 1] - val[idx - 1]) * 0.5, (val[idx + W] - val[idx - W]) * 0.5);
+          if (g > 3) { sum += g; cnt++; }
+          if (g > 20) sharp++;
+        }
+      }
+      return {
+        dotScale: s,
+        W, H,
+        cnt,
+        meanEdgeGrad: cnt ? +(sum / cnt).toFixed(2) : 0,
+        sharpFrac: cnt ? +(sharp / cnt).toFixed(3) : 0
       };
     }
   };
@@ -10417,9 +10589,64 @@
 
   function renderChipEditor() {
     const list = $("chipEditorList");
+    if (!list) return;
+    if (document.activeElement && list.contains(document.activeElement) && document.activeElement.classList?.contains("chip-inline-input")) {
+      return;
+    }
     list.innerHTML = (state.types || []).map((t, idx) =>
-      `<span class="chip-item">${escapeHtml(t)}<button type="button" data-chip-idx="${idx}" aria-label="削除">×</button></span>`
+      `<span class="chip-item"><span class="chip-label" tabindex="0" role="button" data-chip-edit="${idx}" title="クリックでチップ名を編集">${escapeHtml(t)}</span><button type="button" data-chip-idx="${idx}" aria-label="削除">×</button></span>`
     ).join("");
+    list.querySelectorAll("[data-chip-edit]").forEach(lbl => {
+      const beginEdit = () => {
+        const idx = Number(lbl.dataset.chipEdit);
+        const orig = String(state.types[idx] ?? "");
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "chip-inline-input";
+        inp.maxLength = 24;
+        inp.value = orig;
+        lbl.replaceWith(inp);
+        inp.focus();
+        inp.select();
+        let finished = false;
+        const onBlur = () => {
+          if (finished) return;
+          finished = true;
+          const next = inp.value.trim();
+          state.types[idx] = next || orig;
+          queueMicrotask(() => {
+            renderChipEditor();
+            renderPreview();
+          });
+        };
+        const commitSync = (keep) => {
+          if (finished) return;
+          finished = true;
+          inp.removeEventListener("blur", onBlur);
+          const next = keep ? inp.value.trim() : orig;
+          state.types[idx] = next || orig;
+          inp.blur();
+          renderChipEditor();
+          renderPreview();
+        };
+        inp.addEventListener("input", () => {
+          const val = inp.value.trim();
+          if (val) {
+            state.types[idx] = val;
+            renderPreview();
+          }
+        });
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); commitSync(true); }
+          else if (e.key === "Escape") { e.preventDefault(); commitSync(false); }
+        });
+        inp.addEventListener("blur", onBlur);
+      };
+      lbl.addEventListener("click", beginEdit);
+      lbl.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); beginEdit(); }
+      });
+    });
     list.querySelectorAll("button[data-chip-idx]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.types.splice(Number(btn.dataset.chipIdx), 1);
@@ -13249,22 +13476,24 @@
         ctx.restore();
       }
 
-      // R3 Item 4c: SAR embossed relief layer (capped alpha so character never washes out)
-      const relCv = document.createElement("canvas");
-      renderReliefCanvas(relCv, cosmosAngle.px, cosmosAngle.py, {
-        peakBoost: staticHoloBoost,
-        pngGlareSafe: true,
-        smooth: isSmoothHolo,
-        width: isSmoothHolo ? Math.max(96, Math.round(340 * foilScaleMul)) : (isThumb ? 120 : 170),
-        height: isSmoothHolo ? Math.max(134, Math.round(476 * foilScaleMul)) : (isThumb ? 168 : 238)
-      });
-      ctx.save();
-      ctx.globalCompositeOperation = "soft-light";
-      ctx.globalAlpha = effHolo === "none" ? 0.34 : 0.56;
-      ctx.imageSmoothingEnabled = isSmoothHolo;
-      if (isSmoothHolo) ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(relCv, 0, 0, W, H);
-      ctx.restore();
+      // R3/R17: Delicate SAR embossed relief layer (never veils or washes out illustration; omitted in non-holo)
+      if (effHolo !== "none") {
+        const relCv = document.createElement("canvas");
+        renderReliefCanvas(relCv, cosmosAngle.px, cosmosAngle.py, {
+          peakBoost: staticHoloBoost,
+          pngGlareSafe: true,
+          smooth: isSmoothHolo,
+          width: isSmoothHolo ? Math.max(96, Math.round(340 * foilScaleMul)) : (isThumb ? 120 : 170),
+          height: isSmoothHolo ? Math.max(134, Math.round(476 * foilScaleMul)) : (isThumb ? 168 : 238)
+        });
+        ctx.save();
+        ctx.globalCompositeOperation = "soft-light";
+        ctx.globalAlpha = 0.16;
+        ctx.imageSmoothingEnabled = isSmoothHolo;
+        if (isSmoothHolo) ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(relCv, 0, 0, W, H);
+        ctx.restore();
+      }
     } else {
       const headInfo = drawCardHeadOnCanvas(ctx, safeCard, rarity, 21, 19, 298);
       let artTopY = 55;
@@ -13731,6 +13960,7 @@
       ${sampleSmoothThemeRgb.toString()}
       ${buildSmoothGlitterFlakes.toString()}
       ${getSmoothFoilStamps.toString()}
+      ${drawSmoothSharpSparkle.toString()}
       ${renderSmoothFoilCanvas.toString()}
       ${renderRainbowFrameGlitter.toString()}
       let SAR_RELIEF_FIELD = null;
@@ -13863,8 +14093,8 @@ ${runtime.useWebFont ? '<link rel="stylesheet" href="https://fonts.googleapis.co
   .cosmos-frame-canvas{z-index:1}.cosmos-art-canvas{z-index:1}
   .rainbow-frame-glitter{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen;image-rendering:crisp-edges;image-rendering:pixelated}
   .fullart-foil-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen;image-rendering:crisp-edges;image-rendering:pixelated}
-  .fullart-relief-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:soft-light;opacity:.72}
-  .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas,.card[data-template="turntable"][data-holo="none"] .fullart-relief-canvas{opacity:.36}
+  .fullart-relief-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:soft-light;opacity:.16}
+  .card[data-template="fullart"][data-holo="none"] .fullart-relief-canvas,.card[data-template="turntable"][data-holo="none"] .fullart-relief-canvas{opacity:0}
   .card[data-holo-finish="smooth"] .cosmos-canvas,.card[data-holo-finish="smooth"] .rainbow-frame-glitter,.card[data-holo-finish="smooth"] .fullart-foil-canvas{image-rendering:auto}
   .card.hide-frame-ghost .worldin-frame-ghost{display:none}
   .inner{position:absolute;inset:7px;border-radius:16px;overflow:hidden;background:linear-gradient(165deg,#241b3f,#120e24 70%);display:flex;flex-direction:column}
