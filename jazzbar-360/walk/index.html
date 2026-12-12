@@ -72,12 +72,21 @@ function box(x0,y0,z0,x1,y1,z1,f,inward){
  quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-s,0],f);      // 床
 }
 // room.json 座標 (x:0..7東, y:0..9北, z:高さ) -> world (X=x-3.5, Y=z, Z=y-3.4)
+
+function cylinder(cx,cz,r,h,f){
+ const N=20;
+ for(let i=0;i<N;i++){
+  const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;
+  const x0=cx+Math.sin(a0)*r,z0=cz+Math.cos(a0)*r,x1=cx+Math.sin(a1)*r,z1=cz+Math.cos(a1)*r;
+  const n=[Math.sin((a0+a1)/2),0,Math.cos((a0+a1)/2)];
+  quad([x0,0,z0],[x1,0,z1],[x1,h,z1],[x0,h,z0],n,f);
+  quad([cx,h,cz],[x0,h,z0],[x1,h,z1],[cx,h,cz],[0,1,0],f);
+ }
+}
 box(-3.5,0,-3.4, 3.5,3.2,5.6, 0, true);
 const furn=[
  [0.15,1.6,0,1.65,7.7,1.1],   // カウンター
- [4.5,2.2,0,5.5,3.2,0.75],[5.7,3.4,0,6.7,4.4,0.75],[4.6,4.6,0,5.6,5.6,0.75],[5.7,5.7,0,6.7,6.7,0.75], // 丸テーブル
  [6.15,6.9,0,6.95,8.4,1.3],  // ピアノ
- [4.4,7.7,0,5.7,8.8,1.25],   // ドラム
 ];
 const colliders=[];
 for(const b of furn){
@@ -85,6 +94,14 @@ for(const b of furn){
  box(x0,0,z0,x1,b[5],z1,1,false);
  colliders.push([x0-0.25,z0-0.25,x1+0.25,z1+0.25]);
 }
+
+// 丸テーブルは円柱、ドラムは低めの円柱
+for(const t of [[5.0,2.7],[6.2,3.9],[5.1,5.1],[6.2,6.2]]){
+ cylinder(t[0]-3.5,t[1]-3.4,0.5,0.75,1);
+ colliders.push([t[0]-3.5-0.7,t[1]-3.4-0.7,t[0]-3.5+0.7,t[1]-3.4+0.7]);
+}
+cylinder(5.05-3.5,8.25-3.4,0.62,0.95,1);
+colliders.push([5.05-3.5-0.85,8.25-3.4-0.85,5.05-3.5+0.85,8.25-3.4+0.85]);
 const vao=gl.createVertexArray();gl.bindVertexArray(vao);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
