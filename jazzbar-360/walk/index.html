@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>地下ジャズバー 歩き回れる試作</title>
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,sans-serif;color:#eee}
+ #c{width:100%;height:100%;display:block;touch-action:none}
+ #hud{position:fixed;left:10px;top:10px;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.5;pointer-events:none}
+ #joy{position:fixed;left:18px;bottom:18px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);touch-action:none}
+ #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.45)}
+ @media(pointer:fine){#joy{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud">地下ジャズバー 歩き回れる試作（Phase 1）<br>WASD / 矢印キーで移動、ドラッグで見回し<br><span id="pos"></span></div>
+<div id="joy"><div id="knob"></div></div>
+<script>
+"use strict";
+// Room-Box + 3Dプロキシ家具 + パノラマ射影（Neon提案 Phase 1+2最小）
+// 座標: X=東, Z=北(入口扉), Y=上。パノラマ中心 origin=(0,1.6,0)。部屋 x[-3.5,3.5] y[0,3.2] z[-3.4,5.6]
+const canvas=document.getElementById('c'), gl=canvas.getContext('webgl2');
+const VS=`#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in float f;
+uniform mat4 uMVP; out vec3 vP; out vec3 vN; out float vF;
+void main(){ vP=p; vN=n; vF=f; gl_Position=uMVP*vec4(p,1.0); }`;
+const FS=`#version 300 es
+precision highp float; in vec3 vP; in vec3 vN; in float vF; out vec4 o;
+uniform sampler2D uBand,uUp,uDown; uniform vec3 uOrigin;
+const float TAU=6.2831853, BAND=0.7853981, CAPT=1.2799416;
+vec3 samplePano(vec3 d){
+  float lon=atan(d.x,d.z), lat=atan(d.y,length(d.xz));
+  float u=fract(lon/TAU+0.5);
+  float t=clamp(0.5-lat/(2.0*BAND),0.0,1.0);
+  vec3 col=texture(uBand,vec2(u,t)).rgb;
+  float ay=max(abs(d.y),1e-3);
+  vec2 cuv=d.y>0.0?vec2(-d.x/ay,-d.z/ay):vec2(d.x/ay,-d.z/ay);
+  cuv=cuv/CAPT*0.5+0.5;
+  float inside=step(max(abs(cuv.x-0.5),abs(cuv.y-0.5)),0.5);
+  float w=inside*smoothstep(38.0,45.0,abs(lat)/0.01745329);
+  if(w>0.0){
+    vec3 cc=d.y>0.0?texture(uUp,clamp(cuv,0.0,1.0)).rgb:texture(uDown,clamp(cuv,0.0,1.0)).rgb;
+    col=mix(col,cc,w);
+  }
+  return col;
+}
+void main(){
+  vec3 toF=vP-uOrigin; float dist=length(toF); vec3 dir=toF/dist;
+  vec3 col=samplePano(dir);
+  if(vF>0.5){ // 家具: 中心から見て裏側の面は暗い木色にフォールバック
+    float facing=dot(normalize(vN),-dir);
+    float blend=smoothstep(0.02,0.30,facing);
+    vec3 back=vec3(0.16,0.10,0.06)*(0.85+0.3*fract(vP.x*3.0+vP.y*5.0+vP.z*3.0));
+    col=mix(back,col,blend);
+  }
+  o=vec4(col,1.0);
+}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);
+ if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);gl.useProgram(prog);
+const U={};for(const n of['uMVP','uBand','uUp','uDown','uOrigin'])U[n]=gl.getUniformLocation(prog,n);
+
+// ジオメトリ: 部屋の箱(内向き) + 家具プロキシ(外向き)
+const verts=[];
+function quad(a,b,c,d,n,f){for(const p of[a,b,c,a,c,d])verts.push(p[0],p[1],p[2],n[0],n[1],n[2],f);}
+function box(x0,y0,z0,x1,y1,z1,f,inward){
+ const s=inward?-1:1;
+ quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,s],f);       // 北
+ quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-s],f);      // 南
+ quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[s,0,0],f);       // 東
+ quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-s,0,0],f);      // 西
+ quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,s,0],f);       // 天井
+ quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-s,0],f);      // 床
+}
+// room.json 座標 (x:0..7東, y:0..9北, z:高さ) -> world (X=x-3.5, Y=z, Z=y-3.4)
+box(-3.5,0,-3.4, 3.5,3.2,5.6, 0, true);
+const furn=[
+ [0.15,1.6,0,1.65,7.7,1.1],   // カウンター
+ [4.5,2.2,0,5.5,3.2,0.75],[5.7,3.4,0,6.7,4.4,0.75],[4.6,4.6,0,5.6,5.6,0.75],[5.7,5.7,0,6.7,6.7,0.75], // 丸テーブル
+ [6.15,6.9,0,6.95,8.4,1.3],  // ピアノ
+ [4.4,7.7,0,5.7,8.8,1.25],   // ドラム
+];
+const colliders=[];
+for(const b of furn){
+ const x0=b[0]-3.5,z0=b[1]-3.4,x1=b[3]-3.5,z1=b[4]-3.4;
+ box(x0,0,z0,x1,b[5],z1,1,false);
+ colliders.push([x0-0.25,z0-0.25,x1+0.25,z1+0.25]);
+}
+const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);
+gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,12);
+gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,24);
+gl.enable(gl.DEPTH_TEST);
+
+function tex(unit,src){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,unit===0?gl.REPEAT:gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ const img=new Image();img.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);ready++;};
+ img.src=src;return t;}
+let ready=0; tex(0,'band.jpg');tex(1,'cap_up.jpg');tex(2,'cap_down.jpg');
+gl.uniform1i(U.uBand,0);gl.uniform1i(U.uUp,1);gl.uniform1i(U.uDown,2);
+gl.uniform3f(U.uOrigin,0,1.6,0);
+
+// カメラ
+let px=0,pz=0,yaw=0,pitch=0; const EYE=1.6;
+const keys=new Set(); let joyX=0,joyY=0;
+addEventListener('keydown',e=>keys.add(e.key.toLowerCase()));
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;
+ yaw-=(e.clientX-drag.x)*0.004; pitch-=(e.clientY-drag.y)*0.004;
+ pitch=Math.max(-1.45,Math.min(1.45,pitch)); drag={x:e.clientX,y:e.clientY};});
+canvas.addEventListener('pointerup',()=>drag=null);
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+joy.addEventListener('pointerup',()=>{joyId=null;joyX=joyY=0;knob.style.left='35px';knob.style.top='35px';});
+function moveJoy(e){const r=joy.getBoundingClientRect();
+ let dx=(e.clientX-r.left-55)/45, dy=(e.clientY-r.top-55)/45;
+ const m=Math.hypot(dx,dy); if(m>1){dx/=m;dy/=m;}
+ joyX=dx;joyY=dy;knob.style.left=(35+dx*32)+'px';knob.style.top=(35+dy*32)+'px';}
+
+function collide(nx,nz){
+ nx=Math.max(-3.2,Math.min(3.2,nx)); nz=Math.max(-3.1,Math.min(5.3,nz));
+ for(const c of colliders){
+   if(nx>c[0]&&nx<c[2]&&nz>c[1]&&nz<c[3]){
+     const dl=nx-c[0],dr=c[2]-nx,dn=nz-c[1],df=c[3]-nz,m=Math.min(dl,dr,dn,df);
+     if(m===dl)nx=c[0];else if(m===dr)nx=c[2];else if(m===dn)nz=c[1];else nz=c[3];
+   }
+ }
+ return[nx,nz];
+}
+function mvp(aspect){
+ const fov=62*Math.PI/180,tn=1/Math.tan(fov/2),near=0.05,far=60;
+ const P=[tn/aspect,0,0,0, 0,tn,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0];
+ const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const f=[sy*cp,sp,cy*cp], r=[cy,0,-sy], u=[-sy*sp,cp,-cy*sp];
+ const V=[r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0,
+   -(r[0]*px+r[2]*pz),-(u[0]*px+u[1]*EYE+u[2]*pz),(f[0]*px+f[1]*EYE+f[2]*pz),1];
+ const M=new Float32Array(16);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=P[k*4+i]*V[j*4+k];M[j*4+i]=s;}
+ return M;
+}
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(0.05,(now-last)/1000);last=now;
+ const dpr=Math.min(2,devicePixelRatio||1);
+ const w=innerWidth*dpr|0,h=innerHeight*dpr|0;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ gl.viewport(0,0,w,h);
+ let mf=0,mr=0;
+ if(keys.has('w')||keys.has('arrowup'))mf+=1;
+ if(keys.has('s')||keys.has('arrowdown'))mf-=1;
+ if(keys.has('d'))mr+=1;
+ if(keys.has('a'))mr-=1;
+ if(keys.has('arrowleft'))yaw+=1.6*dt;
+ if(keys.has('arrowright'))yaw-=1.6*dt;
+ mf+=-joyY; mr+=joyX;
+ const sp=1.6*dt, sy=Math.sin(yaw),cy=Math.cos(yaw);
+ let nx=px+(sy*mf+cy*mr)*sp, nz=pz+(cy*mf-sy*mr)*sp;
+ [px,pz]=collide(nx,nz);
+ gl.clearColor(0.05,0.04,0.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(ready>=3){gl.uniformMatrix4fv(U.uMVP,false,mvp(w/h));gl.drawArrays(gl.TRIANGLES,0,verts.length/7);}
+ document.getElementById('pos').textContent=
+   `位置 x=${px.toFixed(1)} z=${pz.toFixed(1)} 方位=${(((yaw*180/Math.PI)%360)+360)%360|0}°`;
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
