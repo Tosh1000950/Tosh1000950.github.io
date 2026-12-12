@@ -123,7 +123,10 @@ gl.uniform1i(U.uBand,0);gl.uniform1i(U.uUp,1);gl.uniform1i(U.uDown,2);
 gl.uniform3f(U.uOrigin,0,1.6,0);
 
 // カメラ
-let px=0,pz=0,yaw=0,pitch=0; const EYE=1.6;
+let px=0,pz=0,yaw=0,pitch=0;
+{const q=new URLSearchParams(location.search);
+ if(q.has('x'))px=parseFloat(q.get('x')); if(q.has('z'))pz=parseFloat(q.get('z'));
+ if(q.has('yaw'))yaw=parseFloat(q.get('yaw'))*Math.PI/180;} const EYE=1.6;
 const keys=new Set(); let joyX=0,joyY=0;
 addEventListener('keydown',e=>keys.add(e.key.toLowerCase()));
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
