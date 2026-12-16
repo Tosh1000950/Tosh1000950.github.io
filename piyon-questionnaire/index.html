@@ -163,13 +163,14 @@ document.getElementById('q-' + q.key).classList.toggle('done',!!(answers[q.key] 
 
 form.addEventListener('input', e => {
 const k = e.target.dataset.key;
-if (k){ answers[k] = e.target.value; updateProgress();}
+if (k){ answers[k] = e.target.value; saveAnswers(); updateProgress();}
 });
 form.addEventListener('click', e => {
 const btn = e.target.closest('.choice');
 if (!btn) return;
 const k = btn.dataset.key;
 answers[k] = btn.dataset.val;
+saveAnswers();
 form.querySelectorAll(`.choice[data-key="${k}"]`).forEach(b => b.classList.toggle('sel', b === btn));
 updateProgress();
 });
@@ -179,7 +180,7 @@ reality_url:'REALITY',instagram_url:'Instagram',x_url:'X',youtube_url:'YouTube',
 work:'お仕事・コラボ依頼',numbers:'自慢できる数字'};
 
 document.getElementById('makeBtn').addEventListener('click', () => {
-const lines = [''];
+const lines = ['【ピーヨンさん 質問シート回答】'];
 QUESTIONS.forEach(q => {
 lines.push(`■ ${LABELS[q.key]}：${(answers[q.key] || '').trim() || '（未回答）'}`);
 });
@@ -194,28 +195,6 @@ const ta = document.getElementById('resultText');
 try { await navigator.clipboard.writeText(ta.value); e.target.textContent = 'コピーしました！';}
 catch { ta.select(); document.execCommand('copy'); e.target.textContent = 'コピーしました！';}
 setTimeout(() => e.target.textContent = 'コピーする', 2000);
-});
-
-/* サイト連携用CSV（スプレッドシート取り込み形式） */
-document.getElementById('csvBtn').addEventListener('click', () => {
-const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
-const rows = [
-['key','value','説明（この列はサイトに表示されません）'],
-['notice','','お知らせ一文。空にするとバー自体が消えます'],
-['intro',answers.intro || '','自己紹介文'],
-['genre',answers.genre || '','プロフィールのジャンル欄'],
-['reality_url',answers.reality_url || '','REALITYプロフィールのURL'],
-['instagram_url',answers.instagram_url || '','InstagramのURL'],
-['x_url',answers.x_url || '','XのURL'],
-['youtube_url',answers.youtube_url || '','YouTubeチャンネルのURL'],
-['email',answers.email || '','連絡先メールアドレス'],
-];
-const csv = '﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n');
-const a = document.createElement('a');
-a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-a.download = 'piyon_site_sheet.csv';
-a.click();
-URL.revokeObjectURL(a.href);
 });
 
 updateProgress();
