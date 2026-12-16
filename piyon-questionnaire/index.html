@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ピーヨンさんへの質問シート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1026;--yellow:#ffd94d;--orange:#ff9f43;--text:#f6f1e3;--muted:#a9b2d4;--line:rgba(255,255,255,.12);--panel:rgba(255,255,255,.045)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+background:radial-gradient(1000px 700px at 85% -10%,#1c2560 0%,transparent 60%),
+radial-gradient(800px 600px at -10% 40%,#2a1e4f 0%,transparent 55%),var(--bg);
+color:var(--text);font-family:"Zen Maru Gothic",sans-serif;line-height:1.8;min-height:100svh;
+}
+.wrap{max-width:720px;margin:0 auto;padding:56px 22px 90px}
+.kicker{font-family:Archivo,sans-serif;font-size:11px;font-weight:700;letter-spacing:.4em;color:var(--yellow)}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900;line-height:1.4;margin:14px 0 10px}
+h1 em{font-style:normal;color:var(--yellow)}
+.lead{color:var(--muted);font-size:15px}
+.progress{height:6px;background:rgba(255,255,255,.1);border-radius:99px;margin:34px 0 8px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:99px;transition:width.4s ease}
+.progress-label{font-size:12.5px;color:var(--muted);font-weight:700;text-align:right}
+.q{
+background:var(--panel);border:1px solid var(--line);border-radius:24px;
+padding:28px;margin-top:22px;transition:border-color.3s;
+}
+.q.done{border-color:rgba(255,217,77,.55)}
+.q-num{font-family:Archivo,sans-serif;font-weight:900;color:var(--yellow);font-size:13px;letter-spacing:.24em}
+.q-title{font-size:18.5px;font-weight:900;margin:6px 0 4px;line-height:1.55}
+.q-hint{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+input[type=text],input[type=url],input[type=email],textarea{
+width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;
+color:var(--text);font-family:inherit;font-size:16px;padding:14px 16px;outline:none;transition:border-color.25s;
+}
+input:focus,textarea:focus{border-color:var(--yellow)}
+textarea{min-height:110px;resize:vertical}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.choice{
+border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--text);
+border-radius:999px;padding:10px 22px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;
+transition:all.2s;
+}
+.choice.sel{background:var(--yellow);color:#2a1f00;border-color:var(--yellow)}
+.finish{margin-top:40px;text-align:center}
+.btn{
+display:inline-flex;align-items:center;gap:10px;padding:17px 38px;border-radius:999px;border:none;
+font-family:inherit;font-weight:900;font-size:16px;cursor:pointer;transition:transform.2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-main{background:var(--yellow);color:#2a1f00;box-shadow:0 12px 30px rgba(255,217,77,.3)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);margin-left:10px}
+#result{display:none;margin-top:34px}
+#result.show{display:block}
+#resultText{
+width:100%;min-height:300px;background:rgba(0,0,0,.35);border:1px solid rgba(255,217,77,.4);
+border-radius:18px;color:var(--text);font-family:inherit;font-size:14.5px;padding:20px;line-height:1.9;
+}
+.result-note{color:var(--muted);font-size:13.5px;margin-top:14px;text-align:center}
+.chick{width:74px;display:block;margin:0 auto 8px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg class="chick" viewBox="0 0 220 220" aria-hidden="true">
+<ellipse cx="110" cy="128" rx="66" ry="60" fill="#ffd94d"/>
+<ellipse cx="110" cy="146" rx="42" ry="38" fill="#ffe89a"/>
+<path d="M100 66 Q96 44 82 38 Q98 34 106 52 Q112 32 126 30 Q120 48 122 64 Q110 56 100 66Z" fill="#f5c93c"/>
+<circle cx="86" cy="112" r="7.5" fill="#2a2118"/><circle cx="134" cy="112" r="7.5" fill="#2a2118"/>
+<circle cx="88.5" cy="109" r="2.6" fill="#fff"/><circle cx="136.5" cy="109" r="2.6" fill="#fff"/>
+<path d="M110 122 L96 132 Q110 146 124 132 Z" fill="#ff9f43"/>
+<ellipse cx="66" cy="130" rx="11" ry="7" fill="#ffb3c7" opacity=".85"/>
+<ellipse cx="154" cy="130" rx="11" ry="7" fill="#ffb3c7" opacity=".85"/>
+</svg>
+<p class="kicker" style="text-align:center">QUESTION SHEET</p>
+<h1 style="text-align:center">ピーヨンさん、<br><em>ちょっと教えて</em>ください♪</h1>
+<p class="lead" style="text-align:center">活動の紹介まとめを作るので、いくつか質問に答えてもらえると助かります。<br>分からないところ・決めてないところは空欄でOKです。<br>入力はこの端末に自動で保存されるので、途中で閉じても続きから書けます。</p>
+
+<div class="progress"><i id="progressBar"></i></div>
+<p class="progress-label" id="progressLabel">0 / 12 回答済み</p>
+
+<form id="qform" autocomplete="off"></form>
+
+<div class="finish">
+<button class="btn btn-main" id="makeBtn" type="button">回答をまとめる ♪</button>
+</div>
+
+<div id="result">
+<textarea id="resultText" readonly></textarea>
+<div class="finish" style="margin-top:22px">
+<button class="btn btn-main" id="copyBtn" type="button">コピーする</button>
+</div>
+<p class="result-note">コピーした文章を、そのまま送り返してもらえれば完了です。ありがとう！</p>
+</div>
+</div>
+
+<script>
+const QUESTIONS = [
+{key:'name', type:'text', title:'活動名の正式な表記を教えてください', hint:'例：ピーヨン（英字だと PIYON で合ってますか？）', placeholder:'ピーヨン / PIYON'},
+{key:'catch', type:'text', title:'キャッチコピーや決め台詞はありますか？', hint:'配信の挨拶や、よく言う一言でもOK。なければ空欄で大丈夫です', placeholder:'例：ひよこのうた、届けます。'},
+{key:'intro', type:'textarea', title:'自己紹介文を書いてください', hint:'2〜4文くらい。普段の自己紹介をそのまま貼ってもOKです', placeholder:'歌うことが大好きで、毎晩20時からREALITYで歌枠配信をしています。…'},
+{key:'genre', type:'text', title:'よく歌うジャンルは？', hint:'例：J-POP / アニソン / バラード', placeholder:'J-POP / アニソン / バラード'},
+{key:'request', type:'choice', title:'歌のリクエストは受け付けていますか？', choices:['受け付けてる','条件付きでOK','受け付けてない']},
+{key:'reality_url', type:'url', title:'REALITYのプロフィールURLを教えてください', placeholder:'https://reality.app/...'},
+{key:'instagram_url',type:'url', title:'InstagramのURLは？', hint:'なければ空欄でOKです', placeholder:'https://www.instagram.com/...'},
+{key:'x_url', type:'url', title:'XのURLは？', hint:'なければ空欄でOKです', placeholder:'https://x.com/...'},
+{key:'youtube_url', type:'url', title:'YouTubeチャンネルのURLは？', hint:'まだなければ空欄でOKです（準備中として載せることもできます）', placeholder:'https://www.youtube.com/@...'},
+{key:'email', type:'email', title:'公開してよい連絡先メールアドレスは？', hint:'お仕事やコラボの相談窓口として載せる想定です。載せたくなければ空欄でOK', placeholder:'example@gmail.com'},
+{key:'work', type:'choice', title:'お仕事・コラボの依頼は受け付けていますか？', choices:['受け付けてる','相談だけOK','受け付けてない']},
+{key:'numbers', type:'text', title:'自慢できる数字はありますか？', hint:'例：配信300回突破、歌える曲500曲、フォロワー◯人。なければ空欄でOK', placeholder:'例：配信回数 300回以上'},
+];
+
+const form = document.getElementById('qform');
+const answers = {};
+const STORE_KEY = 'piyon-questionnaire-v1';
+try {
+const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+QUESTIONS.forEach(q => { if (typeof saved[q.key] === 'string') answers[q.key] = saved[q.key]; });
+} catch (e) { /* 保存が使えない環境ではそのまま進む */ }
+function saveAnswers(){
+try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch (e) {}
+}
+
+QUESTIONS.forEach((q, i) => {
+const div = document.createElement('div');
+div.className = 'q'; div.id = 'q-' + q.key;
+let field = '';
+if (q.type === 'textarea') field = `<textarea data-key="${q.key}" placeholder="${q.placeholder || ''}"></textarea>`;
+else if (q.type === 'choice') field = `<div class="choices">${q.choices.map(c =>
+`<button type="button" class="choice" data-key="${q.key}" data-val="${c}">${c}</button>`).join('')}</div>`;
+else field = `<input type="${q.type}" data-key="${q.key}" placeholder="${q.placeholder || ''}">`;
+div.innerHTML = `
+<p class="q-num">Q${i + 1}</p>
+<p class="q-title">${q.title}</p>
+${q.hint? `<p class="q-hint">${q.hint}</p>`: ''}
+${field}`;
+form.appendChild(div);
+});
+
+/* 自動保存されていた回答を欄に戻す */
+QUESTIONS.forEach(q => {
+const v = answers[q.key];
+if (!v) return;
+if (q.type === 'choice') {
+form.querySelectorAll(`.choice[data-key="${q.key}"]`).forEach(b => b.classList.toggle('sel', b.dataset.val === v));
+} else {
+const el = form.querySelector(`[data-key="${q.key}"]`);
+if (el) el.value = v;
+}
+});
+
+function updateProgress(){
+const done = QUESTIONS.filter(q => (answers[q.key] || '').trim()).length;
+document.getElementById('progressBar').style.width = (done / QUESTIONS.length * 100) + '%';
+document.getElementById('progressLabel').textContent = `${done} / ${QUESTIONS.length} 回答済み`;
+QUESTIONS.forEach(q => {
+document.getElementById('q-' + q.key).classList.toggle('done',!!(answers[q.key] || '').trim());
+});
+}
+
+form.addEventListener('input', e => {
+const k = e.target.dataset.key;
+if (k){ answers[k] = e.target.value; updateProgress();}
+});
+form.addEventListener('click', e => {
+const btn = e.target.closest('.choice');
+if (!btn) return;
+const k = btn.dataset.key;
+answers[k] = btn.dataset.val;
+form.querySelectorAll(`.choice[data-key="${k}"]`).forEach(b => b.classList.toggle('sel', b === btn));
+updateProgress();
+});
+
+const LABELS = {name:'活動名',catch:'キャッチコピー',intro:'自己紹介文',genre:'ジャンル',request:'リクエスト可否',
+reality_url:'REALITY',instagram_url:'Instagram',x_url:'X',youtube_url:'YouTube',email:'連絡先メール',
+work:'お仕事・コラボ依頼',numbers:'自慢できる数字'};
+
+document.getElementById('makeBtn').addEventListener('click', () => {
+const lines = [''];
+QUESTIONS.forEach(q => {
+lines.push(`■ ${LABELS[q.key]}：${(answers[q.key] || '').trim() || '（未回答）'}`);
+});
+const ta = document.getElementById('resultText');
+ta.value = lines.join('\n');
+document.getElementById('result').classList.add('show');
+document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('copyBtn').addEventListener('click', async e => {
+const ta = document.getElementById('resultText');
+try { await navigator.clipboard.writeText(ta.value); e.target.textContent = 'コピーしました！';}
+catch { ta.select(); document.execCommand('copy'); e.target.textContent = 'コピーしました！';}
+setTimeout(() => e.target.textContent = 'コピーする', 2000);
+});
+
+/* サイト連携用CSV（スプレッドシート取り込み形式） */
+document.getElementById('csvBtn').addEventListener('click', () => {
+const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+const rows = [
+['key','value','説明（この列はサイトに表示されません）'],
+['notice','','お知らせ一文。空にするとバー自体が消えます'],
+['intro',answers.intro || '','自己紹介文'],
+['genre',answers.genre || '','プロフィールのジャンル欄'],
+['reality_url',answers.reality_url || '','REALITYプロフィールのURL'],
+['instagram_url',answers.instagram_url || '','InstagramのURL'],
+['x_url',answers.x_url || '','XのURL'],
+['youtube_url',answers.youtube_url || '','YouTubeチャンネルのURL'],
+['email',answers.email || '','連絡先メールアドレス'],
+];
+const csv = '﻿' + rows.map(r => r.map(esc).join(',')).join('\r\n');
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+a.download = 'piyon_site_sheet.csv';
+a.click();
+URL.revokeObjectURL(a.href);
+});
+
+updateProgress();
+</script>
+</body>
+</html>
