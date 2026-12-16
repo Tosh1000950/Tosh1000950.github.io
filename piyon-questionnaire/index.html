@@ -85,7 +85,9 @@ border-radius:18px;color:var(--text);font-family:inherit;font-size:14.5px;paddin
 <form id="qform" autocomplete="off"></form>
 
 <div class="finish">
-<button class="btn btn-main" id="makeBtn" type="button">回答をまとめる ♪</button>
+<button class="btn btn-main" id="sendBtn" type="button">送信する ♪</button>
+    <p class="result-note" id="sendStatus"></p>
+    <p class="result-note">うまく送れない時は <a href="#" id="makeLink" style="color:var(--yellow);text-decoration:underline">回答をまとめてコピー</a> して送ってください</p>
 </div>
 
 <div id="result">
@@ -179,7 +181,39 @@ const LABELS = {name:'活動名',catch:'キャッチコピー',intro:'自己紹�
 reality_url:'REALITY',instagram_url:'Instagram',x_url:'X',youtube_url:'YouTube',email:'連絡先メール',
 work:'お仕事・コラボ依頼',numbers:'自慢できる数字'};
 
-document.getElementById('makeBtn').addEventListener('click', () => {
+/* 送信先（Apps ScriptウェブアプリURL）。未設定の間はコピー方式に誘導する */
+const ENDPOINT = '';
+
+document.getElementById('sendBtn').addEventListener('click', async e => {
+  const status = document.getElementById('sendStatus');
+  if (!ENDPOINT){
+    status.textContent = '送信先がまだ設定されていません。下の「回答をまとめてコピー」から送ってください。';
+    document.getElementById('makeLink').click();
+    return;
+  }
+  e.target.disabled = true;
+  e.target.textContent = '送信中…';
+  try {
+    await fetch(ENDPOINT, {
+      method: 'POST', mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify(answers)
+    });
+    e.target.textContent = '送信しました！ありがとう♪';
+    status.textContent = '回答を受け取りました。あとで内容を確認しますね。';
+  } catch (err) {
+    e.target.disabled = false;
+    e.target.textContent = '送信する ♪';
+    status.textContent = '送信に失敗しました。下の「回答をまとめてコピー」から送ってください。';
+  }
+});
+
+document.getElementById('makeLink').addEventListener('click', e => {
+  e.preventDefault();
+  showSummary();
+});
+
+function showSummary(){
 const lines = ['【ピーヨンさん 質問シート回答】'];
 QUESTIONS.forEach(q => {
 lines.push(`■ ${LABELS[q.key]}：${(answers[q.key] || '').trim() || '（未回答）'}`);
@@ -188,7 +222,7 @@ const ta = document.getElementById('resultText');
 ta.value = lines.join('\n');
 document.getElementById('result').classList.add('show');
 document.getElementById('result').scrollIntoView({behavior:'smooth'});
-});
+}
 
 document.getElementById('copyBtn').addEventListener('click', async e => {
 const ta = document.getElementById('resultText');
