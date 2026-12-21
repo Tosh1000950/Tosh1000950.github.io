@@ -13641,6 +13641,360 @@
         "status": "unchecked",
         "removalRequested": false
       }
+    },
+    {
+      "id": "SEED-298",
+      "enabled": true,
+      "title": "画像の画風をJSON化して保存・再注入する抽出プロンプト",
+      "summary": "参照画像の色・タイポグラフィ・構図・効果をJSON構造化データとして抽出し、保存して生成のたびに注入する画風固定プロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "Machina",
+        "handle": "EXM7777"
+      },
+      "parentPostUrl": "https://x.com/EXM7777/status/2127039133256478962",
+      "promptPostUrl": "https://x.com/EXM7777/status/2127039133256478962",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト／再利用可能なキーワード集あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HYTC0WhacAAfdlN.jpg?name=orig",
+          "alt": "画風JSON抽出の作例画像"
+        }
+      ],
+      "model": "Gemini 4 Neon",
+      "category": "デザイン・タイポ",
+      "style": "other",
+      "tags": [
+        "Gemini",
+        "JSON",
+        "画風固定"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-11-29",
+      "likesAtCuration": 2418,
+      "repostsAtCuration": 205,
+      "bookmarksAtCuration": 3916,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 2,418 / リポスト 205 / ブックマーク 3,916",
+      "guidance": "抽出項目を増減すると、色だけ・構図だけなど固定したい要素を絞って再利用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-299",
+      "enabled": true,
+      "title": "参照キャラを雑でかわいい落書きコラージュシートに変換",
+      "summary": "参照画像の人物の特徴を残しながら、意図的に崩した落書き・表情・ポーズ集のキャラクターシートへ変換するプロンプト全文を本文に公開した投稿。",
+      "author": {
+        "name": "通訳ちゃん",
+        "handle": "yr7191"
+      },
+      "parentPostUrl": "https://x.com/yr7191/status/2052686034803265672",
+      "promptPostUrl": "https://x.com/yr7191/status/2052686034803265672",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト／再利用可能なキーワード集あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HHybEDjbkAEivUP.jpg?name=orig",
+          "alt": "落書きコラージュ風キャラクターシートの作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HHybEDjaAAA0r8G.jpg?name=orig",
+          "alt": "落書きコラージュ風キャラクターシートの作例画像"
+        }
+      ],
+      "model": "GPT Image（ChatGPT）",
+      "category": "イラスト・アニメ",
+      "style": "illust",
+      "tags": [
+        "ChatGPT",
+        "キャラクターシート",
+        "落書き",
+        "コラージュ"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-05-08",
+      "likesAtCuration": 833,
+      "repostsAtCuration": 149,
+      "bookmarksAtCuration": 753,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 833 / リポスト 149 / ブックマーク 753",
+      "guidance": "表情やポーズの指定を差し替えると、同じ落書き感のまま別キャラクターのシートにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-300",
+      "enabled": true,
+      "title": "手作り粘土ストップモーション風の必須キーワード集",
+      "summary": "ChatGPTでプロンプトを作りGeminiで生成する手順と、粗い手作り粘土・指紋・マットな質感を指定する必須キーワード集を本文に公開した投稿。",
+      "author": {
+        "name": "just t00ns",
+        "handle": "just_t00ns"
+      },
+      "parentPostUrl": "https://x.com/just_t00ns/status/2058944491944624378",
+      "promptPostUrl": "https://x.com/just_t00ns/status/2058944491944624378",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト／再利用可能なキーワード集あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HJLEO-ibQAAExz7.jpg?name=orig",
+          "alt": "手作り粘土ストップモーション風の作例画像"
+        }
+      ],
+      "model": "ChatGPT＋Gemini",
+      "category": "その他・実験",
+      "style": "cg3d",
+      "tags": [
+        "ChatGPT",
+        "Gemini",
+        "粘土",
+        "ストップモーション"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-05-25",
+      "likesAtCuration": 710,
+      "repostsAtCuration": 80,
+      "bookmarksAtCuration": 238,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 710 / リポスト 80 / ブックマーク 238",
+      "guidance": "キャラクター固有の要素を自分の題材に差し替えると、粘土ジオラマ風の別シーンにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-301",
+      "enabled": true,
+      "title": "ゆるい線画に1〜2色だけ差すスポットカラー変換",
+      "summary": "画像をスケッチブック風のゆるい線画にし、1〜2要素だけを鮮やかな色で強調するLoose Line with Spot Color変換プロンプト全文を本文に公開した投稿。",
+      "author": {
+        "name": "OscarAI",
+        "handle": "Artedeingenio"
+      },
+      "parentPostUrl": "https://x.com/Artedeingenio/status/1929105442136834053",
+      "promptPostUrl": "https://x.com/Artedeingenio/status/1929105442136834053",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト／再利用可能なキーワード集あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/GsWO_gjWUAAHCrQ.jpg?name=orig",
+          "alt": "ゆるい線画とスポットカラーの作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/GsWPA81W0AA4XOg.jpg?name=orig",
+          "alt": "ゆるい線画とスポットカラーの作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/GsWPCf9W4AA5ONb.jpg?name=orig",
+          "alt": "ゆるい線画とスポットカラーの作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/GsWPDnCWoAAbcsm.jpg?name=orig",
+          "alt": "ゆるい線画とスポットカラーの作例画像"
+        }
+      ],
+      "model": "ChatGPT-4o",
+      "category": "イラスト・アニメ",
+      "style": "illust",
+      "tags": [
+        "ChatGPT",
+        "線画",
+        "スポットカラー",
+        "スケッチ"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2025-06-01",
+      "likesAtCuration": 420,
+      "repostsAtCuration": 36,
+      "bookmarksAtCuration": 604,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 420 / リポスト 36 / ブックマーク 604",
+      "guidance": "色を差す要素を指定し直すと、視線誘導の中心を変えた線画イラストにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-302",
+      "enabled": true,
+      "title": "アニメメカ設計図シート風に変換するプロンプト",
+      "summary": "対象を部品分解・複数アングル・注釈つきのアニメメカ設計図シートへ変換するプロンプト全文を本文に公開した投稿。",
+      "author": {
+        "name": "OscarAI",
+        "handle": "Artedeingenio"
+      },
+      "parentPostUrl": "https://x.com/Artedeingenio/status/1931711452160651654",
+      "promptPostUrl": "https://x.com/Artedeingenio/status/1931711452160651654",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト／再利用可能なキーワード集あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/Gs7RJkxXIAAdzyW.jpg?name=orig",
+          "alt": "アニメメカ設計図シート風の作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/Gs7RLmpWUAA3PvC.jpg?name=orig",
+          "alt": "アニメメカ設計図シート風の作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/Gs7RNGWXkAAfxCp.jpg?name=orig",
+          "alt": "アニメメカ設計図シート風の作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/Gs7ROFmWUAAXW90.jpg?name=orig",
+          "alt": "アニメメカ設計図シート風の作例画像"
+        }
+      ],
+      "model": "ChatGPT-4o",
+      "category": "イラスト・アニメ",
+      "style": "anime",
+      "tags": [
+        "ChatGPT",
+        "メカ",
+        "設計図",
+        "キャラクターシート"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2025-06-08",
+      "likesAtCuration": 302,
+      "repostsAtCuration": 37,
+      "bookmarksAtCuration": 317,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 302 / リポスト 37 / ブックマーク 317",
+      "guidance": "分解する部品や背景の地形を変えると、装備品や乗り物の設定資料風シートにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-303",
+      "enabled": true,
+      "title": "写真を平面的フォークアート＋落書き風に変換",
+      "summary": "画像全体を大胆な配色の平面的フォークアートと落書き要素のイラストへ変換する短いプロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "Sairah",
+        "handle": "Sairah_0"
+      },
+      "parentPostUrl": "https://x.com/Sairah_0/status/2067888380634108118",
+      "promptPostUrl": "https://x.com/Sairah_0/status/2067888380634108118",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト／再利用可能なキーワード集あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HLKdgLOaQAAMPXJ.jpg?name=orig",
+          "alt": "フォークアート＋落書き風変換の作例画像"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HLKdgLKaIAAmr5t.jpg?name=orig",
+          "alt": "フォークアート＋落書き風変換の作例画像"
+        }
+      ],
+      "model": "GPT Image 2",
+      "category": "イラスト・アニメ",
+      "style": "illust",
+      "tags": [
+        "GPT Image",
+        "フォークアート",
+        "落書き",
+        "変換"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-06-19",
+      "likesAtCuration": 226,
+      "repostsAtCuration": 19,
+      "bookmarksAtCuration": 138,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 226 / リポスト 19 / ブックマーク 138",
+      "guidance": "配色の方向や落書き要素の量を変えると、同じ平面的な手作り感で別の雰囲気にも寄せられる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-304",
+      "enabled": true,
+      "title": "「8K・無瑕肌」を消して活人感を出す実写ポートレート配方集",
+      "summary": "定番の美化語を物理的な光・肌・表情の指定へ置き換える考え方と、コピーして使える6套の実写ポートレート配方をX記事に公開した投稿。",
+      "author": {
+        "name": "方知微",
+        "handle": "superfang119"
+      },
+      "parentPostUrl": "https://x.com/superfang119/status/2134162585989882324",
+      "promptPostUrl": "https://x.com/superfang119/status/2134162585989882324",
+      "promptLocationType": "other",
+      "promptLocationNote": "本文からリンクされたX記事の第6節・引用ブロックに、コピー用の配方テンプレートあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "zh",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZ4QQJMboAEX6Tl.jpg?name=orig",
+          "alt": "活人感のある実写ポートレート配方記事のカバー画像"
+        }
+      ],
+      "model": "MiniMax H3ほか6モデル比較",
+      "category": "人物・ポートレート",
+      "style": "real",
+      "tags": [
+        "実写",
+        "ポートレート",
+        "去AI味",
+        "モデル比較"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-19",
+      "likesAtCuration": 146,
+      "repostsAtCuration": 26,
+      "bookmarksAtCuration": 251,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 146 / リポスト 26 / ブックマーク 251",
+      "guidance": "配方内の人物と場面を差し替えると、昼の窓光や夜景など条件別の実写ポートレートにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
     }
+
   ]
 }
