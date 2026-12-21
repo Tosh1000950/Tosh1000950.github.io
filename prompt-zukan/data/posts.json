@@ -5870,7 +5870,7 @@
     },
     {
       "id": "SEED-129",
-      "enabled": true,
+      "enabled": false,
       "title": "Grokで15秒・16ポーズの高速フォトセッション動画",
       "summary": "Grokで生成するプロモデルの高速フォトセッション風動画。15秒で16ポーズを切り替えるプロンプトを本文に全文公開し、ポーズのストーリーボード参照画像も添付した投稿。",
       "author": {
@@ -5904,8 +5904,8 @@
       "weeklyPickup": false,
       "weeklyIssue": "2026-W50",
       "embedCheck": {
-        "lastCheckedAt": "2026-12-09",
-        "status": "unchecked",
+        "lastCheckedAt": "2026-12-21",
+        "status": "dead-404",
         "removalRequested": false
       },
       "guidance": "ポーズ数と切り替え間隔を変えると、別のテンポのセッション動画に調整できる。"
@@ -6250,7 +6250,7 @@
     },
     {
       "id": "SEED-137",
-      "enabled": true,
+      "enabled": false,
       "isTemplate": false,
       "title": "引用コーデを着せる衣装チェンジ（モデル比較つき）",
       "summary": "引用元の衣装を自分のキャラに着せる衣装チェンジプロンプト。複数モデルでの生成比較つき。",
@@ -6300,14 +6300,14 @@
       "weeklyPickup": false,
       "weeklyIssue": "2026-W50",
       "embedCheck": {
-        "lastCheckedAt": "2026-12-09",
-        "status": "unchecked",
+        "lastCheckedAt": "2026-12-21",
+        "status": "dead-404",
         "removalRequested": false
       }
     },
     {
       "id": "SEED-138",
-      "enabled": true,
+      "enabled": false,
       "isTemplate": false,
       "title": "衣装チェンジのポーズ調整版",
       "summary": "引用コーデの着せ替えを、ポーズや画風の付け方を工夫して再生成したバリエーション。",
@@ -6357,8 +6357,8 @@
       "weeklyPickup": false,
       "weeklyIssue": "2026-W50",
       "embedCheck": {
-        "lastCheckedAt": "2026-12-09",
-        "status": "unchecked",
+        "lastCheckedAt": "2026-12-21",
+        "status": "dead-404",
         "removalRequested": false
       }
     },
@@ -14265,6 +14265,551 @@
       "bookmarksAtCuration": 18,
       "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 34 / リポスト 3 / ブックマーク 18",
       "guidance": "演目と象徴小道具を差し替えると、小道具から風景が層状に広がる別の紙劇場シーンを作れる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-310",
+      "enabled": true,
+      "title": "スプライトの歩行フレーム＋音のスペクトログラムを1回で出すプロンプト",
+      "summary": "透過背景のスプライト用アニメーションフレーム一式と、時間に合った音のスペクトログラムを単一の大きな出力で生成させるNano Banana 3用プロンプトを、作者のスレッド返信に公開した投稿。",
+      "author": {
+        "name": "fofr",
+        "handle": "fofrAI"
+      },
+      "parentPostUrl": "https://x.com/fofrAI/status/2130742061485711704",
+      "promptPostUrl": "https://x.com/fofrAI/status/2130742065646682340",
+      "promptLocationType": "reply",
+      "promptLocationNote": "親ポストへの作者の自己リプライ（スレッド）にプロンプト全文あり（本文に「Prompt in 🧵」と明記）。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZHpKjdWgAAqHrK.jpg?name=orig",
+          "alt": "スプライトのフレームとスペクトログラムの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZHpThjXAAAjwHi.jpg?name=orig",
+          "alt": "スプライトのフレームとスペクトログラムの作例"
+        }
+      ],
+      "model": "Nano Banana 3",
+      "category": "イラスト・アニメ",
+      "style": "pixel",
+      "tags": [
+        "Nano Banana",
+        "スプライト",
+        "ゲーム素材"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-09",
+      "likesAtCuration": 4947,
+      "repostsAtCuration": 276,
+      "bookmarksAtCuration": 4715,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 4947 / リポスト 276 / ブックマーク 4715",
+      "guidance": "キャラの見た目と動きの種類を差し替えると、別のゲームキャラのフレーム一式にも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-311",
+      "enabled": true,
+      "title": "ドキュメンタリー・インタビュー風の実写動画プロンプト",
+      "summary": "テレビのドキュメンタリー番組のインタビュー映像のように見える、感情に訴える実写動画を生成するMuse 2（Magnific）用プロンプト全文を本文に公開した投稿。実映像ではない旨の明記つき。",
+      "author": {
+        "name": "Javi Lopez ⛩️",
+        "handle": "javilopen"
+      },
+      "parentPostUrl": "https://x.com/javilopen/status/2133707253085536534",
+      "promptPostUrl": "https://x.com/javilopen/status/2133707253085536534",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプト全文あり。",
+      "mediaType": "video",
+      "videoThumbnail": {
+        "url": "https://pbs.twimg.com/amplify_video_thumb/2133706789669511168/img/xCmI8nVRLQjkDk69.jpg",
+        "alt": "ドキュメンタリー・インタビュー風動画のサムネイル"
+      },
+      "promptLanguage": "en",
+      "images": [],
+      "model": "Muse 2（Magnific）",
+      "category": "映像・シネマティック",
+      "style": "real",
+      "tags": [
+        "動画生成",
+        "ドキュメンタリー",
+        "実写"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-17",
+      "likesAtCuration": 1192,
+      "repostsAtCuration": 96,
+      "bookmarksAtCuration": 1290,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 1192 / リポスト 96 / ブックマーク 1290",
+      "guidance": "被写体・時代・場所の指定を変えると、別の証言インタビュー風カットにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-312",
+      "enabled": true,
+      "title": "幼児が新生児のきょうだいと初めて会う3Dアニメ短編プロンプト",
+      "summary": "温かい3Dアニメ映画風の画風で、幼児が新生児のきょうだいと初めて対面する場面を描くSeedance 2.5用プロンプト全文を本文に公開した投稿。場面ごとの構成つき。",
+      "author": {
+        "name": "Zarnab Ai",
+        "handle": "Zarnab_with_Ai"
+      },
+      "parentPostUrl": "https://x.com/Zarnab_with_Ai/status/2131576700253409281",
+      "promptPostUrl": "https://x.com/Zarnab_with_Ai/status/2131576700253409281",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「Prompt 👇」の後にプロンプト全文あり。",
+      "mediaType": "video",
+      "videoThumbnail": {
+        "url": "https://pbs.twimg.com/amplify_video_thumb/2131576610596012032/img/iSrI6wvIfF9UDaYb.jpg",
+        "alt": "3Dアニメ短編動画のサムネイル"
+      },
+      "promptLanguage": "en",
+      "images": [],
+      "model": "Seedance 2.5",
+      "category": "映像・シネマティック",
+      "style": "cg3d",
+      "tags": [
+        "Seedance",
+        "3Dアニメ",
+        "家族"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-12",
+      "likesAtCuration": 92,
+      "repostsAtCuration": 37,
+      "bookmarksAtCuration": 7,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 92 / リポスト 37 / ブックマーク 7",
+      "guidance": "登場人物と場面の順序を差し替えると、別の家族の節目を描く短編にも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-313",
+      "enabled": true,
+      "title": "割れた金と漆喰・黒いベリーの質感静物プロンプト",
+      "summary": "ひび割れた金、厚い漆喰、霜のついた黒いベリーなど触りたくなる質感を、縦型のマクロ寄りレリーフ静物として描くNano Banana 3用プロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "Viki",
+        "handle": "churvikv"
+      },
+      "parentPostUrl": "https://x.com/churvikv/status/2133880209501806894",
+      "promptPostUrl": "https://x.com/churvikv/status/2133880209501806894",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「Prompt to image 1:」の後にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZ0QkSoWAAAQQ9P.jpg?name=orig",
+          "alt": "質感を強調した静物の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ0Ql0gX0AAixNe.jpg?name=orig",
+          "alt": "質感を強調した静物の作例"
+        }
+      ],
+      "model": "Nano Banana 3",
+      "category": "その他・実験",
+      "style": "other",
+      "tags": [
+        "Nano Banana",
+        "質感",
+        "静物"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-18",
+      "likesAtCuration": 90,
+      "repostsAtCuration": 12,
+      "bookmarksAtCuration": 1,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 90 / リポスト 12 / ブックマーク 1",
+      "guidance": "素材の組み合わせを変えると、別の質感パネルの壁紙・背景にも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-314",
+      "enabled": true,
+      "title": "夢が空へ連れていく冬の3Dアニメ動画プロンプト",
+      "summary": "かわいい3Dアニメ映画風の画風で、魔法の冬の物語を4場面の連続カットで描く動画プロンプトを本文に公開した投稿。画像はNano Banana 3、動画はPixVerse v7使用と明記。",
+      "author": {
+        "name": "Viki",
+        "handle": "churvikv"
+      },
+      "parentPostUrl": "https://x.com/churvikv/status/2133695904141996159",
+      "promptPostUrl": "https://x.com/churvikv/status/2133695904141996159",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「Prompt to video:」の後にプロンプトあり。",
+      "mediaType": "video",
+      "videoThumbnail": {
+        "url": "https://pbs.twimg.com/amplify_video_thumb/2133695309674946560/img/HbyTktlXlz8REUZY.jpg",
+        "alt": "冬の3Dアニメ動画のサムネイル"
+      },
+      "promptLanguage": "en",
+      "images": [],
+      "model": "PixVerse v7 / Nano Banana 3",
+      "category": "映像・シネマティック",
+      "style": "cg3d",
+      "tags": [
+        "動画生成",
+        "3Dアニメ",
+        "冬"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-17",
+      "likesAtCuration": 89,
+      "repostsAtCuration": 12,
+      "bookmarksAtCuration": 2,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 89 / リポスト 12 / ブックマーク 2",
+      "guidance": "場面数と季節を差し替えると、別の短い物語の連続カットにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-315",
+      "enabled": true,
+      "title": "「世界一○○な子」表彰ポスターのガチャ式プロンプト",
+      "summary": "添付キャラクターにユニークな「世界一」の称号と象徴的なトロフィーを授け、受賞記念ポスターを作るChatGPT image2用プロンプト全文を本文に公開した投稿。作例7枚つき。",
+      "author": {
+        "name": "のぞむ＊AIイラスト",
+        "handle": "ArtistaNozomu"
+      },
+      "parentPostUrl": "https://x.com/ArtistaNozomu/status/2133883727361036771",
+      "promptPostUrl": "https://x.com/ArtistaNozomu/status/2133883727361036771",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「🔸プロンプト🔸」の後にプロンプト全文あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "ja",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZvp-_WawAAPVyv.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZvqC0kboAAAI6V.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZvqVMoakAAdEJ_.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZvqW8jasAAd_1T.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZvqYhnbsAAqRoM.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZvqZ3caUAA0Nf0.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZvqchuaUAAHj-u.jpg?name=orig",
+          "alt": "世界一表彰ポスターの作例"
+        }
+      ],
+      "model": "ChatGPT image2",
+      "category": "イラスト・アニメ",
+      "style": "anime",
+      "tags": [
+        "ChatGPT",
+        "ポスター",
+        "ガチャ"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-18",
+      "likesAtCuration": 56,
+      "repostsAtCuration": 6,
+      "bookmarksAtCuration": 26,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 56 / リポスト 6 / ブックマーク 26",
+      "guidance": "添付キャラを変えるだけで称号とトロフィーが変わる型で、うちの子企画や参加型企画に使いやすい。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-316",
+      "enabled": true,
+      "title": "巨大な魔法書の8つの幻想世界ガチャ・プロンプト",
+      "summary": "巨大な魔法書を開くと花・海・空・時・星・雪・夢・お菓子の8世界が現れ、物語・衣装・魔法・ポーズ・構図が切り替わるChatGPT image2用プロンプト全文を本文に公開した投稿。作例7枚つき。",
+      "author": {
+        "name": "のぞむ＊AIイラスト",
+        "handle": "ArtistaNozomu"
+      },
+      "parentPostUrl": "https://x.com/ArtistaNozomu/status/2134594801819619720",
+      "promptPostUrl": "https://x.com/ArtistaNozomu/status/2134594801819619720",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「🔸プロンプト🔸」の後にプロンプト全文あり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "ja",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZ-Z2G9asAAC03k.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ-agitaAAEx4Xc.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ-ahwWaQAAfggV.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ-ajZXb0AA9ziZ.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ-akgDasAAxOBX.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ-almMagAAmHq2.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ-amtBagAAXH8Y.jpg?name=orig",
+          "alt": "魔法書の幻想世界の作例"
+        }
+      ],
+      "model": "ChatGPT image2",
+      "category": "イラスト・アニメ",
+      "style": "anime",
+      "tags": [
+        "ChatGPT",
+        "魔法書",
+        "ガチャ"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-20",
+      "likesAtCuration": 46,
+      "repostsAtCuration": 0,
+      "bookmarksAtCuration": 17,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 46 / リポスト 0 / ブックマーク 17",
+      "guidance": "入力項目で世界や魔法演出を指定でき、おまかせにすると毎回違う一枚になる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-317",
+      "enabled": true,
+      "title": "赤いキャンドルドレスのコーデ・プロンプト",
+      "summary": "深紅のベルベットに溶けたロウのようなアイボリーの段フリルを重ねた、赤いキャンドルを連想させるクリスマス衣装のプロンプトを本文に公開した投稿。ChatGPTとClaudeの両モデル作例つき。",
+      "author": {
+        "name": "のぞむ＊AIイラスト",
+        "handle": "ArtistaNozomu"
+      },
+      "parentPostUrl": "https://x.com/ArtistaNozomu/status/2134122800889876677",
+      "promptPostUrl": "https://x.com/ArtistaNozomu/status/2134122800889876677",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「🔸プロンプト🔸」の後にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "ja",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZ0zr3Xa0AAz9PG.jpg?name=orig",
+          "alt": "赤いキャンドルドレスの作例"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZ0z9wqaAAEpBcl.jpg?name=orig",
+          "alt": "赤いキャンドルドレスの作例"
+        }
+      ],
+      "model": "ChatGPT image2 / Muse",
+      "category": "人物・ポートレート",
+      "style": "anime",
+      "tags": [
+        "ChatGPT",
+        "衣装",
+        "クリスマス"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-19",
+      "likesAtCuration": 48,
+      "repostsAtCuration": 4,
+      "bookmarksAtCuration": 17,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 48 / リポスト 4 / ブックマーク 17",
+      "guidance": "色パレットとモチーフを差し替えると、別の季節衣装シリーズにも展開できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-318",
+      "enabled": true,
+      "title": "雲海に消える吊り橋と複葉機のシネマティック写真プロンプト",
+      "summary": "低い雲の毛布に消えていく巨大な吊り橋と、その上を飛ぶ年代物の飛行機を、雰囲気のある映画的写真として描く短いプロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "Alexandra Aisling",
+        "handle": "AllaAisling"
+      },
+      "parentPostUrl": "https://x.com/AllaAisling/status/2134624355141198033",
+      "promptPostUrl": "https://x.com/AllaAisling/status/2134624355141198033",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内「PROMPT OF THE DAY」の後にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZ9E-OwXQAANjNZ.jpg?name=orig",
+          "alt": "雲海に消える吊り橋の作例"
+        }
+      ],
+      "model": "不明（本文に記載なし）",
+      "category": "風景・建築",
+      "style": "real",
+      "tags": [
+        "風景",
+        "吊り橋",
+        "シネマティック"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-20",
+      "likesAtCuration": 45,
+      "repostsAtCuration": 4,
+      "bookmarksAtCuration": 6,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 45 / リポスト 4 / ブックマーク 6",
+      "guidance": "橋や飛行機の要素を差し替えると、別の雲海の風景写真にも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-319",
+      "enabled": true,
+      "title": "ダークウィザード映画の全プロンプト公開スレッド",
+      "summary": "Seedance 2.6で作った5分のダークウィザード映画について、実際に使ったプロンプト全文と制作手順をスレッドで公開した投稿。参照シートの使い方など実務の知見つき。",
+      "author": {
+        "name": "PJ Ace",
+        "handle": "PJaccetturo"
+      },
+      "parentPostUrl": "https://x.com/PJaccetturo/status/2134308450759024821",
+      "promptPostUrl": "https://x.com/PJaccetturo/status/2134308467645223127",
+      "promptLocationType": "reply",
+      "promptLocationNote": "親ポストへの作者の自己リプライ群にプロンプト全文が複数あり（リンク先は最初のプロンプト返信）。",
+      "mediaType": "video",
+      "videoThumbnail": {
+        "url": "https://pbs.twimg.com/amplify_video_thumb/2134297613864460288/img/8GUe1CTIDXKt7XwM.jpg",
+        "alt": "ダークウィザード映画のサムネイル"
+      },
+      "promptLanguage": "en",
+      "images": [],
+      "model": "Seedance 2.6",
+      "category": "映像・シネマティック",
+      "style": "real",
+      "tags": [
+        "Seedance",
+        "映画",
+        "参照シート"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-19",
+      "likesAtCuration": 2898,
+      "repostsAtCuration": 322,
+      "bookmarksAtCuration": 1806,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 2898 / リポスト 322 / ブックマーク 1806",
+      "guidance": "カットごとの参照シートの絞り方と向きの指定は、長尺の動画生成全般に応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-320",
+      "enabled": true,
+      "title": "襟元へ回り込むカメラワークの動画プロンプト",
+      "summary": "Midjourney V9で生成した画像をSeedance 2.5で動画化する作例で、手に持ったカメラが襟元へ引き寄せられ肩の横へ回り込むカメラ移動の動画プロンプトを本文末尾に公開した投稿。",
+      "author": {
+        "name": "さきすた AI artist",
+        "handle": "sakisuta_"
+      },
+      "parentPostUrl": "https://x.com/sakisuta_/status/2133531904125305338",
+      "promptPostUrl": "https://x.com/sakisuta_/status/2133531904125305338",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文末尾「▼動画プロンプト」の後にプロンプトあり。",
+      "mediaType": "video",
+      "videoThumbnail": {
+        "url": "https://pbs.twimg.com/amplify_video_thumb/2133525866953211904/img/HCPNFzdUWDC5moqn.jpg",
+        "alt": "カメラワーク作例動画のサムネイル"
+      },
+      "promptLanguage": "ja",
+      "images": [],
+      "model": "Seedance 2.5（Midjourney V9の画像から）",
+      "category": "映像・シネマティック",
+      "style": "real",
+      "tags": [
+        "Seedance",
+        "Midjourney",
+        "カメラワーク"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-17",
+      "likesAtCuration": 938,
+      "repostsAtCuration": 76,
+      "bookmarksAtCuration": 594,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 938 / リポスト 76 / ブックマーク 594",
+      "guidance": "カメラの移動経路と高さの変化を書き換えると、別の回り込みカットにも応用できる。",
       "weeklyPickup": false,
       "weeklyIssue": "2026-W52",
       "embedCheck": {
