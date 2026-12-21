@@ -13994,7 +13994,284 @@
         "status": "unchecked",
         "removalRequested": false
       }
+    },
+    {
+      "id": "SEED-305",
+      "enabled": true,
+      "title": "同じジッパーに並ぶぬいぐるみキーホルダーのペア",
+      "summary": "同じジッパーに並んでぶら下がる2体の縫いぐるみキーホルダーを、カップル・友情モチーフで描く英語プロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "사장",
+        "handle": "bad_sajang"
+      },
+      "parentPostUrl": "https://x.com/bad_sajang/status/2132287755862577225",
+      "promptPostUrl": "https://x.com/bad_sajang/status/2132287755862577225",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZdoYlzagAAM0Ih.jpg?name=orig",
+          "alt": "ジッパーに並んでぶら下がるぬいぐるみキーホルダーの作例1"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZdoY9qaIAA32mu.jpg?name=orig",
+          "alt": "ジッパーに並んでぶら下がるぬいぐるみキーホルダーの作例2"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZdoZWwboAAUitE.jpg?name=orig",
+          "alt": "ジッパーに並んでぶら下がるぬいぐるみキーホルダーの作例3"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZdoZs2aQAAQsSD.jpg?name=orig",
+          "alt": "ジッパーに並んでぶら下がるぬいぐるみキーホルダーの作例4"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZdoaBdaMAAwp93.jpg?name=orig",
+          "alt": "ジッパーに並んでぶら下がるぬいぐるみキーホルダーの作例5"
+        }
+      ],
+      "model": "PixAI",
+      "category": "イラスト・アニメ",
+      "style": "cg3d",
+      "tags": [
+        "PixAI",
+        "ぬいぐるみ",
+        "キーホルダー",
+        "ペア"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-14",
+      "likesAtCuration": 121,
+      "repostsAtCuration": 19,
+      "bookmarksAtCuration": 95,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 121 / リポスト 19 / ブックマーク 95",
+      "guidance": "2体の衣装・髪型・表情や小物を差し替えると、推し同士や友達同士のペアキーホルダー風イラストに応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-306",
+      "enabled": true,
+      "title": "破れた紙コラージュ×レトロPC UIのポスター枠",
+      "summary": "古いPCのダイアログ枠やピクセル肖像、破れた紙のコラージュを組み合わせ、色指定を差し替えられる英語テンプレートを本文に公開した投稿。",
+      "author": {
+        "name": "404",
+        "handle": "404_not__foundd"
+      },
+      "parentPostUrl": "https://x.com/404_not__foundd/status/2127634028048380233",
+      "promptPostUrl": "https://x.com/404_not__foundd/status/2127634028048380233",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HYbf3vva4AA2ZDn.jpg?name=orig",
+          "alt": "破れた紙コラージュとレトロPC UIを組み合わせたポスターの作例"
+        }
+      ],
+      "model": "不明（本文に記載なし）",
+      "category": "デザイン・タイポ",
+      "style": "illust",
+      "tags": [
+        "コラージュ",
+        "レトロUI",
+        "Y2K",
+        "ポスター"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-01",
+      "likesAtCuration": 73,
+      "repostsAtCuration": 7,
+      "bookmarksAtCuration": 64,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 73 / リポスト 7 / ブックマーク 64",
+      "guidance": "アクセントカラーと中央のピクセル肖像を差し替えると、キャラクターごとのレトロPC風ポスターに展開できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-307",
+      "enabled": true,
+      "title": "主体を中国伝統刺繍で再構成する表紙風プロンプト",
+      "summary": "選んだ主体を中国の伝統刺繍工芸で作り直し、宋代の簡素な編集表紙と工芸注釈を組み合わせる差し替え式プロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "DeepBlue深藍",
+        "handle": "DeepBlueX0"
+      },
+      "parentPostUrl": "https://x.com/DeepBlueX0/status/2107316904419565764",
+      "promptPostUrl": "https://x.com/DeepBlueX0/status/2107316904419565764",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "zh",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HT6xiSyaoAA-I35.jpg?name=orig",
+          "alt": "中国伝統刺繍で主体を再構成した表紙風デザインの作例1"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HT6xiPJasAA2-5x.jpg?name=orig",
+          "alt": "中国伝統刺繍で主体を再構成した表紙風デザインの作例2"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HT6xiPHbAAAx9lp.jpg?name=orig",
+          "alt": "中国伝統刺繍で主体を再構成した表紙風デザインの作例3"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HT6xiPMacAA9cMD.jpg?name=orig",
+          "alt": "中国伝統刺繍で主体を再構成した表紙風デザインの作例4"
+        }
+      ],
+      "model": "GPT Image 2.5",
+      "category": "デザイン・タイポ",
+      "style": "illust",
+      "tags": [
+        "GPT Image",
+        "刺繍",
+        "工芸",
+        "表紙デザイン"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-10-06",
+      "likesAtCuration": 63,
+      "repostsAtCuration": 10,
+      "bookmarksAtCuration": 40,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 63 / リポスト 10 / ブックマーク 40",
+      "guidance": "主体と刺繍の流派を差し替えると、動物・風景・名画などを刺繍工芸の表紙として再構成できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-308",
+      "enabled": true,
+      "title": "白い紙彫刻の親子ドラゴン",
+      "summary": "成体の白ドラゴンと幼いドラゴンが岩棚で向き合う場面を、折り目や重ね紙の質感まで指定した英語プロンプトで本文に公開した投稿。",
+      "author": {
+        "name": "Beanie Blossom",
+        "handle": "BeanieBlossom"
+      },
+      "parentPostUrl": "https://x.com/BeanieBlossom/status/2133548524193366431",
+      "promptPostUrl": "https://x.com/BeanieBlossom/status/2133548524193366431",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "en",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZvjE07bAAAWc8I.jpg?name=orig",
+          "alt": "白い紙彫刻で作られた親子ドラゴンの作例"
+        }
+      ],
+      "model": "不明（本文に記載なし）",
+      "category": "その他・実験",
+      "style": "cg3d",
+      "tags": [
+        "紙彫刻",
+        "ドラゴン",
+        "ペーパークラフト",
+        "ファンタジー"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-17",
+      "likesAtCuration": 53,
+      "repostsAtCuration": 6,
+      "bookmarksAtCuration": 5,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 53 / リポスト 6 / ブックマーク 5",
+      "guidance": "生き物と居場所を差し替え、紙の色や折り目の質感を保つと、別の紙彫刻シーンにも応用できる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
+    },
+    {
+      "id": "SEED-309",
+      "enabled": true,
+      "title": "中国戯曲を立体紙劇場で見せるプロンプト",
+      "summary": "中国の伝統戯曲の名場面を、奥行きのある立体紙彫刻の舞台と象徴小道具から広がる物語空間で表現するプロンプトを本文に公開した投稿。",
+      "author": {
+        "name": "DeepBlue深藍",
+        "handle": "DeepBlueX0"
+      },
+      "parentPostUrl": "https://x.com/DeepBlueX0/status/2132743200632950895",
+      "promptPostUrl": "https://x.com/DeepBlueX0/status/2132743200632950895",
+      "promptLocationType": "body",
+      "promptLocationNote": "本文内にプロンプトあり。",
+      "mediaType": "image",
+      "videoThumbnail": null,
+      "promptLanguage": "zh",
+      "images": [
+        {
+          "url": "https://pbs.twimg.com/media/HZkGnSvaYAAakbI.jpg?name=orig",
+          "alt": "中国戯曲の場面を立体紙劇場で表現した作例1"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZkGnSqbgAA6KTv.jpg?name=orig",
+          "alt": "中国戯曲の場面を立体紙劇場で表現した作例2"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZkGnSnaQAAMRvd.jpg?name=orig",
+          "alt": "中国戯曲の場面を立体紙劇場で表現した作例3"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZkGnStakAATJ8y.jpg?name=orig",
+          "alt": "中国戯曲の場面を立体紙劇場で表現した作例4"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZkGnS1aIAA0iK0.jpg?name=orig",
+          "alt": "中国戯曲の場面を立体紙劇場で表現した作例5"
+        },
+        {
+          "url": "https://pbs.twimg.com/media/HZkGnSyb0AAFnfc.jpg?name=orig",
+          "alt": "中国戯曲の場面を立体紙劇場で表現した作例6"
+        }
+      ],
+      "model": "GPT Image 2.6",
+      "category": "その他・実験",
+      "style": "cg3d",
+      "tags": [
+        "GPT Image",
+        "紙劇場",
+        "立体紙彫刻",
+        "中国戯曲"
+      ],
+      "publishedAt": "2026-12-21",
+      "originalPostedAt": "2026-12-15",
+      "likesAtCuration": 34,
+      "repostsAtCuration": 3,
+      "bookmarksAtCuration": 18,
+      "reactionNote": "収集時点メモ（2026-12-21確認）：いいね 34 / リポスト 3 / ブックマーク 18",
+      "guidance": "演目と象徴小道具を差し替えると、小道具から風景が層状に広がる別の紙劇場シーンを作れる。",
+      "weeklyPickup": false,
+      "weeklyIssue": "2026-W52",
+      "embedCheck": {
+        "lastCheckedAt": "2026-12-21",
+        "status": "unchecked",
+        "removalRequested": false
+      }
     }
-
   ]
 }
