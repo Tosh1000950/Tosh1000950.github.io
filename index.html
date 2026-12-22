@@ -134,6 +134,17 @@ gtag('config', 'G-ZY9E6YLPBM');
   .btn-primary:hover{opacity:.88}
   .btn-ghost:hover{border-color:#f5f5f2}
 
+  /* MISC CTA */
+  .misc-cta-bar{margin-top:18px;display:flex;justify-content:center}
+  .btn-archive{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:800;font-size:14.5px;background:var(--accent-bg);color:var(--accent-text);border:1px solid #2a665d}
+  .btn-archive:hover{background:#15403a;border-color:var(--accent)}
+
+  /* NOSCRIPT FALLBACK */
+  .noscript-list{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px 24px}
+  .noscript-list p{margin:0 0 12px;color:var(--muted);font-size:14px}
+  .noscript-list ul{margin:0;padding-left:20px;line-height:2}
+  .noscript-list a{color:var(--accent-text)}
+
   /* SHOP */
   .shop-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px dashed var(--card-border);border-radius:14px;padding:18px 20px;color:var(--muted);font-size:14px}
   .shop-bar strong{color:var(--text)}
@@ -175,6 +186,8 @@ gtag('config', 'G-ZY9E6YLPBM');
     <p class="hero-desc">作ったものへの入口を、ここに全部まとめています。遊ぶ・使う・観る・読むは、下のカードからどうぞ。</p>
     <nav class="hero-nav" aria-label="ページ内リンク">
       <a href="#works">ゲーム・ツール</a>
+      <a href="#misc">おまけ・いろいろ</a>
+      <a href="archive/">公開履歴</a>
       <a href="#media">動画・記事</a>
       <a href="#shop">販売</a>
       <a href="https://tosh1000950.github.io/shindan/" target="_blank" rel="noopener">診断</a>
@@ -197,194 +210,40 @@ gtag('config', 'G-ZY9E6YLPBM');
     </div>
   </section>
 
-  <!-- WORKS -->
+  <!-- WORKS（assets/catalog.js から自動描画） -->
   <section id="works" aria-labelledby="works-h">
     <div class="sec-head">
       <h2 id="works-h">ゲーム・ツール</h2>
       <p>ブラウザでそのまま遊べます / 使えます</p>
     </div>
-    <div class="grid">
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/prompt_zukan_card.jpg" alt="開いた図鑑から、人物・風景・アニメ・ドット絵などの絵カードが舞い上がるイラスト" loading="lazy" width="2048" height="1152">
-          <span class="media-tag">プロンプト図鑑</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">🖼️</div>
-              <div>
-                <h3>みんなのプロンプト図鑑</h3>
-                <div class="sub">Minna no Prompt Zukan</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">Xでバズった画像・動画プロンプトを、作者のポスト（公式埋め込み）で見る図鑑です。プロンプトは転記せず、作者にそのまま返す形にしています。自薦も受付中です。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/prompt-zukan/" target="_blank" rel="noopener">図鑑を見る →</a>
-          </div>
-        </div>
-      </article>
+    <div class="grid" id="works-grid"></div>
+    <noscript>
+      <div class="noscript-list">
+        <p>カード表示にはJavaScriptが必要です。以下のリンクから各ページを直接開けます。</p>
+        <ul>
+          <li><a href="https://tosh1000950.github.io/prompt-zukan/">みんなのプロンプト図鑑</a></li>
+          <li><a href="https://tosh1000950.github.io/shindan/">診断各種</a></li>
+          <li><a href="https://tosh1000950.github.io/kira-card/">キラカード工房</a></li>
+          <li><a href="https://tosh1000950.github.io/hoshizora-dash/">ほしぞらダッシュ</a></li>
+          <li><a href="minigames/">ミニゲーム・ツール集（6作品）</a></li>
+          <li><a href="https://tosh1000950.github.io/world-free-library/">世界の無料デジタル図書館・アーカイブ案内</a></li>
+          <li><a href="https://tosh1000950.github.io/learning-science/">学び方と睡眠の科学</a></li>
+          <li><a href="https://tosh1000950.github.io/auto-lab/">Auto Lab</a></li>
+          <li><a href="archive/">公開履歴一覧</a></li>
+        </ul>
+      </div>
+    </noscript>
+  </section>
 
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/shindan_card.jpg" alt="水晶玉と宝石、動物たちのイラスト" loading="lazy" width="2048" height="1152">
-          <span class="media-tag">診断ポータル</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">🔮</div>
-              <div>
-                <h3>診断各種</h3>
-                <div class="sub">どうぶつ診断・宝石診断など</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">恋愛どうぶつ診断、本当の性格×宝石診断、配信者タイプ診断など、各種診断をまとめたページです。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/shindan/" target="_blank" rel="noopener">診断一覧を見る →</a>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/kiracard_card.png" alt="KIRA CARD STUDIOの編集画面。キラキラ光るカードのプレビューと調整パネル" loading="lazy" width="1280" height="800">
-          <span class="media-tag">カード制作</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">✨</div>
-              <div>
-                <h3>キラカード工房</h3>
-                <div class="sub">KIRA CARD STUDIO</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">画像を読み込むだけで、傾けると光るホログラム仕様のトレーディングカード風カードが作れる無料ツールです。ドット絵のキラ加工、フルアート、50枚一括パック制作まで。PNG・単体HTMLで書き出せます。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/kira-card/" target="_blank" rel="noopener">カードを作る →</a>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-media hover-video">
-          <img src="assets/hoshizora_title.jpg" alt="ほしぞらダッシュのタイトル画面" loading="lazy" width="1600" height="900">
-          <video muted loop playsinline preload="none" src="assets/hoshizora_loop.mp4" aria-label="ほしぞらダッシュのゲーム画面のループ動画"></video>
-          <span class="media-tag">タイトル画面（ホバーで再生）</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">⭐</div>
-              <div>
-                <h3>ほしぞらダッシュ</h3>
-                <div class="sub">Hoshizora Dash</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">ドット絵の横スクロールゲームです。スマホ / PC に対応しています。</p>
-          <div class="card-meta"><span class="meta">スマホ / PC対応</span></div>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/hoshizora-dash/" target="_blank" rel="noopener">遊ぶ →</a>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/minigames_card.jpg" alt="必ず解けるソリティア、役職ルーレット、罰ゲームルーレットの画面を並べた画像" loading="lazy" width="1280" height="720">
-          <span class="media-tag">ミニゲーム集</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">🎲</div>
-              <div>
-                <h3>ミニゲーム・ツール集</h3>
-                <div class="sub">Mini Games &amp; Tools</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">鼻毛一閃！倍々チャレンジ、必ず解けるソリティア、役職ルーレット、罰ゲームルーレット、2.5D MV Previz Studioの5つをまとめたページです。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="minigames/">一覧を見る →</a>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/library_guide.jpg" alt="米国議会図書館の主閲覧室の写真" loading="lazy" width="960" height="640">
-          <span class="media-tag">世界の図書館</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">📚</div>
-              <div>
-                <h3>世界の無料デジタル図書館・アーカイブ案内</h3>
-                <div class="sub">World Free Library</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">各国の国立図書館などの無料アーカイブを、「日本から・登録なしで本文まで読めるか」で検証してまとめた案内サイトです。絞り込みと現地検索が使えます。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/world-free-library/" target="_blank" rel="noopener">案内を見る →</a>
-            <a class="btn btn-ghost" href="https://github.com/Tosh1000950/world-free-library" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/learning_card.jpg" alt="開いた本と脳のキャラクター、三日月と眠るフクロウのイラスト" loading="lazy" width="2048" height="1152">
-          <span class="media-tag">学び方と睡眠</span>
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">📖</div>
-              <div>
-                <h3>学び方と睡眠の科学</h3>
-                <div class="sub">Learning &amp; Sleep Science</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">「どう勉強すると身につくか」「睡眠が記憶に何をするか」を、実験と数字で確かめた読み物ページです。要約版と詳しく見る版があります。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/learning-science/" target="_blank" rel="noopener">読む →</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-media">
-          <img src="assets/autolab_card.jpg" alt="Auto Labのイラスト。ノートパソコンの前で作業するたぬきと、浮かぶゲーム画面" loading="lazy" width="1280" height="720">
-        </div>
-        <div class="card-body">
-          <div class="card-head-row">
-            <div class="card-top">
-              <div class="icon" aria-hidden="true">🧪</div>
-              <div>
-                <h3>Auto Lab</h3>
-                <div class="sub">自動制作テスト</div>
-              </div>
-            </div>
-            <span class="badge badge-live">公開中</span>
-          </div>
-          <p class="card-desc">AI（Muse）が自動でどこまで作れるかを試す実験場です。進化シミュレーションや暗号機シミュレーターなど、自動制作したゲーム・ツールを公開しています。</p>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="https://tosh1000950.github.io/auto-lab/" target="_blank" rel="noopener">開く →</a>
-            <a class="btn btn-ghost" href="https://github.com/Tosh1000950/auto-lab" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </article>
+  <!-- MISC（assets/catalog.js の featured 項目をプレビュー表示） -->
+  <section id="misc" aria-labelledby="misc-h">
+    <div class="sec-head">
+      <h2 id="misc-h">おまけ・いろいろ</h2>
+      <p>体験ページや実験の記録、動画への入口をまとめています（イラスト専用ページは準備中です）。</p>
+    </div>
+    <div class="grid-3" id="misc-preview-grid"></div>
+    <div class="misc-cta-bar">
+      <a class="btn-archive" id="archive-cta" href="archive/">公開履歴をぜんぶ見る →</a>
     </div>
   </section>
 
@@ -579,37 +438,117 @@ gtag('config', 'G-ZY9E6YLPBM');
   </footer>
 
 </div>
+<script src="assets/catalog.js"></script>
 <script>
 (function(){
-  var video=document.querySelector(".js-lazy-video");
-  if(!video) return;
-  var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reduce){ video.removeAttribute("autoplay"); return; }
-  function load(){
-    if(video.getAttribute("src")) return;
-    var src=video.getAttribute("data-src");
-    if(src){ video.setAttribute("src",src); video.load(); var p=video.play(); if(p&&p.catch){p.catch(function(){});} }
+  var list = Array.isArray(window.TOSH1_CATALOG) ? window.TOSH1_CATALOG : [];
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(e){ if(e.isIntersecting){ load(); io.disconnect(); } });
-    },{rootMargin:"240px"});
-    io.observe(video);
-  }else{
-    load();
+
+  function badgeClass(status){
+    if(status === "experiment") return "badge badge-prep";
+    if(status === "wip") return "badge badge-soon";
+    return "badge badge-live";
   }
-})();
-</script>
-<script>
-document.querySelectorAll('.hover-video').forEach(function(box){
-  var v = box.querySelector('video'); if(!v) return;
-  box.addEventListener('mouseenter', function(){ v.play().catch(function(){}); });
-  box.addEventListener('mouseleave', function(){ v.pause(); box.classList.remove('playing'); });
-  box.addEventListener('click', function(){
-    if (v.paused) { v.play().catch(function(){}); box.classList.add('playing'); }
-    else { v.pause(); box.classList.remove('playing'); }
+
+  function renderCard(item){
+    var mediaInner = "";
+    var mediaCls = "card-media";
+    if(item.thumb){
+      var wh = (item.thumbWidth && item.thumbHeight)
+        ? ' width="' + esc(item.thumbWidth) + '" height="' + esc(item.thumbHeight) + '"'
+        : "";
+      mediaInner += '<img src="' + esc(item.thumb) + '" alt="' + esc(item.thumbAlt || item.title) + '" loading="lazy"' + wh + '>';
+    } else {
+      mediaCls += " card-media--ph";
+      mediaInner += '<span class="ph-emoji" aria-hidden="true">' + esc(item.icon || "✦") + '</span>';
+    }
+    if(item.video && item.video.src){
+      mediaCls += " hover-video";
+      mediaInner += '<video muted loop playsinline preload="none" src="' + esc(item.video.src) + '" aria-label="' + esc(item.video.ariaLabel || item.title) + '"></video>';
+    }
+    if(item.mediaTag){
+      mediaInner += '<span class="media-tag">' + esc(item.mediaTag) + '</span>';
+    }
+
+    var metaHtml = "";
+    if(Array.isArray(item.metaTags) && item.metaTags.length){
+      metaHtml = '<div class="card-meta">' + item.metaTags.map(function(m){
+        return '<span class="meta">' + esc(m) + '</span>';
+      }).join("") + '</div>';
+    }
+
+    var actionsHtml = "";
+    if(item.url){
+      var target = item.external ? ' target="_blank" rel="noopener"' : "";
+      actionsHtml += '<a class="btn btn-primary" href="' + esc(item.url) + '"' + target + '>' + esc(item.ctaLabel || "開く →") + '</a>';
+    } else {
+      actionsHtml += '<span class="btn" aria-disabled="true">' + esc(item.note || item.ctaLabel || "準備中") + '</span>';
+    }
+    if(Array.isArray(item.extraActions)){
+      item.extraActions.forEach(function(ea){
+        if(ea && ea.url){
+          actionsHtml += '<a class="btn btn-ghost" href="' + esc(ea.url) + '" target="_blank" rel="noopener">' + esc(ea.label) + '</a>';
+        }
+      });
+    }
+
+    var subHtml = item.subtitle ? '<div class="sub">' + esc(item.subtitle) + '</div>' : "";
+
+    return (
+      '<article class="card">' +
+        '<div class="' + mediaCls + '">' + mediaInner + '</div>' +
+        '<div class="card-body">' +
+          '<div class="card-head-row">' +
+            '<div class="card-top">' +
+              '<div class="icon" aria-hidden="true">' + esc(item.icon || "✦") + '</div>' +
+              '<div><h3>' + esc(item.title) + '</h3>' + subHtml + '</div>' +
+            '</div>' +
+            '<span class="' + badgeClass(item.status) + '">' + esc(item.badge || "公開中") + '</span>' +
+          '</div>' +
+          '<p class="card-desc">' + esc(item.description) + '</p>' +
+          metaHtml +
+          '<div class="card-actions">' + actionsHtml + '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function byOrder(a,b){ return (a.order || 999) - (b.order || 999); }
+
+  var works = list.filter(function(i){ return i.section === "works"; }).sort(byOrder);
+  var worksEl = document.getElementById("works-grid");
+  if(worksEl){
+    worksEl.innerHTML = works.map(renderCard).join("");
+  }
+
+  var miscFeatured = list.filter(function(i){
+    return i.section === "misc" && i.featured && i.url;
+  }).sort(byOrder).slice(0, 4);
+  var miscEl = document.getElementById("misc-preview-grid");
+  if(miscEl){
+    miscEl.innerHTML = miscFeatured.map(renderCard).join("");
+  }
+
+  var archiveCta = document.getElementById("archive-cta");
+  if(archiveCta && list.length){
+    archiveCta.textContent = "公開履歴をぜんぶ見る（全" + list.length + "件）→";
+  }
+
+  document.querySelectorAll('.hover-video').forEach(function(box){
+    var v = box.querySelector('video'); if(!v) return;
+    box.addEventListener('mouseenter', function(){ v.play().catch(function(){}); });
+    box.addEventListener('mouseleave', function(){ v.pause(); box.classList.remove('playing'); });
+    box.addEventListener('click', function(){
+      if (v.paused) { v.play().catch(function(){}); box.classList.add('playing'); }
+      else { v.pause(); box.classList.remove('playing'); }
+    });
   });
-});
+})();
 </script>
 </body>
 </html>
