@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>おまけ・いろいろ | Tosh1（案B：ギャラリー＆フィルター型）</title>
+  <meta name="description" content="Tosh1のイラスト・動画・ちょっとした実験の置き場。デザイン比較用プロトタイプB（ギャラリー先行・マソンリー＋フィルター型）。">
+  <style>
+    /* ============================================================
+       案B：ギャラリー先行・フィルター型（マソンリー＋種別チップ）
+       ビジュアルを最優先に並べ、大きな絞り込みボタンで種別切替。
+       アクセント：クリアシアン。外部リクエストなし（完全自己完結）。
+       ============================================================ */
+    :root {
+      --bg: #0c0e13;
+      --surface: #151922;
+      --surface-hover: #1c222e;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.2);
+      --text: #f3f6fb;
+      --text-sub: #b3bed1;
+      --text-muted: #8f9db5;
+      --accent: #38bdf8;
+      --accent-ink: #071926;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --art: #d0b2ff;
+      --video: #ff8c9b;
+      --link: #5dd8c8;
+      --warn: #f8c664;
+      --radius: 18px;
+      --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --container: 1240px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(880px 380px at 12% -80px, rgba(56, 189, 248, 0.13), transparent 65%),
+        radial-gradient(720px 360px at 88% 12%, rgba(208, 178, 255, 0.07), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 200;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .top-bar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 14, 19, 0.9);
+    }
+    .top-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 66px;
+      padding: 10px 0;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.93rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--accent);
+    }
+    .proto-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Compact Hero */
+    .hero {
+      padding: 34px 0 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-sub);
+      max-width: 58ch;
+      font-size: 0.98rem;
+    }
+    .hero-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+    }
+
+    /* Sticky Filter Bar */
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 0;
+      margin-bottom: 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(12, 14, 19, 0.88);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .filter-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+    .chip:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .chip-count {
+      font-size: 0.78rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: inherit;
+    }
+    .chip[aria-pressed="true"] .chip-count {
+      background: rgba(7, 25, 38, 0.18);
+    }
+
+    .result-status {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    /* CSS Masonry Grid */
+    .masonry {
+      column-count: 3;
+      column-gap: 20px;
+    }
+
+    .tile {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+    .tile:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .tile-trigger {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tile-media {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #10131a;
+    }
+    .tile-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .tile:hover .tile-media svg {
+      transform: scale(1.03);
+    }
+    .r-16-9 { aspect-ratio: 16 / 9; }
+    .r-16-10 { aspect-ratio: 16 / 10; }
+    .r-4-3 { aspect-ratio: 4 / 3; }
+    .r-1-1 { aspect-ratio: 1 / 1; }
+    .r-3-4 { aspect-ratio: 3 / 4; }
+    .r-4-5 { aspect-ratio: 4 / 5; }
+
+    /* Always-visible type pill on top left (important for low-literacy & mobile) */
+    .type-pill {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(12, 14, 19, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text);
+      backdrop-filter: blur(6px);
+    }
+    .type-pill.art { border-color: rgba(208, 178, 255, 0.6); color: var(--art); }
+    .type-pill.video { border-color: rgba(255, 140, 155, 0.6); color: var(--video); }
+    .type-pill.link { border-color: rgba(93, 216, 200, 0.6); color: var(--link); }
+
+    .status-pill-top {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(248, 198, 100, 0.92);
+      color: #201500;
+    }
+    .status-pill-top.muted {
+      background: rgba(21, 25, 34, 0.92);
+      color: var(--text-sub);
+      border: 1px solid var(--line-strong);
+    }
+
+    .tile-caption {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tile-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+    .tile-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+    .tile-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      margin-top: 2px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .tile-cta.muted {
+      color: var(--text-sub);
+      border-style: dashed;
+    }
+    .tile:hover .tile-cta {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      padding: 32px 0 46px;
+      border-top: 1px solid var(--line);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .demo-note {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* Lightbox / Info Modal */
+    dialog.modal {
+      width: min(92vw, 880px);
+      max-height: 92vh;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      background: #131720;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+    }
+    dialog.modal::backdrop {
+      background: rgba(4, 6, 10, 0.84);
+      backdrop-filter: blur(4px);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-size: 1.05rem; }
+    .modal-body { padding: 18px; }
+    .modal-art {
+      width: 100%;
+      max-height: 60vh;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0c0e13;
+      margin-bottom: 14px;
+    }
+    .modal-art svg { width: 100%; height: 100%; display: block; }
+    .modal-desc { margin: 0 0 14px; color: var(--text-sub); }
+    .modal-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      max-width: min(92vw, 500px);
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: #1c2230;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.92rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    noscript .noscript-box {
+      display: block;
+      margin: 24px 0;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (max-width: 980px) {
+      .masonry { column-count: 2; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 26px 0 16px; }
+      .masonry { column-count: 1; }
+      .chip { padding: 0 14px; font-size: 0.9rem; }
+      .filter-inner { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gallery-grid">ギャラリーへ移動</a>
+
+  <header class="top-bar">
+    <div class="container top-inner">
+      <a class="back-link" href="https://tosh1000950.github.io/" aria-label="Tosh1のトップページへ戻る">
+        <span aria-hidden="true">←</span>
+        <span>トップへ戻る</span>
+      </a>
+      <span class="proto-pill">比較案B：ギャラリー＆フィルター型</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">おまけ・いろいろ</h1>
+        <p>イラスト・動画・ちょっとした実験の置き場です。気になるカードをタップすると、拡大表示や外部ページが開きます。</p>
+      </div>
+      <div class="hero-hint">下のボタンで「イラストだけ」「動画だけ」に絞り込めます</div>
+    </section>
+
+    <noscript>
+      <div class="noscript-box">
+        ギャラリーの表示にはJavaScriptが必要です。<a href="https://tosh1000950.github.io/">トップページへ戻る</a>
+      </div>
+    </noscript>
+
+    <!-- フィルターバー -->
+    <div class="filter-bar" role="region" aria-label="表示する種類の絞り込み">
+      <div class="filter-inner">
+        <div class="chips" id="filter-chips"></div>
+        <div class="result-status" id="result-status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- マソンリー風ギャラリー -->
+    <section id="gallery-grid" class="masonry" aria-label="作品・実験ギャラリー"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="back-link" href="https://tosh1000950.github.io/">
+          <span aria-hidden="true">←</span>
+          <span>Tosh1 トップページへ戻る</span>
+        </a>
+        <div>© Tosh1 — おまけ・いろいろ（静的HTML）</div>
+      </div>
+      <!-- 公開版では削除 -->
+      <p class="demo-note">
+        ※このファイルはデザイン比較用プロトタイプ（案B：ギャラリー先行・フィルター型）です。画像・リンク先は仮のプレースホルダーで、外部通信はありません。有料素材・パスワード限定ページは含めていません。
+      </p>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="modal-head">
+      <h3 id="lightbox-title">表示</h3>
+      <button type="button" class="icon-btn" id="lightbox-close">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-art" id="lightbox-art"></div>
+      <p class="modal-desc" id="lightbox-desc"></p>
+      <div class="modal-nav" id="lightbox-nav">
+        <button type="button" class="icon-btn" id="lightbox-prev">← 前へ</button>
+        <span id="lightbox-counter" style="color: var(--text-muted); font-size: 0.9rem;"></span>
+        <button type="button" class="icon-btn" id="lightbox-next">次へ →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       【新しい項目の追加方法（コピペ用）】
+       下の ITEMS 配列に1ブロック追加すると、ギャラリーと件数が自動更新されます。
+       kind: "image"（イラスト） / "video"（動画） / "link"（ページ・実験）
+       ratio: "r-3-4" | "r-4-5" | "r-1-1" | "r-4-3" | "r-16-9" | "r-16-10"
+              比率を変えると、マソンリーらしいリズムが自然に出ます。
+       ※有料商品・パスワード限定ページは絶対に追加しないでください。
+       ===================================================================== */
+
+    const ITEMS = [
+      {
+        id: "chara-01",
+        kind: "image",
+        kindLabel: "イラスト",
+        icon: "🎨",
+        title: "キャラクターイラスト 01：夜ふかし",
+        sub: "夜の明かりを意識した仮イラスト（ダミー）",
+        cta: "タップして大きく見る",
+        ctaArrow: "🔍",
+        ratio: "r-3-4",
+        art: "chara1",
+        alt: "夜空の月とキャラクターのシルエットを描いた仮イラスト1"
+      },
+      {
+        id: "jazz-360",
+        kind: "link",
+        kindLabel: "ページ・実験",
+        icon: "🌐",
+        title: "地下ジャズバー 360°パノラマ",
+        sub: "指やマウスでぐるっと見回せる公開ページ",
+        cta: "別タブで開く",
+        ctaArrow: "↗",
+        url: "#placeholder-jazz-360",
+        demo: true,
+        ratio: "r-16-10",
+        art: "jazz360",
+        alt: "地下ジャズバーを360度グリッドで表現したプレースホルダー画像"
+      },
+      {
+        id: "mv-short-yt",
+        kind: "video",
+        kindLabel: "動画",
+        icon: "▶",
+        title: "MVスチール／ショート動画",
+        sub: "YouTubeで短い映像を見られます",
+        cta: "YouTubeで見る",
+        ctaArrow: "↗",
+        url: "#placeholder-youtube-mv",
+        demo: true,
+        ratio: "r-16-9",
+        art: "mv",
+        alt: "夜のスポットライトと再生ボタンを描いたMVショートのプレースホルダー画像"
+      },
+      {
+        id: "lab-flipfill",
+        kind: "link",
+        kindLabel: "ページ・実験",
+        icon: "🧪",
+        title: "FLIPFILL（Auto Lab）",
+        sub: "Auto Labの個別実験ページへの直通リンク",
+        cta: "実験ページを開く",
+        ctaArrow: "↗",
+        url: "#placeholder-autolab-flipfill",
+        demo: true,
+        ratio: "r-1-1",
+        art: "lab1",
+        alt: "タイルが反転する様子を抽象図形で示したプレースホルダー画像"
+      },
+      {
+        id: "ambient-jazz",
+        kind: "video",
+        kindLabel: "動画",
+        icon: "▶",
+        title: "環境映像：地下ジャズバーの灯り",
+        sub: "1枚絵の灯りが1つずつ点く映像（公開先未定）",
+        badgeTop: "準備中",
+        badgeTone: "muted",
+        cta: "まだ再生できません（詳細）",
+        ctaArrow: "⏳",
+        unavailable: true,
+        ratio: "r-16-9",
+        art: "ambient",
+        alt: "暗い室内にペンダントライトが順番に灯る様子を描いたプレースホルダー画像"
+      },
+      {
+        id: "chara-02",
+        kind: "image",
+        kindLabel: "イラスト",
+        icon: "🎨",
+        title: "キャラクターイラスト 02：夕暮れ",
+        sub: "逆光と温かい色味のテスト（ダミー）",
+        cta: "タップして大きく見る",
+        ctaArrow: "🔍",
+        ratio: "r-4-5",
+        art: "chara2",
+        alt: "夕焼け空と人物シルエットを描いた仮イラスト2"
+      },
+      {
+        id: "walkable-exp",
+        kind: "link",
+        kindLabel: "ページ・実験",
+        icon: "🧪",
+        title: "歩行化パノラマ実験",
+        sub: "うまく歩けなかった試作の公開記録",
+        badgeTop: "失敗した試作",
+        badgeTone: "warn",
+        cta: "試作ページを開く",
+        ctaArrow: "↗",
+        url: "#placeholder-walkable",
+        demo: true,
+        ratio: "r-4-3",
+        art: "walkable",
+        alt: "ワイヤーフレームの床と矢印で歩行化パノラマの試作を示したプレースホルダー画像"
+      },
+      {
+        id: "chara-03",
+        kind: "image",
+        kindLabel: "イラスト",
+        icon: "🎨",
+        title: "キャラクターイラスト 03：モノクロ",
+        sub: "線画とハイライトの練習（ダミー）",
+        cta: "タップして大きく見る",
+        ctaArrow: "🔍",
+        ratio: "r-1-1",
+        art: "chara3",
+        alt: "モノクロ調のコントラストで構成した仮イラスト3"
+      },
+      {
+        id: "lab-sound-tree",
+        kind: "link",
+        kindLabel: "ページ・実験",
+        icon: "🧪",
+        title: "音の系統樹（Auto Lab）",
+        sub: "Auto Labの個別実験ページへの直通リンク",
+        cta: "実験ページを開く",
+        ctaArrow: "↗",
+        url: "#placeholder-autolab-soundtree",
+        demo: true,
+        ratio: "r-16-9",
+        art: "lab2",
+        alt: "枝分かれするノードを描いたプレースホルダー画像"
+      },
+      {
+        id: "lab-orbit",
+        kind: "link",
+        kindLabel: "ページ・実験",
+        icon: "🧪",
+        title: "奇跡の軌道（Auto Lab）",
+        sub: "Auto Labの個別実験ページへの直通リンク",
+        cta: "実験ページを開く",
+        ctaArrow: "↗",
+        url: "#placeholder-autolab-orbit",
+        demo: true,
+        ratio: "r-4-3",
+        art: "lab3",
+        alt: "夜空に描かれた光の曲線軌道を示したプレースホルダー画像"
+      }
+    ];
+
+    const FILTERS = [
+      { key: "all", label: "ぜんぶ" },
+      { key: "image", label: "イラスト" },
+      { key: "video", label: "動画" },
+      { key: "link", label: "ページ・実験" }
+    ];
+
+    let activeFilter = "all";
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function artSvg(key, label) {
+      const alt = esc(label || "");
+      const m = {
+        jazz360: `<svg viewBox="0 0 800 500" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bJ" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#f0a84b" stop-opacity="0.45"/><stop offset="100%" stop-color="#141112"/></radialGradient></defs><rect width="800" height="500" fill="url(#bJ)"/><g stroke="#38bdf8" stroke-opacity="0.3" fill="none" stroke-width="1.5"><ellipse cx="400" cy="250" rx="320" ry="145"/><ellipse cx="400" cy="250" rx="190" ry="145"/><line x1="80" y1="250" x2="720" y2="250"/></g><circle cx="400" cy="250" r="40" fill="rgba(12,14,19,0.78)" stroke="#f0a84b" stroke-width="2"/><text x="400" y="257" text-anchor="middle" fill="#ffe4b8" font-size="22" font-weight="700" font-family="sans-serif">360°</text></svg>`,
+        walkable: `<svg viewBox="0 0 640 480" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="480" fill="#17161e"/><g stroke="#f8c664" stroke-opacity="0.35" stroke-width="1.8"><line x1="320" y1="190" x2="20" y2="480"/><line x1="320" y1="190" x2="180" y2="480"/><line x1="320" y1="190" x2="320" y2="480"/><line x1="320" y1="190" x2="460" y2="480"/><line x1="320" y1="190" x2="620" y2="480"/><line x1="120" y1="290" x2="520" y2="290"/><line x1="40" y1="390" x2="600" y2="390"/></g><path d="M320 355 L320 245 M294 272 L320 242 L346 272" stroke="#f8c664" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+        ambient: `<svg viewBox="0 0 800 450" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#0d0f14"/><radialGradient id="bA" cx="50%" cy="42%" r="34%"><stop offset="0%" stop-color="#f0a84b" stop-opacity="0.45"/><stop offset="100%" stop-color="#0d0f14" stop-opacity="0"/></radialGradient><rect width="800" height="450" fill="url(#bA)"/><line x1="220" y1="0" x2="220" y2="170" stroke="#666" stroke-width="2"/><line x1="400" y1="0" x2="400" y2="145" stroke="#888" stroke-width="2"/><line x1="580" y1="0" x2="580" y2="170" stroke="#666" stroke-width="2"/><circle cx="220" cy="180" r="14" fill="#d99f57"/><circle cx="400" cy="158" r="19" fill="#ffe1ad"/><circle cx="580" cy="180" r="14" fill="#2d323e"/><text x="400" y="330" text-anchor="middle" fill="#a8b4c8" font-size="22" font-weight="700" font-family="sans-serif">HOSTING TBD</text></svg>`,
+        mv: `<svg viewBox="0 0 800 450" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bM" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1b1428"/><stop offset="100%" stop-color="#2e1828"/></linearGradient></defs><rect width="800" height="450" fill="url(#bM)"/><polygon points="150,0 420,450 20,450" fill="#ff8c9b" fill-opacity="0.12"/><polygon points="650,0 780,450 380,450" fill="#38bdf8" fill-opacity="0.1"/><rect x="342" y="182" width="116" height="82" rx="22" fill="#e04848"/><polygon points="386,204 386,242 422,223" fill="#fff"/></svg>`,
+        chara1: `<svg viewBox="0 0 480 640" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bC1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#181b36"/><stop offset="100%" stop-color="#2f234a"/></linearGradient></defs><rect width="480" height="640" fill="url(#bC1)"/><circle cx="340" cy="145" r="56" fill="#e9dbff"/><circle cx="364" cy="130" r="50" fill="#1d1e3b"/><circle cx="240" cy="335" r="62" fill="#10121e"/><path d="M110 640 C122 465 180 400 240 400 C300 400 358 465 370 640 Z" fill="#10121e"/><text x="240" y="592" text-anchor="middle" fill="#d0b2ff" font-size="18" font-weight="700" font-family="sans-serif">CHARACTER 01</text></svg>`,
+        chara2: `<svg viewBox="0 0 480 600" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bC2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c2231"/><stop offset="55%" stop-color="#a65242"/><stop offset="100%" stop-color="#1e141c"/></linearGradient></defs><rect width="480" height="600" fill="url(#bC2)"/><circle cx="240" cy="275" r="96" fill="#ffd29d" fill-opacity="0.78"/><circle cx="240" cy="290" r="52" fill="#1e141c"/><path d="M135 600 C145 430 190 365 240 365 C290 365 335 430 345 600 Z" fill="#1e141c"/><text x="240" y="556" text-anchor="middle" fill="#ffe1bd" font-size="18" font-weight="700" font-family="sans-serif">CHARACTER 02</text></svg>`,
+        chara3: `<svg viewBox="0 0 500 500" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="500" fill="#16181f"/><line x1="40" y1="40" x2="460" y2="460" stroke="rgba(255,255,255,0.07)" stroke-width="50"/><circle cx="250" cy="225" r="100" fill="none" stroke="#dce2ed" stroke-width="2" stroke-opacity="0.35"/><circle cx="250" cy="235" r="48" fill="#dce2ed"/><path d="M150 500 C160 355 200 302 250 302 C300 302 340 355 350 500 Z" fill="#0d0f14" stroke="#dce2ed" stroke-width="2"/><text x="250" y="468" text-anchor="middle" fill="#b8c3d6" font-size="17" font-weight="700" font-family="sans-serif">CHARACTER 03</text></svg>`,
+        lab1: `<svg viewBox="0 0 500 500" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="500" fill="#121822"/><g transform="translate(120,120)"><rect x="0" y="0" width="76" height="76" rx="12" fill="#38bdf8"/><rect x="92" y="0" width="76" height="76" rx="12" fill="#232c3d"/><rect x="184" y="0" width="76" height="76" rx="12" fill="#38bdf8" opacity="0.5"/><rect x="0" y="92" width="76" height="76" rx="12" fill="#232c3d"/><rect x="92" y="92" width="76" height="76" rx="12" fill="#5dd8c8"/><rect x="184" y="92" width="76" height="76" rx="12" fill="#38bdf8"/><rect x="0" y="184" width="76" height="76" rx="12" fill="#38bdf8" opacity="0.35"/><rect x="92" y="184" width="76" height="76" rx="12" fill="#38bdf8"/><rect x="184" y="184" width="76" height="76" rx="12" fill="#232c3d"/></g></svg>`,
+        lab2: `<svg viewBox="0 0 640 360" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="360" fill="#111a1e"/><g stroke="#5dd8c8" stroke-opacity="0.6" stroke-width="3" fill="none"><path d="M110 180 C210 180 210 95 320 95"/><path d="M110 180 L320 180"/><path d="M110 180 C210 180 210 265 320 265"/><path d="M320 95 C410 95 420 65 520 65"/><path d="M320 95 C410 95 420 130 520 130"/><path d="M320 265 C410 265 420 230 520 230"/><path d="M320 265 C410 265 420 295 520 295"/></g><g fill="#38bdf8"><circle cx="110" cy="180" r="11"/><circle cx="320" cy="95" r="9"/><circle cx="320" cy="180" r="9"/><circle cx="320" cy="265" r="9"/><circle cx="520" cy="65" r="7"/><circle cx="520" cy="130" r="7"/><circle cx="520" cy="230" r="7"/><circle cx="520" cy="295" r="7"/></g></svg>`,
+        lab3: `<svg viewBox="0 0 640 480" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="480" fill="#121424"/><ellipse cx="320" cy="240" rx="230" ry="96" transform="rotate(-14 320 240)" fill="none" stroke="#d0b2ff" stroke-opacity="0.55" stroke-width="2.5"/><ellipse cx="320" cy="240" rx="155" ry="62" transform="rotate(18 320 240)" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/><circle cx="320" cy="240" r="24" fill="#38bdf8"/><circle cx="515" cy="186" r="9" fill="#e6d4ff"/><circle cx="195" cy="190" r="8" fill="#5dd8c8"/></svg>`
+      };
+      return m[key] || m.lab1;
+    }
+
+    function renderFilters() {
+      const wrap = document.getElementById("filter-chips");
+      wrap.innerHTML = FILTERS.map(f => {
+        const count = f.key === "all" ? ITEMS.length : ITEMS.filter(i => i.kind === f.key).length;
+        return `<button type="button" class="chip" data-filter="${f.key}" aria-pressed="${activeFilter === f.key}">
+          <span>${esc(f.label)}</span>
+          <span class="chip-count">${count}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderGallery() {
+      const list = activeFilter === "all" ? ITEMS : ITEMS.filter(i => i.kind === activeFilter);
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = list.map(item => {
+        const topBadge = item.badgeTop
+          ? `<span class="status-pill-top ${item.badgeTone === "muted" ? "muted" : ""}">${esc(item.badgeTop)}</span>`
+          : "";
+        const actionType = item.kind === "image" ? "lightbox" : (item.unavailable ? "info" : "demo");
+        const ctaCls = item.unavailable ? "tile-cta muted" : "tile-cta";
+        return `
+          <article class="tile">
+            <button type="button" class="tile-trigger" data-action="${actionType}" data-id="${esc(item.id)}" aria-label="${esc(item.title)} — ${esc(item.cta)}">
+              <div class="tile-media ${esc(item.ratio)}">
+                ${artSvg(item.art, item.alt)}
+                <span class="type-pill ${esc(item.kind)}">${esc(item.icon)} ${esc(item.kindLabel)}</span>
+                ${topBadge}
+              </div>
+              <div class="tile-caption">
+                <h2 class="tile-title">${esc(item.title)}</h2>
+                <p class="tile-sub">${esc(item.sub)}</p>
+                <span class="${ctaCls}">
+                  <span>${esc(item.cta)}</span>
+                  <span aria-hidden="true">${esc(item.ctaArrow)}</span>
+                </span>
+              </div>
+            </button>
+          </article>
+        `;
+      }).join("");
+
+      const filterLabel = FILTERS.find(f => f.key === activeFilter).label;
+      document.getElementById("result-status").textContent = `表示中：${filterLabel}（${list.length}件）`;
+    }
+
+    // Lightbox & Toast
+    const artItems = ITEMS.filter(i => i.kind === "image");
+    let currentArtIndex = 0;
+    const dialog = document.getElementById("lightbox");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function openLightbox(id) {
+      const idx = artItems.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      currentArtIndex = idx;
+      drawLightbox();
+      dialog.showModal();
+    }
+
+    function drawLightbox() {
+      const item = artItems[currentArtIndex];
+      document.getElementById("lightbox-title").textContent = item.title;
+      document.getElementById("lightbox-art").innerHTML = artSvg(item.art, item.alt);
+      document.getElementById("lightbox-desc").textContent = item.sub;
+      document.getElementById("lightbox-counter").textContent = `${currentArtIndex + 1} / ${artItems.length}`;
+      document.getElementById("lightbox-nav").style.display = "flex";
+    }
+
+    function openInfo(item) {
+      document.getElementById("lightbox-title").textContent = item.title + "（準備中）";
+      document.getElementById("lightbox-art").innerHTML = artSvg(item.art, item.alt);
+      document.getElementById("lightbox-desc").textContent =
+        "この環境映像はまだ公開先を検討中のため、ここでは再生できません。公開でき次第、見に行くボタンを追加します。";
+      document.getElementById("lightbox-nav").style.display = "none";
+      dialog.showModal();
+    }
+
+    document.getElementById("filter-chips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderFilters();
+      renderGallery();
+    });
+
+    document.getElementById("gallery-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const item = ITEMS.find(i => i.id === btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.action === "lightbox") openLightbox(item.id);
+      else if (btn.dataset.action === "info") openInfo(item);
+      else showToast(`【比較用デモ】本番では「${item.title}」を別タブで開きます。`);
+    });
+
+    document.getElementById("lightbox-close").addEventListener("click", () => dialog.close());
+    document.getElementById("lightbox-prev").addEventListener("click", () => {
+      currentArtIndex = (currentArtIndex - 1 + artItems.length) % artItems.length;
+      drawLightbox();
+    });
+    document.getElementById("lightbox-next").addEventListener("click", () => {
+      currentArtIndex = (currentArtIndex + 1) % artItems.length;
+      drawLightbox();
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!dialog.open || document.getElementById("lightbox-nav").style.display === "none") return;
+      if (e.key === "ArrowLeft") {
+        currentArtIndex = (currentArtIndex - 1 + artItems.length) % artItems.length;
+        drawLightbox();
+      } else if (e.key === "ArrowRight") {
+        currentArtIndex = (currentArtIndex + 1) % artItems.length;
+        drawLightbox();
+      }
+    });
+
+    renderFilters();
+    renderGallery();
+  </script>
+</body>
+</html>

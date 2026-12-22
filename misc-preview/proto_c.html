@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>おまけ・いろいろ | Tosh1（案C：アーカイブ・タイムライン一覧型）</title>
+  <meta name="description" content="Tosh1のイラスト・動画・ちょっとした実験の置き場。デザイン比較用プロトタイプC（アーカイブ・タイムライン一覧型）。">
+  <style>
+    /* ============================================================
+       案C：アーカイブ・タイムライン一覧型（高速スキャン・時系列リスト）
+       アイテムが数十〜百件に増えても探しやすく崩れにくい設計。
+       アクセント：セージグリーン。外部リクエストなし（完全自己完結）。
+       ============================================================ */
+    :root {
+      --bg: #0c0e11;
+      --surface: #14181e;
+      --surface-hover: #1b2028;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --text: #f1f4f8;
+      --text-sub: #b1bccd;
+      --text-muted: #8c98ad;
+      --accent: #4ade80;
+      --accent-ink: #062111;
+      --accent-soft: rgba(74, 222, 128, 0.13);
+      --link: #7dc4ff;
+      --link-soft: rgba(125, 196, 255, 0.13);
+      --video: #ff9494;
+      --video-soft: rgba(255, 148, 148, 0.13);
+      --art: #d1b3ff;
+      --art-soft: rgba(209, 179, 255, 0.13);
+      --warn: #f6c468;
+      --warn-soft: rgba(246, 196, 104, 0.14);
+      --radius: 14px;
+      --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --container: 960px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(820px 300px at 78% -60px, rgba(74, 222, 128, 0.09), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 200;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 14, 17, 0.92);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 10px 0;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--accent); }
+    .proto-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Hero + Stats */
+    .hero {
+      padding: 36px 0 24px;
+    }
+    .hero-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--text-sub);
+      max-width: 66ch;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      margin: 20px 0 26px;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .tab-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .tab-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .search-sort {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .search-input {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #0e1116;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .sort-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #0e1116;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sort-btn:hover { border-color: var(--accent); }
+
+    /* Timeline Groups */
+    .month-group {
+      margin-bottom: 30px;
+    }
+    .month-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .month-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .month-line {
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .month-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr) 186px;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.16s ease;
+    }
+    .row:last-child { border-bottom: 0; }
+    .row:hover { background: var(--surface-hover); }
+
+    .thumb {
+      width: 128px;
+      height: 76px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0e1014;
+      flex-shrink: 0;
+    }
+    .thumb svg { width: 100%; height: 100%; display: block; }
+
+    .row-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .row-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge-link { background: var(--link-soft); color: var(--link); border-color: rgba(125,196,255,0.28); }
+    .badge-video { background: var(--video-soft); color: var(--video); border-color: rgba(255,148,148,0.28); }
+    .badge-image { background: var(--art-soft); color: var(--art); border-color: rgba(209,179,255,0.28); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(246,196,104,0.34); }
+    .badge-muted { background: rgba(255,255,255,0.07); color: var(--text-sub); border-color: var(--line-strong); }
+    .date-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .row-title {
+      margin: 0;
+      font-size: 1.04rem;
+      line-height: 1.35;
+    }
+    .row-desc {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--text-sub);
+    }
+
+    .row-action {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .act-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .act-btn.muted {
+      border-style: dashed;
+      color: var(--text-sub);
+      background: rgba(255,255,255,0.02);
+    }
+    .act-btn.muted:hover { border-color: var(--warn); color: var(--text); background: var(--warn-soft); }
+    .act-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: var(--radius);
+      border: 1px dashed var(--line-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+    }
+    .empty-state button {
+      margin-top: 12px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 52px;
+      padding: 30px 0 46px;
+      border-top: 1px solid var(--line);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .demo-note {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal & Toast */
+    dialog.modal {
+      width: min(92vw, 840px);
+      max-height: 92vh;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      background: #14181e;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+    }
+    dialog.modal::backdrop { background: rgba(4, 6, 9, 0.82); backdrop-filter: blur(4px); }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-size: 1.04rem; }
+    .modal-body { padding: 18px; }
+    .modal-art {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 58vh;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .modal-art svg { width: 100%; height: 100%; display: block; }
+    .modal-desc { margin: 0 0 14px; color: var(--text-sub); }
+    .modal-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255,255,255,0.05);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      max-width: min(92vw, 500px);
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: #1b222c;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.92rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    noscript .noscript-box {
+      display: block;
+      margin: 24px 0;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (max-width: 760px) {
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 12px 14px;
+        padding: 14px;
+      }
+      .thumb { width: 92px; height: 64px; }
+      .row-action { grid-column: 1 / -1; margin-top: 4px; }
+      .act-btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#timeline-list">一覧へ移動</a>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a class="back-link" href="https://tosh1000950.github.io/" aria-label="Tosh1のトップページへ戻る">
+        <span aria-hidden="true">←</span>
+        <span>トップへ戻る</span>
+      </a>
+      <span class="proto-pill">比較案C：アーカイブ・一覧型</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-eyebrow">ARCHIVE LOG / おまけ・いろいろ</div>
+      <h1 id="page-title">おまけ・実験アーカイブ</h1>
+      <p>
+        イラスト・動画・過去の実験ページを、追加した年月順に1行ずつ並べています。
+        たくさん増えても探しやすく、右側のボタンを見れば「開く」「拡大」「準備中」がすぐ分かります。
+      </p>
+      <div class="stats-strip" id="stats-strip" aria-label="収録件数の概要"></div>
+    </section>
+
+    <noscript>
+      <div class="noscript-box">
+        一覧の表示にはJavaScriptが必要です。<a href="https://tosh1000950.github.io/">トップページへ戻る</a>
+      </div>
+    </noscript>
+
+    <!-- 絞り込み・検索バー -->
+    <section class="controls" aria-label="絞り込みと検索">
+      <div class="controls-row">
+        <div class="tabs" id="kind-tabs"></div>
+      </div>
+      <div class="controls-row">
+        <div class="search-sort">
+          <label class="skip-link" for="search-input">ことばで探す</label>
+          <input id="search-input" class="search-input" type="search" placeholder="ことばで探す（例：ジャズ、イラスト、実験）" aria-label="タイトルや説明を検索">
+          <button type="button" class="sort-btn" id="sort-toggle">新しい順 ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- タイムライン一覧 -->
+    <section id="timeline-list" aria-label="年月別アーカイブ一覧" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="back-link" href="https://tosh1000950.github.io/">
+          <span aria-hidden="true">←</span>
+          <span>Tosh1 トップページへ戻る</span>
+        </a>
+        <div>© Tosh1 — おまけ・いろいろ（静的HTML）</div>
+      </div>
+      <!-- 公開版では削除 -->
+      <p class="demo-note">
+        ※このファイルはデザイン比較用プロトタイプ（案C：アーカイブ・タイムライン一覧型）です。画像・リンク先は仮のプレースホルダーで、外部通信はありません。有料素材・パスワード限定ページは含めていません。
+      </p>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="modal-head">
+      <h3 id="lightbox-title">表示</h3>
+      <button type="button" class="icon-btn" id="lightbox-close">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-art" id="lightbox-art"></div>
+      <p class="modal-desc" id="lightbox-desc"></p>
+      <div class="modal-nav" id="lightbox-nav">
+        <button type="button" class="icon-btn" id="lightbox-prev">← 前へ</button>
+        <span id="lightbox-counter" style="color: var(--text-muted); font-size: 0.9rem;"></span>
+        <button type="button" class="icon-btn" id="lightbox-next">次へ →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       【新しい項目の追加方法（コピペ用）】
+       下の ITEMS 配列の先頭に1ブロック追記するだけです。
+       date（"YYYY-MM"）を基準に、年月の見出しグループへ自動でまとまります。
+       kind: "link"（ページ・実験） / "video"（動画） / "image"（イラスト）
+       ※有料商品・パスワード限定ページは絶対に追加しないでください。
+       ===================================================================== */
+
+    const ITEMS = [
+      {
+        id: "jazz-360",
+        date: "2026-12",
+        dayLabel: "2026/12",
+        kind: "link",
+        kindLabel: "公開ページ",
+        status: "公開中",
+        statusTone: "normal",
+        title: "地下ジャズバー 360°パノラマ",
+        desc: "薄暗い地下ジャズバーの中をぐるっと見回せるページ（スマホで指操作も可）。",
+        actionText: "見に行く ↗",
+        actionHint: "別タブで開きます",
+        url: "#placeholder-jazz-360",
+        demo: true,
+        art: "jazz360",
+        alt: "地下ジャズバーの360度グリッドを描いたサムネイル"
+      },
+      {
+        id: "ambient-jazz",
+        date: "2026-12",
+        dayLabel: "2026/12",
+        kind: "video",
+        kindLabel: "動画",
+        status: "公開先未定",
+        statusTone: "muted",
+        title: "環境映像：地下ジャズバーの灯り",
+        desc: "1枚絵の中で灯りが1つずつ点いていく動画。置き場所が決まり次第リンクを貼ります。",
+        actionText: "準備中（案内）",
+        actionHint: "まだ再生できません",
+        unavailable: true,
+        art: "ambient",
+        alt: "暗い室内に灯りが順に点く様子を描いたサムネイル"
+      },
+      {
+        id: "chara-01",
+        date: "2026-12",
+        dayLabel: "2026/12",
+        kind: "image",
+        kindLabel: "イラスト",
+        status: "ギャラリー",
+        statusTone: "normal",
+        title: "キャラクターイラスト 01：夜ふかし",
+        desc: "夜の明かりを意識して描いたテストイラスト（ダミー）。",
+        actionText: "拡大して見る",
+        actionHint: "この画面で拡大",
+        art: "chara1",
+        alt: "夜空の月と人物シルエットを描いた仮イラスト1"
+      },
+      {
+        id: "walkable-exp",
+        date: "2026-11",
+        dayLabel: "2026/11",
+        kind: "link",
+        kindLabel: "公開ページ",
+        status: "失敗した試作",
+        statusTone: "warn",
+        title: "歩行化パノラマ実験",
+        desc: "360度画像の中を歩けるようにした試作。期待通りには動かず、失敗記録として公開中。",
+        actionText: "記録を見る ↗",
+        actionHint: "別タブで開きます",
+        url: "#placeholder-walkable",
+        demo: true,
+        art: "walkable",
+        alt: "ワイヤーフレーム床と矢印を描いた試作サムネイル"
+      },
+      {
+        id: "mv-short-yt",
+        date: "2026-11",
+        dayLabel: "2026/11",
+        kind: "video",
+        kindLabel: "動画（YouTube）",
+        status: "公開中",
+        statusTone: "normal",
+        title: "MVスチール／ショート動画",
+        desc: "MVの切り出しスチールとショート映像。YouTubeで音あり再生できます。",
+        actionText: "YouTube ↗",
+        actionHint: "外部サイトへ移動",
+        url: "#placeholder-youtube-mv",
+        demo: true,
+        art: "mv",
+        alt: "スポットライトと再生マークを描いたMVサムネイル"
+      },
+      {
+        id: "chara-02",
+        date: "2026-11",
+        dayLabel: "2026/11",
+        kind: "image",
+        kindLabel: "イラスト",
+        status: "ギャラリー",
+        statusTone: "normal",
+        title: "キャラクターイラスト 02：夕暮れ",
+        desc: "逆光と温かい色味を試した1枚（ダミー）。",
+        actionText: "拡大して見る",
+        actionHint: "この画面で拡大",
+        art: "chara2",
+        alt: "夕焼け空と人物シルエットを描いた仮イラスト2"
+      },
+      {
+        id: "chara-03",
+        date: "2026-10",
+        dayLabel: "2026/10",
+        kind: "image",
+        kindLabel: "イラスト",
+        status: "ギャラリー",
+        statusTone: "normal",
+        title: "キャラクターイラスト 03：モノクロ",
+        desc: "線画とハイライトの練習イラスト（ダミー）。",
+        actionText: "拡大して見る",
+        actionHint: "この画面で拡大",
+        art: "chara3",
+        alt: "モノクロ調のコントラストで構成した仮イラスト3"
+      },
+      {
+        id: "lab-flipfill",
+        date: "2026-10",
+        dayLabel: "2026/10",
+        kind: "link",
+        kindLabel: "実験リンク",
+        status: "Auto Lab",
+        statusTone: "normal",
+        title: "FLIPFILL",
+        desc: "Auto Labの個別実験ページへの直通リンク。",
+        actionText: "開く ↗",
+        actionHint: "別タブで開きます",
+        url: "#placeholder-autolab-flipfill",
+        demo: true,
+        art: "lab1",
+        alt: "反転タイルの抽象図形サムネイル"
+      },
+      {
+        id: "lab-sound-tree",
+        date: "2026-10",
+        dayLabel: "2026/10",
+        kind: "link",
+        kindLabel: "実験リンク",
+        status: "Auto Lab",
+        statusTone: "normal",
+        title: "音の系統樹",
+        desc: "Auto Labの個別実験ページへの直通リンク。",
+        actionText: "開く ↗",
+        actionHint: "別タブで開きます",
+        url: "#placeholder-autolab-soundtree",
+        demo: true,
+        art: "lab2",
+        alt: "枝分かれノードを描いたサムネイル"
+      },
+      {
+        id: "lab-orbit",
+        date: "2026-09",
+        dayLabel: "2026/09",
+        kind: "link",
+        kindLabel: "実験リンク",
+        status: "Auto Lab",
+        statusTone: "normal",
+        title: "奇跡の軌道",
+        desc: "Auto Labの個別実験ページへの直通リンク。",
+        actionText: "開く ↗",
+        actionHint: "別タブで開きます",
+        url: "#placeholder-autolab-orbit",
+        demo: true,
+        art: "lab3",
+        alt: "曲線軌道を描いたサムネイル"
+      }
+    ];
+
+    const TABS = [
+      { key: "all", label: "すべて" },
+      { key: "link", label: "ページ・実験" },
+      { key: "video", label: "動画" },
+      { key: "image", label: "イラスト" }
+    ];
+
+    let state = { kind: "all", query: "", sortDesc: true };
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function artSvg(key, label) {
+      const alt = esc(label || "");
+      const m = {
+        jazz360: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#1b140f"/><ellipse cx="160" cy="95" rx="125" ry="56" fill="none" stroke="#f0a84b" stroke-opacity="0.4" stroke-width="1.5"/><circle cx="160" cy="95" r="26" fill="rgba(240,168,75,0.18)" stroke="#f0a84b"/><text x="160" y="101" text-anchor="middle" fill="#ffe0aa" font-size="14" font-weight="700" font-family="sans-serif">360°</text></svg>`,
+        walkable: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#18161c"/><g stroke="#f6c468" stroke-opacity="0.4"><line x1="160" y1="70" x2="20" y2="190"/><line x1="160" y1="70" x2="160" y2="190"/><line x1="160" y1="70" x2="300" y2="190"/><line x1="70" y1="130" x2="250" y2="130"/></g><path d="M160 140 L160 88 M148 100 L160 86 L172 100" stroke="#f6c468" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+        ambient: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#0d0f13"/><line x1="100" y1="0" x2="100" y2="75" stroke="#666" stroke-width="2"/><line x1="160" y1="0" x2="160" y2="62" stroke="#999" stroke-width="2"/><line x1="220" y1="0" x2="220" y2="75" stroke="#666" stroke-width="2"/><circle cx="100" cy="80" r="8" fill="#d99f57"/><circle cx="160" cy="70" r="11" fill="#ffe1ad"/><circle cx="220" cy="80" r="8" fill="#303642"/></svg>`,
+        mv: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#231424"/><rect x="128" y="68" width="64" height="46" rx="12" fill="#e04848"/><polygon points="153,80 153,102 173,91" fill="#fff"/></svg>`,
+        chara1: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#1e1c38"/><circle cx="235" cy="52" r="24" fill="#e6d6ff"/><circle cx="245" cy="46" r="21" fill="#1e1c38"/><circle cx="145" cy="96" r="28" fill="#10121c"/><path d="M90 190 C100 135 122 122 145 122 C168 122 190 135 200 190 Z" fill="#10121c"/></svg>`,
+        chara2: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#7c3e3b"/><circle cx="160" cy="92" r="46" fill="#ffd29d" fill-opacity="0.75"/><circle cx="160" cy="96" r="26" fill="#20151b"/><path d="M110 190 C118 136 138 122 160 122 C182 122 202 136 210 190 Z" fill="#20151b"/></svg>`,
+        chara3: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#1a1c22"/><circle cx="160" cy="90" r="26" fill="#dce2ed"/><path d="M110 190 C118 134 138 118 160 118 C182 118 202 134 210 190 Z" fill="#0d0f13" stroke="#dce2ed" stroke-width="2"/></svg>`,
+        lab1: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#141b22"/><g transform="translate(115,45)"><rect x="0" y="0" width="28" height="28" rx="4" fill="#4ade80"/><rect x="34" y="0" width="28" height="28" rx="4" fill="#25303d"/><rect x="68" y="0" width="28" height="28" rx="4" fill="#4ade80" opacity="0.5"/><rect x="0" y="34" width="28" height="28" rx="4" fill="#25303d"/><rect x="34" y="34" width="28" height="28" rx="4" fill="#7dc4ff"/><rect x="68" y="34" width="28" height="28" rx="4" fill="#4ade80"/><rect x="0" y="68" width="28" height="28" rx="4" fill="#4ade80" opacity="0.35"/><rect x="34" y="68" width="28" height="28" rx="4" fill="#4ade80"/><rect x="68" y="68" width="28" height="28" rx="4" fill="#25303d"/></g></svg>`,
+        lab2: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#121b1a"/><g stroke="#4ade80" stroke-opacity="0.65" stroke-width="2" fill="none"><path d="M55 95 C105 95 110 50 160 50"/><path d="M55 95 L160 95"/><path d="M55 95 C105 95 110 140 160 140"/><path d="M160 50 L255 35"/><path d="M160 50 L255 70"/><path d="M160 140 L255 125"/><path d="M160 140 L255 155"/></g><circle cx="55" cy="95" r="7" fill="#4ade80"/><circle cx="160" cy="50" r="6" fill="#7dc4ff"/><circle cx="160" cy="95" r="6" fill="#7dc4ff"/><circle cx="160" cy="140" r="6" fill="#7dc4ff"/></svg>`,
+        lab3: `<svg viewBox="0 0 320 190" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="190" fill="#131622"/><ellipse cx="160" cy="95" rx="115" ry="44" transform="rotate(-14 160 95)" fill="none" stroke="#d1b3ff" stroke-opacity="0.6" stroke-width="2"/><ellipse cx="160" cy="95" rx="78" ry="30" transform="rotate(18 160 95)" fill="none" stroke="#4ade80" stroke-opacity="0.6" stroke-width="1.5"/><circle cx="160" cy="95" r="12" fill="#4ade80"/></svg>`
+      };
+      return m[key] || m.lab1;
+    }
+
+    function renderStats() {
+      const latest = [...ITEMS].sort((a,b) => b.date.localeCompare(a.date))[0];
+      const stats = [
+        { label: "合計アイテム", val: ITEMS.length + "件" },
+        { label: "ページ・実験", val: ITEMS.filter(i => i.kind === "link").length + "件" },
+        { label: "動画・イラスト", val: ITEMS.filter(i => i.kind !== "link").length + "件" },
+        { label: "最新更新", val: latest.date.replace("-", "/") }
+      ];
+      document.getElementById("stats-strip").innerHTML = stats.map(s => `
+        <div class="stat-box">
+          <div class="stat-label">${esc(s.label)}</div>
+          <div class="stat-val">${esc(s.val)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTabs() {
+      document.getElementById("kind-tabs").innerHTML = TABS.map(t => {
+        const count = t.key === "all" ? ITEMS.length : ITEMS.filter(i => i.kind === t.key).length;
+        return `<button type="button" class="tab-btn" data-kind="${t.key}" aria-pressed="${state.kind === t.key}">
+          ${esc(t.label)}（${count}）
+        </button>`;
+      }).join("");
+    }
+
+    function renderList() {
+      const q = state.query.trim().toLowerCase();
+      let filtered = ITEMS.filter(i => {
+        if (state.kind !== "all" && i.kind !== state.kind) return false;
+        if (!q) return true;
+        return (i.title + " " + i.desc + " " + i.kindLabel + " " + i.status).toLowerCase().includes(q);
+      });
+
+      filtered.sort((a, b) => state.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+
+      const wrap = document.getElementById("timeline-list");
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<div class="empty-state">
+          <p>「${esc(state.query)}」に一致する項目が見つかりませんでした。</p>
+          <button type="button" id="reset-btn">絞り込みをリセット</button>
+        </div>`;
+        document.getElementById("reset-btn").addEventListener("click", () => {
+          state.kind = "all";
+          state.query = "";
+          document.getElementById("search-input").value = "";
+          renderTabs();
+          renderList();
+        });
+        return;
+      }
+
+      // Group by YYYY-MM
+      const groups = new Map();
+      filtered.forEach(item => {
+        if (!groups.has(item.date)) groups.set(item.date, []);
+        groups.get(item.date).push(item);
+      });
+
+      let html = "";
+      groups.forEach((items, ym) => {
+        const [y, m] = ym.split("-");
+        html += `<div class="month-group">
+          <h2 class="month-head">
+            <span class="month-dot" aria-hidden="true"></span>
+            <span>${esc(y)}年${esc(Number(m))}月</span>
+            <span class="month-line" aria-hidden="true"></span>
+            <span class="month-count">${items.length}件</span>
+          </h2>
+          <div class="list">`;
+        html += items.map(item => {
+          const badgeCls = item.kind === "video" ? "badge-video" : (item.kind === "image" ? "badge-image" : "badge-link");
+          const stCls = item.statusTone === "warn" ? "badge-warn" : "badge-muted";
+          const action = item.kind === "image" ? "lightbox" : (item.unavailable ? "info" : "demo");
+          const btnCls = item.unavailable ? "act-btn muted" : "act-btn";
+          return `
+            <article class="row">
+              <div class="thumb">${artSvg(item.art, item.alt)}</div>
+              <div class="row-main">
+                <div class="row-badges">
+                  <span class="badge ${badgeCls}">${esc(item.kindLabel)}</span>
+                  <span class="badge ${stCls}">${esc(item.status)}</span>
+                  <span class="date-text">${esc(item.dayLabel)}</span>
+                </div>
+                <h3 class="row-title">${esc(item.title)}</h3>
+                <p class="row-desc">${esc(item.desc)}</p>
+              </div>
+              <div class="row-action">
+                <button type="button" class="${btnCls}" data-action="${action}" data-id="${esc(item.id)}">${esc(item.actionText)}</button>
+                <span class="act-hint">${esc(item.actionHint)}</span>
+              </div>
+            </article>
+          `;
+        }).join("");
+        html += `</div></div>`;
+      });
+
+      wrap.innerHTML = html;
+    }
+
+    // Lightbox & Toast
+    const artItems = ITEMS.filter(i => i.kind === "image");
+    let currentArtIndex = 0;
+    const dialog = document.getElementById("lightbox");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function openLightbox(id) {
+      const idx = artItems.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      currentArtIndex = idx;
+      drawLightbox();
+      dialog.showModal();
+    }
+    function drawLightbox() {
+      const item = artItems[currentArtIndex];
+      document.getElementById("lightbox-title").textContent = item.title;
+      document.getElementById("lightbox-art").innerHTML = artSvg(item.art, item.alt);
+      document.getElementById("lightbox-desc").textContent = item.desc;
+      document.getElementById("lightbox-counter").textContent = `${currentArtIndex + 1} / ${artItems.length}`;
+      document.getElementById("lightbox-nav").style.display = "flex";
+    }
+    function openInfo(item) {
+      document.getElementById("lightbox-title").textContent = item.title + "（準備中）";
+      document.getElementById("lightbox-art").innerHTML = artSvg(item.art, item.alt);
+      document.getElementById("lightbox-desc").textContent =
+        "この環境映像はまだ公開先を検討中のため、ここでは再生できません。公開先が決まり次第、見に行くボタンを追加します。";
+      document.getElementById("lightbox-nav").style.display = "none";
+      dialog.showModal();
+    }
+
+    document.getElementById("kind-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-kind]");
+      if (!btn) return;
+      state.kind = btn.dataset.kind;
+      renderTabs();
+      renderList();
+    });
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderList();
+    });
+    document.getElementById("sort-toggle").addEventListener("click", (e) => {
+      state.sortDesc = !state.sortDesc;
+      e.target.textContent = state.sortDesc ? "新しい順 ↓" : "古い順 ↑";
+      renderList();
+    });
+    document.getElementById("timeline-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const item = ITEMS.find(i => i.id === btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.action === "lightbox") openLightbox(item.id);
+      else if (btn.dataset.action === "info") openInfo(item);
+      else showToast(`【比較用デモ】本番では「${item.title}」を別タブで開きます。`);
+    });
+    document.getElementById("lightbox-close").addEventListener("click", () => dialog.close());
+    document.getElementById("lightbox-prev").addEventListener("click", () => {
+      currentArtIndex = (currentArtIndex - 1 + artItems.length) % artItems.length;
+      drawLightbox();
+    });
+    document.getElementById("lightbox-next").addEventListener("click", () => {
+      currentArtIndex = (currentArtIndex + 1) % artItems.length;
+      drawLightbox();
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!dialog.open || document.getElementById("lightbox-nav").style.display === "none") return;
+      if (e.key === "ArrowLeft") {
+        currentArtIndex = (currentArtIndex - 1 + artItems.length) % artItems.length;
+        drawLightbox();
+      } else if (e.key === "ArrowRight") {
+        currentArtIndex = (currentArtIndex + 1) % artItems.length;
+        drawLightbox();
+      }
+    });
+
+    renderStats();
+    renderTabs();
+    renderList();
+  </script>
+</body>
+</html>
