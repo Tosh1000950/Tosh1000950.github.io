@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>イラスト・ショート動画ギャラリー | Tosh1（案D）</title>
+  <meta name="description" content="Tosh1のイラストとショート動画を高密度グリッドで一覧できる専用ギャラリー。デザイン比較用プロトタイプD。">
+  <style>
+    /* ============================================================
+       案D：イラスト＆ショート動画 専用ギャラリー（prompt-zukan風）
+       - スマホ：3列 / タブレット：4列 / PC：5列 / ワイドPC：6列
+       - 一覧は正方形タイルで隙間なく並べ、タップ拡大で元の縦横比をそのまま表示
+       - 動画タイルは再生マークと尺バッジ（0:15等）を表示
+       - 外部CDN・Webフォント・外部画像なし（完全自己完結）
+       ※運用ルール：ここには全年齢向け作品のみ掲載し、成人向け寄り作品は
+         別プラットフォーム（pixiv等）へ分離すること。
+       ============================================================ */
+    :root {
+      --bg: #0c0d11;
+      --surface: #151820;
+      --surface-2: #1c202b;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.2);
+      --text: #f3f5fa;
+      --text-sub: #b0bacd;
+      --text-muted: #8b96ad;
+      --accent: #a78bfa;
+      --accent-ink: #140b29;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --video: #ff6b81;
+      --video-bg: rgba(12, 13, 17, 0.82);
+      --radius: 12px;
+      --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --container: 1380px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 360px at 80% -80px, rgba(167, 139, 250, 0.12), transparent 65%),
+        radial-gradient(640px 280px at 8% 0%, rgba(255, 107, 129, 0.07), transparent 65%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 200;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 13, 17, 0.92);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+      padding: 9px 0;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--accent); }
+
+    .proto-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #d6c8ff;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Compact Hero */
+    .hero {
+      padding: 26px 0 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.55rem, 3.3vw, 2.25rem);
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      max-width: 60ch;
+    }
+    .hero-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    /* Sticky Filter Bar */
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 10px 0;
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(12, 13, 17, 0.88);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .filter-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .chip:hover { background: var(--surface-2); border-color: var(--accent); }
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .chip-count {
+      font-size: 0.78rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .chip[aria-pressed="true"] .chip-count {
+      background: rgba(20, 11, 41, 0.2);
+    }
+    .status-text {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    /* High-density Grid: PC 6col / Laptop 5col / Tablet 4col / Phone 3col */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tile {
+      position: relative;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .tile svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle hover/focus caption bar (PC) — clean wall aesthetic like prompt-zukan */
+    .tile-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 24px 9px 7px;
+      background: linear-gradient(to top, rgba(8, 9, 13, 0.92), rgba(8, 9, 13, 0));
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* Video Play Affordance & Duration Badge */
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .play-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(12, 13, 17, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+    .play-triangle {
+      width: 0;
+      height: 0;
+      margin-left: 3px;
+      border-style: solid;
+      border-width: 8px 0 8px 14px;
+      border-color: transparent transparent transparent #fff;
+    }
+
+    .duration-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--video-bg);
+      border: 1px solid rgba(255, 107, 129, 0.55);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+
+    .ratio-dot {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(12, 13, 17, 0.68);
+      color: #d7deeb;
+      font-size: 0.66rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 48px;
+      padding: 26px 0 42px;
+      border-top: 1px solid var(--line);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .demo-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Lightbox Dialog */
+    dialog.lightbox {
+      width: min(94vw, 940px);
+      max-height: 94vh;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      background: #12141b;
+      color: var(--text);
+      box-shadow: 0 28px 84px rgba(0, 0, 0, 0.78);
+    }
+    dialog.lightbox::backdrop {
+      background: rgba(4, 5, 8, 0.88);
+      backdrop-filter: blur(5px);
+    }
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .lb-title-wrap { min-width: 0; }
+    .lb-kind {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+      background: var(--accent-soft);
+      color: #d6c8ff;
+    }
+    .lb-kind.video {
+      background: rgba(255, 107, 129, 0.16);
+      color: #ff99a8;
+    }
+    .lb-title {
+      margin: 0;
+      font-size: 1.04rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lb-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    /* Lightbox stage preserves real aspect ratio (portrait / landscape / square) */
+    .lb-stage {
+      width: 100%;
+      max-height: 60vh;
+      min-height: 220px;
+      border-radius: 12px;
+      background: #08090c;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .lb-stage svg {
+      max-width: 100%;
+      max-height: 60vh;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+    .lb-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+    .lb-video-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--video);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lb-video-cta:hover { background: #ff8295; }
+
+    .lb-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .nav-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      max-width: min(92vw, 480px);
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: #1b2030;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.9rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 150;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    noscript .noscript-box {
+      display: block;
+      margin: 22px 0;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 8px; }
+      .header-inner { padding: 8px 4px; }
+      .hero { padding: 18px 4px 12px; }
+      .hero-note { display: none; }
+      .filter-bar { padding: 8px 4px; margin-bottom: 8px; }
+      .chip { padding: 0 13px; font-size: 0.86rem; }
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .tile { border-radius: 6px; border-width: 0; }
+      .tile-caption { display: none; } /* スマホ3列では絵を邪魔しない */
+      .ratio-dot { display: none; }
+      .play-circle { width: 34px; height: 34px; border-width: 1.5px; }
+      .play-triangle { border-width: 6px 0 6px 10px; margin-left: 2px; }
+      .duration-badge { top: 4px; right: 4px; font-size: 0.64rem; padding: 1px 5px; }
+      .footer { padding: 22px 6px 36px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gallery">ギャラリーへ移動</a>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a class="back-link" href="https://tosh1000950.github.io/" aria-label="Tosh1のトップページへ戻る">
+        <span aria-hidden="true">←</span>
+        <span>トップへ戻る</span>
+      </a>
+      <span class="proto-pill">比較案D：イラスト＆ショート動画</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">イラスト・ショート動画</h1>
+        <p>タップすると大きく見られます。イラストは元の縦横比のまま拡大し、ショート動画はYouTube等で再生できます。</p>
+      </div>
+      <div class="hero-note">スマホ3列 ／ PC最大6列（全年齢向け作品を掲載）</div>
+    </section>
+
+    <noscript>
+      <div class="noscript-box">
+        ギャラリーの表示にはJavaScriptが必要です。<a href="https://tosh1000950.github.io/">トップページへ戻る</a>
+      </div>
+    </noscript>
+
+    <div class="filter-bar" role="region" aria-label="表示の絞り込み">
+      <div class="filter-inner">
+        <div class="chips" id="filter-chips"></div>
+        <div class="status-text" id="status-text" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <section id="gallery" class="grid" aria-label="イラストとショート動画の一覧"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="back-link" href="https://tosh1000950.github.io/">
+          <span aria-hidden="true">←</span>
+          <span>Tosh1 トップページへ戻る</span>
+        </a>
+        <div>© Tosh1 — イラスト・ショート動画ギャラリー</div>
+      </div>
+      <!-- 公開版ではこの demo-note を削除してください -->
+      <p class="demo-note">
+        ※このファイルはデザイン比較用プロトタイプ（案D）です。プレースホルダーはインラインSVGで、外部通信は一切行いません。本番では全年齢向け作品の軽量画像（WebP等＋loading="lazy"）を置き、ショート動画の再生はYouTube Shorts等へ送る運用を想定しています。
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
+    <div class="lb-head">
+      <div class="lb-title-wrap">
+        <span class="lb-kind" id="lb-kind">イラスト</span>
+        <h2 class="lb-title" id="lb-title">作品タイトル</h2>
+      </div>
+      <button type="button" class="nav-btn" id="lb-close" aria-label="閉じる">✕ 閉じる</button>
+    </div>
+    <div class="lb-body">
+      <div class="lb-stage" id="lb-stage"></div>
+      <div class="lb-meta">
+        <span id="lb-desc">説明文</span>
+        <button type="button" class="lb-video-cta" id="lb-video-btn" style="display:none;">
+          ▶ YouTubeで見る ↗
+        </button>
+      </div>
+      <div class="lb-nav">
+        <button type="button" class="nav-btn" id="lb-prev">← 前へ</button>
+        <span id="lb-counter" style="color:var(--text-muted); font-size:0.88rem;"></span>
+        <button type="button" class="nav-btn" id="lb-next">次へ →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       【新しいイラスト・ショート動画の追加方法（コピペ用）】
+       下の ITEMS 配列の先頭に1ブロック追記するだけでグリッドに追加されます。
+       本番では art の代わりに thumb / full の画像パス（WebP等）を使ってください。
+
+       イラストの例：
+       {
+         id: "img-019",
+         type: "image",
+         title: "作品タイトル",
+         desc: "1行メモ（2026年12月）",
+         date: "2026-12",
+         shape: "portrait" | "landscape" | "square",
+         palette: ["#1e1b3a", "#5b4a9f", "#e9d5ff"],
+         motif: "moon"
+       }
+
+       ショート動画の例：
+       {
+         id: "vid-006",
+         type: "video",
+         title: "動画タイトル",
+         desc: "YouTube Shortsで再生できます（別タブ）",
+         date: "2026-12",
+         duration: "0:15",
+         shape: "portrait",
+         url: "https://youtube.com/shorts/XXXX",
+         demo: true,
+         palette: ["#1a1428", "#9f2a4b", "#ffd6de"],
+         motif: "spot"
+       }
+       ※全年齢向け作品のみ掲載すること。有料素材・パスワード限定・成人向けは対象外。
+       ===================================================================== */
+
+    const ITEMS = [
+      { id: "i-01", type: "image", title: "夜のジャズバー・灯り", desc: "温かいペンダントライトを描いた縦長イメージ（仮）", date: "2026-12", shape: "portrait",  p: ["#17120e","#4a2e16","#f4bc68"], motif: "lamp" },
+      { id: "v-01", type: "video", title: "MVショート：イントロ", desc: "MVの冒頭15秒カット。音ありで再生できます。", date: "2026-12", duration: "0:15", shape: "portrait",  p: ["#1a1228","#6a2346","#ff8ca3"], motif: "spot", demo: true, url: "#demo-short-1" },
+      { id: "i-02", type: "image", title: "ネオン雨の路地", desc: "横長背景テスト（仮）", date: "2026-12", shape: "landscape", p: ["#0d1424","#1b4965","#7cc4ff"], motif: "rain" },
+      { id: "i-03", type: "image", title: "月夜のシルエット", desc: "正方形のアイコン寄り構図（仮）", date: "2026-12", shape: "square",    p: ["#14152e","#362c63","#e6d5ff"], motif: "moon" },
+      { id: "i-04", type: "image", title: "夕暮れの窓辺", desc: "逆光テストの縦長1枚（仮）", date: "2026-11", shape: "portrait",  p: ["#2d1a24","#9e4740","#ffd09b"], motif: "sun" },
+      { id: "v-02", type: "video", title: "環境映像ショート：点灯", desc: "1枚絵の灯りが点く様子を切り出した短い映像（仮）。", date: "2026-11", duration: "0:28", shape: "landscape", p: ["#0e0f15","#3c2817","#f5c470"], motif: "lamp", demo: true, url: "#demo-short-2" },
+      { id: "i-05", type: "image", title: "星座とノート", desc: "落ち着いた青の正方形アート（仮）", date: "2026-11", shape: "square",    p: ["#0e1729","#224066","#a8d8ff"], motif: "orbit" },
+      { id: "i-06", type: "image", title: "モノクロ横顔", desc: "線画とコントラストの練習（仮）", date: "2026-11", shape: "portrait",  p: ["#131419","#303440","#e4e9f2"], motif: "mono" },
+      { id: "i-07", type: "image", title: "屋上の朝焼け", desc: "ワイド横長の風景カット（仮）", date: "2026-11", shape: "landscape", p: ["#1b1d36","#6a4c7a","#ffcca3"], motif: "sun" },
+      { id: "v-03", type: "video", title: "キャラ動きテスト 01", desc: "数秒のループ確認用ショート（仮）。", date: "2026-10", duration: "0:08", shape: "square",    p: ["#17132c","#4b347a","#c4b5fd"], motif: "wave", demo: true, url: "#demo-short-3" },
+      { id: "i-08", type: "image", title: "エメラルドの温室", desc: "植物モチーフの縦長テスト（仮）", date: "2026-10", shape: "portrait",  p: ["#0d1f1c","#1f5e50","#8ee4c8"], motif: "arch" },
+      { id: "i-09", type: "image", title: "深夜のレコード棚", desc: "正方形の小物イラスト（仮）", date: "2026-10", shape: "square",    p: ["#1a1412","#4d2d22","#f0a875"], motif: "disc" },
+      { id: "i-10", type: "image", title: "雪の停留所", desc: "静かな横長シーン（仮）", date: "2026-10", shape: "landscape", p: ["#111827","#334d6b","#dce8f7"], motif: "rain" },
+      { id: "v-04", type: "video", title: "MVサビ抜き出し", desc: "サビ部分の縦長ショート（仮）。", date: "2026-10", duration: "0:32", shape: "portrait",  p: ["#241022","#80284c","#ff9ab5"], motif: "wave", demo: true, url: "#demo-short-4" },
+      { id: "i-11", type: "image", title: "琥珀色のグラス", desc: "ハイライト検証の縦長（仮）", date: "2026-09", shape: "portrait",  p: ["#1c120d","#6b3c1b","#ffd58c"], motif: "lamp" },
+      { id: "i-12", type: "image", title: "都市の遠景", desc: "パノラマ気味の横長テスト（仮）", date: "2026-09", shape: "landscape", p: ["#111420","#273452","#9cb8ff"], motif: "arch" },
+      { id: "v-05", type: "video", title: "ドット絵アニメ断片", desc: "短いループ演出の抜粋（仮）。", date: "2026-09", duration: "0:12", shape: "landscape", p: ["#121c18","#1e5446","#6ee7b7"], motif: "orbit", demo: true, url: "#demo-short-5" },
+      { id: "i-13", type: "image", title: "紫のカーテン", desc: "色温度テストの正方形1枚（仮）", date: "2026-09", shape: "square",    p: ["#1b1228","#512b73","#e2c2ff"], motif: "spot" }
+    ];
+
+    const FILTERS = [
+      { key: "all", label: "ぜんぶ" },
+      { key: "image", label: "イラスト" },
+      { key: "video", label: "ショート動画" }
+    ];
+
+    let activeFilter = "all";
+    let currentList = [];
+    let currentIndex = 0;
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function dims(shape) {
+      if (shape === "portrait") return { w: 480, h: 640, label: "縦" };
+      if (shape === "landscape") return { w: 800, h: 450, label: "横" };
+      return { w: 540, h: 540, label: "正" };
+    }
+
+    // SVG placeholder in each item's TRUE aspect ratio; sliced cleanly inside grid tiles, full inside lightbox
+    function makeSvg(item, forLightbox) {
+      const { w, h } = dims(item.shape);
+      const [c1, c2, c3] = item.p;
+      const cx = w / 2;
+      const cy = h / 2;
+      const minD = Math.min(w, h);
+      const par = forLightbox ? "xMidYMid meet" : "xMidYMid slice";
+      const alt = esc(`${item.title}（${item.type === "video" ? "ショート動画" : "イラスト"}・プレースホルダー）`);
+
+      let shapeMarkup = "";
+      switch (item.motif) {
+        case "lamp":
+          shapeMarkup = `
+            <line x1="${cx}" y1="0" x2="${cx}" y2="${cy - minD*0.14}" stroke="${c3}" stroke-opacity="0.55" stroke-width="3"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.36}" fill="${c3}" fill-opacity="0.16"/>
+            <circle cx="${cx}" cy="${cy - minD*0.1}" r="${minD*0.09}" fill="${c3}"/>
+            <rect x="${cx - minD*0.28}" y="${cy + minD*0.18}" width="${minD*0.56}" height="${minD*0.14}" rx="8" fill="#0d0a08" fill-opacity="0.7"/>`;
+          break;
+        case "moon":
+          shapeMarkup = `
+            <circle cx="${cx + minD*0.12}" cy="${cy - minD*0.14}" r="${minD*0.18}" fill="${c3}"/>
+            <circle cx="${cx + minD*0.19}" cy="${cy - minD*0.18}" r="${minD*0.16}" fill="${c1}"/>
+            <circle cx="${cx - minD*0.06}" cy="${cy + minD*0.1}" r="${minD*0.14}" fill="#0c0d14"/>
+            <path d="M${cx - minD*0.3} ${h} C${cx - minD*0.24} ${cy + minD*0.22} ${cx + minD*0.18} ${cy + minD*0.22} ${cx + minD*0.24} ${h} Z" fill="#0c0d14"/>`;
+          break;
+        case "sun":
+          shapeMarkup = `
+            <circle cx="${cx}" cy="${cy + minD*0.04}" r="${minD*0.26}" fill="${c3}" fill-opacity="0.82"/>
+            <rect x="0" y="${cy + minD*0.16}" width="${w}" height="${h}" fill="#140f17" fill-opacity="0.65"/>`;
+          break;
+        case "rain":
+          shapeMarkup = `
+            <g stroke="${c3}" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round">
+              <line x1="${w*0.2}" y1="${h*0.1}" x2="${w*0.15}" y2="${h*0.42}"/>
+              <line x1="${w*0.42}" y1="${h*0.25}" x2="${w*0.36}" y2="${h*0.62}"/>
+              <line x1="${w*0.65}" y1="${h*0.08}" x2="${w*0.58}" y2="${h*0.48}"/>
+              <line x1="${w*0.82}" y1="${h*0.3}" x2="${w*0.76}" y2="${h*0.72}"/>
+            </g>
+            <circle cx="${cx}" cy="${cy + minD*0.2}" r="${minD*0.18}" fill="${c3}" fill-opacity="0.22"/>`;
+          break;
+        case "spot":
+          shapeMarkup = `
+            <polygon points="${w*0.15},0 ${w*0.62},${h} ${w*0.05},${h}" fill="${c3}" fill-opacity="0.14"/>
+            <polygon points="${w*0.88},0 ${w*0.95},${h} ${w*0.42},${h}" fill="${c2}" fill-opacity="0.32"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.2}" fill="${c3}" fill-opacity="0.22"/>`;
+          break;
+        case "orbit":
+          shapeMarkup = `
+            <ellipse cx="${cx}" cy="${cy}" rx="${minD*0.38}" ry="${minD*0.16}" transform="rotate(-18 ${cx} ${cy})" fill="none" stroke="${c3}" stroke-opacity="0.7" stroke-width="4"/>
+            <ellipse cx="${cx}" cy="${cy}" rx="${minD*0.26}" ry="${minD*0.11}" transform="rotate(24 ${cx} ${cy})" fill="none" stroke="${c3}" stroke-opacity="0.45" stroke-width="3"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.09}" fill="${c3}"/>`;
+          break;
+        case "mono":
+          shapeMarkup = `
+            <circle cx="${cx}" cy="${cy - minD*0.05}" r="${minD*0.22}" fill="${c3}" fill-opacity="0.9"/>
+            <path d="M${cx - minD*0.28} ${h} C${cx - minD*0.22} ${cy + minD*0.18} ${cx + minD*0.22} ${cy + minD*0.18} ${cx + minD*0.28} ${h} Z" fill="#0d0e12" stroke="${c3}" stroke-width="3"/>`;
+          break;
+        case "arch":
+          shapeMarkup = `
+            <path d="M${cx - minD*0.28} ${h} V${cy - minD*0.06} A${minD*0.28} ${minD*0.28} 0 0 1 ${cx + minD*0.28} ${cy - minD*0.06} V${h}" fill="none" stroke="${c3}" stroke-opacity="0.65" stroke-width="6"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.1}" fill="${c3}" fill-opacity="0.75"/>`;
+          break;
+        case "disc":
+          shapeMarkup = `
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.32}" fill="#100d0c" stroke="${c3}" stroke-opacity="0.6" stroke-width="3"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.22}" fill="none" stroke="${c3}" stroke-opacity="0.25" stroke-width="2"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.1}" fill="${c3}"/>
+            <circle cx="${cx}" cy="${cy}" r="${minD*0.03}" fill="#100d0c"/>`;
+          break;
+        default: // wave
+          shapeMarkup = `
+            <path d="M0 ${cy} Q${w*0.25} ${cy - minD*0.24} ${cx} ${cy} T${w} ${cy}" fill="none" stroke="${c3}" stroke-width="6" stroke-opacity="0.78"/>
+            <path d="M0 ${cy + 28} Q${w*0.25} ${cy + 28 - minD*0.14} ${cx} ${cy + 28} T${w} ${cy + 28}" fill="none" stroke="${c3}" stroke-width="3" stroke-opacity="0.45"/>`;
+      }
+
+      return `<svg viewBox="0 0 ${w} ${h}" ${forLightbox ? `width="${w}" height="${h}"` : ""} preserveAspectRatio="${par}" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${w}" height="${h}" fill="${c1}"/>
+        <circle cx="${w*0.8}" cy="${h*0.18}" r="${minD*0.65}" fill="${c2}" fill-opacity="0.55"/>
+        <circle cx="${w*0.15}" cy="${h*0.85}" r="${minD*0.55}" fill="${c2}" fill-opacity="0.32"/>
+        ${shapeMarkup}
+        ${forLightbox ? `<text x="${cx}" y="${h - 22}" text-anchor="middle" fill="${c3}" fill-opacity="0.82" font-size="${Math.round(minD*0.042)}" font-weight="700" font-family="sans-serif">${w}×${h} 比率プレースホルダー</text>` : ""}
+      </svg>`;
+    }
+
+    function renderFilters() {
+      document.getElementById("filter-chips").innerHTML = FILTERS.map(f => {
+        const cnt = f.key === "all" ? ITEMS.length : ITEMS.filter(i => i.type === f.key).length;
+        return `<button type="button" class="chip" data-filter="${f.key}" aria-pressed="${activeFilter === f.key}">
+          <span>${esc(f.label)}</span>
+          <span class="chip-count">${cnt}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderGrid() {
+      currentList = activeFilter === "all" ? ITEMS : ITEMS.filter(i => i.type === activeFilter);
+      const wrap = document.getElementById("gallery");
+      wrap.innerHTML = currentList.map((item, idx) => {
+        const d = dims(item.shape);
+        const videoUi = item.type === "video"
+          ? `<span class="play-overlay" aria-hidden="true"><span class="play-circle"><span class="play-triangle"></span></span></span>
+             <span class="duration-badge">${esc(item.duration)}</span>`
+          : "";
+        return `
+          <button type="button" class="tile" data-index="${idx}" aria-label="${esc(item.title)}（${item.type === "video" ? "ショート動画 " + item.duration : "イラスト・" + d.label + "長"}）を大きく表示">
+            ${makeSvg(item, false)}
+            <span class="ratio-dot" aria-hidden="true">${d.label}</span>
+            ${videoUi}
+            <span class="tile-caption">${esc(item.title)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const label = FILTERS.find(f => f.key === activeFilter).label;
+      document.getElementById("status-text").textContent = `表示中：${label}（${currentList.length}件）`;
+    }
+
+    const dialog = document.getElementById("lightbox");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function openLightbox(idx) {
+      currentIndex = idx;
+      drawLightbox();
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function drawLightbox() {
+      const item = currentList[currentIndex];
+      const kindEl = document.getElementById("lb-kind");
+      const videoBtn = document.getElementById("lb-video-btn");
+      const d = dims(item.shape);
+
+      if (item.type === "video") {
+        kindEl.textContent = `ショート動画（${item.duration}）`;
+        kindEl.className = "lb-kind video";
+        videoBtn.style.display = "inline-flex";
+        videoBtn.onclick = () => showToast(`【比較用デモ】本番では「${item.title}」をYouTube Shorts（別タブ）で再生します。`);
+      } else {
+        kindEl.textContent = `イラスト（${d.label}長）`;
+        kindEl.className = "lb-kind";
+        videoBtn.style.display = "none";
+      }
+
+      document.getElementById("lb-title").textContent = item.title;
+      document.getElementById("lb-desc").textContent = `${item.desc} / ${item.date.replace("-", "年")}月`;
+      document.getElementById("lb-stage").innerHTML = makeSvg(item, true);
+      document.getElementById("lb-counter").textContent = `${currentIndex + 1} / ${currentList.length}`;
+    }
+
+    document.getElementById("filter-chips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderFilters();
+      renderGrid();
+    });
+    document.getElementById("gallery").addEventListener("click", (e) => {
+      const tile = e.target.closest("[data-index]");
+      if (!tile) return;
+      openLightbox(Number(tile.dataset.index));
+    });
+    document.getElementById("lb-close").addEventListener("click", () => dialog.close());
+    document.getElementById("lb-prev").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + currentList.length) % currentList.length;
+      drawLightbox();
+    });
+    document.getElementById("lb-next").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % currentList.length;
+      drawLightbox();
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!dialog.open) return;
+      if (e.key === "ArrowLeft") {
+        currentIndex = (currentIndex - 1 + currentList.length) % currentList.length;
+        drawLightbox();
+      } else if (e.key === "ArrowRight") {
+        currentIndex = (currentIndex + 1) % currentList.length;
+        drawLightbox();
+      }
+    });
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
